@@ -5,26 +5,28 @@ export const intro = {
   link: { label: 'Dark Matter Labs', url: 'https://darkmatterlabs.org/' },
 };
 
-// Latest work only. `grows` is the label on the vine: how this project relates to the others.
-export interface Project { name: string; what: string; project: string; writeup?: string; grows?: string }
+// Latest work only. The vine draws how they relate: `from` = a fresh shoot off that project,
+// `twin` = grown twined together with it, `ground` = the soil everything roots in.
+export interface Project { name: string; what: string; project: string; writeup?: string; from?: string; twin?: string; ground?: boolean }
 export const projects: Project[] = [
-  { name: 'Dino', what: 'collaborative LLM learning and workflow system', project: 'https://dark-matter-labs.github.io/ino-learning-system/', writeup: 'https://civilizationaloptionality.substack.com/p/how-our-shape-of-collaboration-is', grows: 'grows out of xCO' },
+  { name: 'Dino', what: 'collaborative LLM learning and workflow system', project: 'https://dark-matter-labs.github.io/ino-learning-system/', writeup: 'https://civilizationaloptionality.substack.com/p/how-our-shape-of-collaboration-is', from: 'xCO' },
   { name: 'xCO', what: 'civilisational cascaded risk analysis and capital allocation', project: 'https://optionality.darkmatterlabs.org/' },
-  { name: 'Trees as Infrastructure', what: 'revaluing nature as urban infrastructure', project: 'https://treesasinfrastructure.com/', writeup: 'https://provocations.darkmatterlabs.org/trees-as-infrastructure-1dd94e1cfedf', grows: 'same seasons as CircuLaw' },
+  { name: 'Trees as Infrastructure', what: 'revaluing nature as urban infrastructure', project: 'https://treesasinfrastructure.com/', writeup: 'https://provocations.darkmatterlabs.org/trees-as-infrastructure-1dd94e1cfedf', twin: 'CircuLaw' },
   { name: 'CircuLaw', what: 'legal registry to unlock circular economy', project: 'https://www.circulaw.nl/', writeup: 'https://provocations.darkmatterlabs.org/circulaw-using-existing-laws-and-regulations-to-accelerate-the-transition-to-a-circular-economy-de4a9ef25bc2' },
-  { name: 'Medulla', what: 'community and space in Berlin', project: 'https://medulla.city/', grows: 'the ground it all grows in' },
+  { name: 'Medulla', what: 'community and space in Berlin', project: 'https://medulla.city/', ground: true },
 ];
 
 // Two root systems, code and design, and what grows where they meet.
 // Each knot is one short part of the story; the threads show what feeds what.
+// `grows` are the skills that sprout when a knot is opened (keep each under 18 characters).
 export const myceliumLede = 'Two root systems, one organism. I code and I design, hands-on in both, and the work I am best at grows where they meet.';
-export interface Knot { id: string; name: string; x: number; y: number; note: string }
+export interface Knot { id: string; name: string; x: number; y: number; note: string; grows: string[] }
 export const knots: Knot[] = [
-  { id: 'code', name: 'Code', x: 17, y: 10, note: 'It started with a family computer I was allowed to break, and a Logo turtle. Then computer science at Georgia Tech and shipping web and mobile apps in San Francisco.' },
-  { id: 'design', name: 'Design', x: 80, y: 10, note: 'I left tech to learn it properly: a brand studio in Delhi, New Media at Aalto, service design at Fjord. Research, narrative, visuals, sound and video.' },
-  { id: 'meet', name: 'Where they meet', x: 50, y: 44, note: 'Tech teams and design teams speak different languages. I speak both, so an idea can go from a sketch to something people use without getting lost on the way.' },
-  { id: 'ai', name: 'AI in the loop', x: 27, y: 80, note: 'I keep up with the newest AI tools and workflows and build with them every day. The stack matters less now. Knowing what is worth building matters more.' },
-  { id: 'whole', name: 'The whole project', x: 73, y: 90, note: 'At Dark Matter Labs I was the first coder in. Six years on I carry projects from the grant application to production: strategy, budgets, team and delivery.' },
+  { id: 'code', name: 'Code', x: 17, y: 10, note: 'It started with a family computer I was allowed to break, and a Logo turtle. Then computer science at Georgia Tech and shipping web and mobile apps in San Francisco.', grows: ['React, Next.js', 'Node backends', 'test automation', 'maps, geodata', 'data viz'] },
+  { id: 'design', name: 'Design', x: 80, y: 10, note: 'I left tech to learn it properly: a brand studio in Delhi, New Media at Aalto, service design at Fjord. Research, narrative, visuals, sound and video.', grows: ['service design', 'design research', 'brand, visuals', 'sound, video', 'narrative'] },
+  { id: 'meet', name: 'Where they meet', x: 50, y: 44, note: 'Tech teams and design teams speak different languages. I speak both, so an idea can go from a sketch to something people use without getting lost on the way.', grows: ['prototyping', 'creative tech', 'design systems', 'product strategy'] },
+  { id: 'ai', name: 'AI in the loop', x: 27, y: 80, note: 'I keep up with the newest AI tools and workflows and build with them every day. The stack matters less now. Knowing what is worth building matters more.', grows: ['LLM systems', 'prompt craft', 'AI workflows', 'Claude Code', 'agents'] },
+  { id: 'whole', name: 'The whole project', x: 73, y: 90, note: 'At Dark Matter Labs I was the first coder in. Six years on I carry projects from the grant application to production: strategy, budgets, team and delivery.', grows: ['tech strategy', 'fundraising, bids', 'business models', 'partnerships', 'project lead'] },
 ];
 export const threads: [string, string][] = [
   ['code', 'meet'], ['design', 'meet'], ['meet', 'ai'], ['meet', 'whole'], ['code', 'ai'], ['design', 'whole'],

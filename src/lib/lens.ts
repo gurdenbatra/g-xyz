@@ -12,7 +12,7 @@ const VERT = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 const FRAG = `
 precision mediump float;
 uniform vec2 r, sun;          // canvas size and sun position, in canvas pixels
-uniform float t, p, night;    // seconds, focused depth 0…4, 0 day / 1 night
+uniform float t, p, night;    // seconds, focused depth 0…4, 0 day … 1 night
 
 float hash(vec2 v) { return fract(sin(dot(v, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 v) {
@@ -54,7 +54,7 @@ void main() {
 }`;
 
 /** Sets the shader up on `canvas`. Returns a draw function, or null without WebGL. */
-export function createLens(canvas: HTMLCanvasElement): ((t: number, p: number, night: boolean, sunX: number, sunY: number) => void) | null {
+export function createLens(canvas: HTMLCanvasElement): ((t: number, p: number, night: number, sunX: number, sunY: number) => void) | null {
   const gl = canvas.getContext('webgl', { antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
   if (!gl) return null;
   const prog = gl.createProgram()!;
@@ -78,7 +78,7 @@ export function createLens(canvas: HTMLCanvasElement): ((t: number, p: number, n
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
     gl.uniform2f(u.r, w, h);
     gl.uniform2f(u.sun, sunX * SCALE, h - sunY * SCALE); // GL counts pixels from the bottom
-    gl.uniform1f(u.t, t % 3600); gl.uniform1f(u.p, p); gl.uniform1f(u.night, night ? 1 : 0);
+    gl.uniform1f(u.t, t % 3600); gl.uniform1f(u.p, p); gl.uniform1f(u.night, night);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 }

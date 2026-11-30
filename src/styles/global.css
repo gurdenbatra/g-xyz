@@ -39,9 +39,13 @@ p { text-wrap: pretty; }
   --space-16: 4rem;
   --space-24: 6rem;
 
-  --duration-base: 250ms;
-  --duration-slow: 400ms;
-  --easing: cubic-bezier(0.4, 0, 0.2, 1);
+  /* Motion: three speeds, two curves. Things arrive on --easing (a long, soft landing)
+     and playful things overshoot on --spring. Nothing else is used anywhere. */
+  --duration-fast: 140ms;
+  --duration-base: 260ms;
+  --duration-slow: 480ms;
+  --easing: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring: cubic-bezier(0.3, 1.7, 0.5, 1);
 }
 
 /* The light follows the visitor's clock (set before first paint in Base.astro). */
@@ -71,7 +75,12 @@ html {
   background-color: var(--ground);
   transition: background-color var(--duration-slow) var(--easing), color var(--duration-slow) var(--easing);
 }
-@media (prefers-reduced-motion: reduce) { html { transition: none; } }
+a { transition: text-underline-offset var(--duration-base) var(--easing), text-decoration-thickness var(--duration-base) var(--easing); }
+a:hover { text-underline-offset: 5px; }
+@keyframes rise { from { opacity: 0; translate: 0 0.4rem; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
+}
 
 body {
   font-size: var(--text-base);

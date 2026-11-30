@@ -56,14 +56,23 @@ test.describe('Garden microscope', () => {
     await expect(page.getByRole('link', { name: 'CircuLaw project' })).toHaveAttribute('href', 'https://www.circulaw.nl/');
     await expect(page.getByRole('link', { name: 'CircuLaw write-up' })).toHaveAttribute('href', /provocations\.darkmatterlabs\.org/);
     await expect(page.getByRole('link', { name: 'Dino project' })).toHaveAttribute('href', /ino-learning-system/);
-    await expect(page.getByText('grows out of xCO')).toBeVisible();
+    // relations are drawn on the vine, not written: a shoot with a bud, a twined strand, roots
+    for (const part of ['.vine-shoot', '.vine-bud', '.vine-twine', '.vine-root']) expect(await page.locator(part).count(), part).toBeGreaterThan(0);
+    await expect(page.getByText(/grows out of|same seasons|ground it all/)).toHaveCount(0);
   });
 
   test('the contact bee is reachable at any depth', async ({ page }) => {
     await page.goto('/');
     await depth(page, 3);
+    await page.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t: string) => { (window as any).copiedText = t; } } }); });
+    await page.reload();
+    await depth(page, 3);
     await page.getByText('Say hello').click();
-    await expect(page.getByRole('link', { name: /gurden@darkmatterlabs\.org/ })).toHaveAttribute('href', /^mailto:/);
+    const email = page.getByRole('link', { name: /gurden@darkmatterlabs\.org/ });
+    await expect(email).toHaveAttribute('href', /^mailto:/); // still a real link if the clipboard is refused
+    await email.click();
+    await expect(page.getByRole('status')).toHaveText('Copied to clipboard');
+    expect(await page.evaluate(() => (window as any).copiedText)).toBe('gurden@darkmatterlabs.org');
   });
 
   test('mycelium: tapping a knot shows its note; strata: each city opens a story', async ({ page }) => {
@@ -74,6 +83,12 @@ test.describe('Garden microscope', () => {
     await page.getByRole('button', { name: 'AI in the loop' }).click();
     await expect(page.getByText(/newest AI tools/)).toBeVisible();
     await expect(page.getByText(/I speak both/)).toBeHidden();
+    // an opened knot sprouts its skills into the network; the others stay folded
+    await expect(page.getByText('prompt craft')).toBeVisible();
+    await expect(page.getByText('prototyping')).toBeHidden();
+    await page.getByRole('button', { name: 'Code', exact: true }).click();
+    await expect(page.getByText('React, Next.js')).toBeVisible();
+    await expect(page.getByText('prompt craft')).toBeHidden();
     await depth(page, 3);
     await expect(page.locator('#depth-3')).toHaveCSS('opacity', '1', { timeout: 4000 });
     await page.getByText('Delhi', { exact: true }).click();
@@ -118,6 +133,9 @@ test.describe('Garden microscope', () => {
     const grain = page.getByRole('link', { name: 'Sound: thurs' });
     await expect(grain).toHaveAttribute('href', 'https://soundcloud.com/enu3/thurs');
     await expect(grain.locator('span')).toBeHidden(); // no label to read
+    await expect(grain.locator('svg')).toHaveCSS('opacity', '0');
+    await grain.focus();
+    await expect(grain.locator('svg')).toHaveCSS('opacity', '1'); // a drawn hint of what it carries
     const box = (await grain.boundingBox())!;
     expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(24);
     await page.getByRole('link', { name: 'Back to the start' }).click();

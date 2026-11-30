@@ -6,19 +6,27 @@ import { intro, projects, myceliumLede, knots, threads, origin, alias, art, cont
 // sits in one of its bends. Coordinates are % of the list box.
 const step = 100 / projects.length;
 const bend = (i: number) => ({ x: i % 2 ? 16 : 84, y: (i + 0.5) * step });
-let vine = `M 84 0`;
-let prev = { x: 84, y: 0 };
-projects.forEach((_, i) => {
-  const b = bend(i);
-  vine += ` C ${prev.x} ${prev.y + step * 0.45}, ${b.x} ${b.y - step * 0.45}, ${b.x} ${b.y}`;
-  prev = b;
-});
-vine += ` L ${prev.x} 100`;
+const at = (name?: string) => projects.findIndex((p) => p.name === name);
+/** The stretch of vine from bend `a` down to bend `b`; `cross` swaps the pull so two strands twine. */
+const stretch = (a: { x: number; y: number }, b: { x: number; y: number }, cross = false) =>
+  `M ${a.x} ${a.y} C ${cross ? b.x : a.x} ${a.y + step * 0.45}, ${cross ? a.x : b.x} ${b.y - step * 0.45}, ${b.x} ${b.y}`;
+const top = { x: 84, y: 0 }, last = bend(projects.length - 1);
+const vine = [stretch(top, bend(0)), ...projects.slice(1).map((_, i) => stretch(bend(i), bend(i + 1))), `M ${last.x} ${last.y} L ${last.x} 100`].join(' ');
 const twigs = projects.map((_, i) => {
   const b = bend(i);
   const tip = i % 2 ? 36 : 64;
   return `M ${b.x} ${b.y} Q ${(b.x + tip) / 2} ${b.y - 5}, ${tip} ${b.y - 2}`;
 });
+// How the projects relate, drawn rather than said:
+// a fresh shoot runs from a project to the one that grew out of it, ending in a bud;
+const shoots = projects.flatMap((p, i) => (at(p.from) < 0 ? [] : [{ d: stretch(bend(Math.min(i, at(p.from))), bend(Math.max(i, at(p.from)))), bud: bend(i) }]));
+// two projects grown side by side are twined by a second strand;
+const twines = projects.flatMap((p, i) => (at(p.twin) < 0 ? [] : [stretch(bend(i), bend(at(p.twin)), true)]));
+// and the one that is the ground for the rest puts down roots.
+const roots = projects.some((p) => p.ground) ? [-13, -7, -2, 4, 10].map((dx, k) => `M ${last.x} 99 q ${dx * 0.3} ${3 + (k % 2)}, ${dx} ${6 + (k % 3)}`) : [];
+
+// Mycelium: the free pockets between the knots, where an opened knot's skills sprout.
+const SLOTS = [{ x: 26, y: 27 }, { x: 74, y: 27 }, { x: 26, y: 62 }, { x: 74, y: 62 }, { x: 50, y: 10 }];
 const knot = (id: string) => knots.find((k) => k.id === id)!;
 
 // Spores: every art piece is an unlabelled grain adrift in the dish. A jittered
@@ -52,8 +60,12 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
           <h2 id="h-1">What’s growing</h2>
           <div class="vine">
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              {roots.map((d) => <path d={d} class="vine-root" />)}
               <path d={vine} class="vine-stem" />
+              {twines.map((d) => <path d={d} class="vine-twine" />)}
+              {shoots.map((s) => <path d={s.d} class="vine-shoot" />)}
               {twigs.map((d) => <path d={d} class="vine-twig" />)}
+              {shoots.map((s) => <ellipse cx={s.bud.x} cy={s.bud.y} rx="2.2" ry="1.5" class="vine-bud" />)}
             </svg>
             <ul role="list">
               {projects.map((p) => (
@@ -64,7 +76,6 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
                     <a href={p.project} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} project`}>project<span aria-hidden="true"> ↗︎</span></a>
                     {p.writeup && <a href={p.writeup} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} write-up`}>write-up<span aria-hidden="true"> ↗︎</span></a>}
                   </span>
-                  {p.grows && <span class="rel">{p.grows}</span>}
                 </li>
               ))}
             </ul>
@@ -81,12 +92,16 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
               {threads.map(([a, b]) => (
                 <line x1={knot(a).x} y1={knot(a).y} x2={knot(b).x} y2={knot(b).y} data-ends={`${a} ${b}`} />
               ))}
+              {knots.flatMap((k) => k.grows.map((_, i) => <line class="hypha" x1={k.x} y1={k.y} x2={SLOTS[i].x} y2={SLOTS[i].y} data-of={k.id} style={`--i:${i}`} />))}
             </svg>
             <ul role="list">
               {knots.map((k, i) => (
                 <li class:list={{ 'is-on': i === 2 }} data-knot={k.id}>
                   <button type="button" style={`left:${k.x}%;top:${k.y}%`} aria-pressed={i === 2 ? 'true' : 'false'}>{k.name}</button>
                   <p class="note">{k.note}</p>
+                  <ul class="sprouts" role="list" aria-label={`${k.name}: skills`}>
+                    {k.grows.map((g, i) => <li style={`left:${SLOTS[i].x}%;top:${SLOTS[i].y}%;--i:${i}`}>{g}</li>)}
+                  </ul>
                 </li>
               ))}
             </ul>
@@ -116,7 +131,7 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
           <ul class="field" role="list">
             {grains.map((s) => (
               <li><a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`${s.kind}: ${s.title}`} class={`grain grain--${s.k}`}
-                style={`--x:${s.x.toFixed(1)}%;--y:${s.y.toFixed(1)}%;--s:${s.size.toFixed(2)}rem;--d:${s.dur.toFixed(1)}s;--dx:${s.dx.toFixed(2)}rem;--dy:${s.dy.toFixed(2)}rem`}><span>{s.title}</span></a></li>
+                style={`--x:${s.x.toFixed(1)}%;--y:${s.y.toFixed(1)}%;--s:${s.size.toFixed(2)}rem;--d:${s.dur.toFixed(1)}s;--dx:${s.dx.toFixed(2)}rem;--dy:${s.dy.toFixed(2)}rem`}><span>{s.title}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d={['M6 8.500h12M6 12h8M6 15.500h11', 'M5 14v-4M8.500 17V7M12 15V9M15.500 18V6M19 13.500v-3', 'M9 6.500l9.500 5.500L9 17.500z'][s.k]} /></svg></a></li>
             ))}
           </ul>
           <p class="up"><a href="#depth-0" data-top>Back to the start <span aria-hidden="true">↑︎</span></a></p>
@@ -141,24 +156,29 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
   <details class="hello">
     <summary aria-label="Say hello: contact Gurden">
       <svg viewBox="0 0 32 24" width="32" height="24" aria-hidden="true">
-        <ellipse cx="11" cy="6" rx="7" ry="4" fill="var(--ground)" stroke="var(--ink)" />
-        <ellipse cx="21" cy="6" rx="7" ry="4" fill="var(--ground)" stroke="var(--ink)" />
+        <ellipse class="wing" cx="11" cy="6" rx="7" ry="4" fill="var(--ground)" stroke="var(--ink)" />
+        <ellipse class="wing wing--r" cx="21" cy="6" rx="7" ry="4" fill="var(--ground)" stroke="var(--ink)" />
         <ellipse cx="16" cy="14" rx="10" ry="7" fill="#D9A857" />
         <rect x="11.5" y="7.5" width="3" height="13" fill="#1A1A1A" /><rect x="17.5" y="7.5" width="3" height="13" fill="#1A1A1A" />
       </svg>
       <span>Say hello</span>
     </summary>
     <ul role="list">
-      {contact.map((c) => (
-        <li><a href={c.url} target={c.url.startsWith('mailto:') ? undefined : '_blank'} rel="noopener noreferrer">{c.label}</a></li>
+      {contact.map((c, i) => (
+        <li style={`--i:${i}`}>
+          {c.url.startsWith('mailto:')
+            ? <a href={c.url} data-copy={c.url.slice(7)}>{c.label}</a>
+            : <a href={c.url} target="_blank" rel="noopener noreferrer">{c.label}</a>}
+        </li>
       ))}
+      <li class="copied" role="status" data-copied></li>
     </ul>
   </details>
 </Base>
 
 <style>
   /* Default (no JS, or reduced motion): the same content as a plain stacked page. */
-  .lens, .scene, .rail, .hint, .hud { display: none; }
+  .lens, .scene, .rail, .hint, .hud, .weather { display: none; }
   .layer { min-height: 100svh; display: grid; place-items: center; padding: var(--space-12) var(--space-6); border-bottom: 1px solid var(--ink-faint); }
 
   .plate { width: min(100%, 34rem); }
@@ -173,10 +193,9 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
   .lede { font-size: var(--text-base); color: var(--ink-muted); margin: 0 0 var(--space-3); }
   .weather, .hint { font-size: var(--text-sm); color: var(--ink-muted); margin: 0; }
   /* The title is planted too: each letter bends when brushed, colour slipping off-register. */
-  .l { display: inline-block; transition: translate 0.7s cubic-bezier(0.3, 1.7, 0.5, 1), rotate 0.7s cubic-bezier(0.3, 1.7, 0.5, 1), color 0.7s, text-shadow 0.7s; }
-  .l:hover { translate: 0 -0.07em; rotate: -5deg; color: var(--c-moss); text-shadow: 0.035em 0.03em 0 var(--c-ochre); transition-duration: 0.12s; }
+  .l { display: inline-block; transition: translate var(--duration-slow) var(--spring), rotate var(--duration-slow) var(--spring), color var(--duration-slow) var(--easing), text-shadow var(--duration-slow) var(--easing); }
+  .l:hover { translate: 0 -0.07em; rotate: -5deg; color: var(--c-moss); text-shadow: 0.035em 0.03em 0 var(--c-ochre); transition-duration: var(--duration-fast); }
   .l:nth-child(even):hover { rotate: 4deg; }
-  @keyframes rise { from { opacity: 0; translate: 0 0.4rem; } }
   .name { font-family: 'MaziusDisplay', serif; font-weight: 700; font-size: var(--text-lg); line-height: 1.15; }
   a { color: var(--ink); text-underline-offset: 3px; }
 
@@ -186,16 +205,16 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
   .vine path { fill: none; stroke: var(--c-moss); vector-effect: non-scaling-stroke; stroke-linecap: round; }
   .vine-stem { stroke-width: 3; }
   .vine-twig { stroke-width: 2; }
+  .vine path.vine-shoot { stroke: var(--c-chartreuse); stroke-width: 3.5; } /* this year's growth */
+  .vine path.vine-twine { stroke: var(--c-ochre); stroke-width: 2; }
+  .vine path.vine-root { stroke: var(--c-soil); stroke-width: 1.5; }
+  .vine-bud { fill: var(--c-chartreuse); stroke: var(--c-moss); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
   .vine ul { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-auto-rows: 1fr; }
   .vine li { position: relative; width: 58%; display: flex; flex-direction: column; justify-content: center; padding: var(--space-2) 0; }
   .vine li:nth-child(even) { justify-self: end; text-align: right; align-items: flex-end; }
   .tags { font-size: var(--text-sm); color: var(--ink-muted); line-height: 1.35; }
   .links { display: flex; gap: var(--space-4); }
   .links a { font-size: var(--text-sm); padding: var(--space-2) 0; min-height: 24px; }
-  /* A plant label in the bend of the vine: how this project relates to its neighbours. */
-  .rel { position: absolute; top: 50%; translate: 0 -50%; left: 106%; width: 64%; text-align: right; font-family: 'NectoMono', monospace; font-size: var(--text-sm); line-height: 1.3; color: var(--ink-muted); }
-  .vine li:nth-child(even) .rel { left: auto; right: 106%; text-align: left; }
-
   /* ×100: knots joined by threads. Tap one and its threads light up. */
   .web { position: relative; }
   .web svg { display: none; }
@@ -204,18 +223,31 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
     font: inherit; font-family: 'MaziusDisplay', serif; font-weight: 700; font-size: var(--text-base); line-height: 1.1;
     color: var(--ink); background: var(--ground); border: 1.5px solid var(--ink); border-radius: 1.2em 0.9em 1.3em 0.8em;
     padding: var(--space-2) var(--space-3); cursor: pointer; white-space: nowrap;
-    transition: background-color var(--duration-base) var(--easing), color var(--duration-base) var(--easing), scale var(--duration-base) var(--easing);
+    transition: background-color var(--duration-base) var(--easing), color var(--duration-base) var(--easing), scale var(--duration-slow) var(--spring);
   }
-  .web button:hover { scale: 1.05; }
+  .web button:hover { scale: 1.06; }
+  .web button:active { scale: 0.96; transition-duration: var(--duration-fast); }
   .web li.is-on button { background: var(--ink); color: var(--ground); }
-  .note { margin: var(--space-1) 0 var(--space-4); line-height: 1.4; }
+  .note { margin: var(--space-1) 0 var(--space-2); line-height: 1.4; }
+  /* Skills: a plain run of words without JS; with it, they sprout in the pockets of the web. */
+  .sprouts { list-style: none; margin: 0 0 var(--space-4); padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-family: 'NectoMono', monospace; font-size: var(--text-sm); color: var(--ink-muted); }
+  .web .hypha { opacity: 0; stroke: var(--c-moss); stroke-dasharray: 1 4; transition: opacity var(--duration-base) var(--easing); }
+  .web line.hypha:global(.is-on) { stroke: var(--c-moss); stroke-width: 1.5; stroke-dasharray: 1 4; opacity: 1; transition: opacity var(--duration-slow) var(--easing) calc(var(--i) * 60ms + 80ms); }
+  :global(html.js) .sprouts { display: none; margin: 0; }
+  :global(html.js) .web li:global(.is-on) .sprouts { display: block; }
+  :global(html.js) .sprouts li {
+    position: absolute; translate: -50% -50%; white-space: nowrap; line-height: 1.2; text-shadow: none;
+    padding: 0.2em 0.6em; background: var(--ground); border: 1px dashed var(--c-moss); border-radius: 1em 0.8em 1.1em 0.7em;
+    animation: sprout var(--duration-slow) var(--spring) calc(var(--i) * 60ms + 120ms) both;
+  }
+  @keyframes sprout { from { opacity: 0; scale: 0.4; } }
   :global(html.js) .web { height: min(46dvh, 22rem); margin-bottom: 6.5rem; }
   :global(html.js) .web svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .web line { stroke: var(--c-soil); stroke-width: 1.5; stroke-dasharray: 2 5; vector-effect: non-scaling-stroke; stroke-linecap: round; transition: stroke var(--duration-slow) var(--easing), stroke-width var(--duration-slow) var(--easing); }
   .web line:global(.is-on) { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: none; }
-  :global(html.js) .web button { position: absolute; translate: -50% -50%; }
-  :global(html.js) .web .note { display: none; position: absolute; left: 0; right: 0; top: 100%; margin: var(--space-4) 0 0; font-size: var(--text-base); }
-  :global(html.js) .web li:global(.is-on) .note { display: block; animation: rise var(--duration-slow) var(--easing); }
+  :global(html.js) .web li > button { position: absolute; translate: -50% -50%; z-index: 1; }
+  :global(html.js) .web li > .note { display: none; position: absolute; left: 0; right: 0; top: 100%; margin: var(--space-4) 0 0; font-size: var(--text-base); }
+  :global(html.js) .web li:global(.is-on) > .note { display: block; animation: rise var(--duration-slow) var(--easing); }
 
   /* ×1,000: soil laid down in bands, oldest at the bottom. Fixed colours: earth
      doesn't change with the theme, and each pairing clears WCAG AA. */
@@ -246,20 +278,25 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
   .field { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
   .grain { display: inline-block; padding: 0.35rem 0; min-height: 24px; }
   .up { margin: var(--space-4) 0 0; }
-  .up a { display: inline-block; font-size: var(--text-sm); text-decoration: none; padding: var(--space-2) var(--space-4); border: 1.5px solid var(--ink); border-radius: 1.4em 1.1em 1.5em 1em; background: var(--ground); transition: translate var(--duration-base) var(--easing); }
+  .up a { display: inline-block; font-size: var(--text-sm); text-decoration: none; padding: var(--space-2) var(--space-4); border: 1.5px solid var(--ink); border-radius: 1.4em 1.1em 1.5em 1em; background: var(--ground); }
+  .up a { transition: translate var(--duration-slow) var(--spring); }
   .up a:hover { translate: 0 -3px; }
+  .grain svg { display: none; }
   :global(html.zoom) .field { display: block; position: relative; height: min(44dvh, 21rem); }
   :global(html.zoom) .grain {
     --c: var(--c-ochre);
     position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); margin: calc(var(--s) / -2); padding: 0;
     border: 1.2px solid var(--ink); border-radius: 58% 42% 55% 45% / 46% 56% 44% 54%;
     background: color-mix(in srgb, var(--c) 55%, transparent); box-shadow: 3px 2px 0 color-mix(in srgb, var(--c) 40%, transparent);
-    animation: drift var(--d) ease-in-out calc(var(--d) * -0.37) infinite; transition: scale var(--duration-slow) cubic-bezier(0.3, 1.7, 0.5, 1), background-color var(--duration-base);
+    animation: drift var(--d) ease-in-out calc(var(--d) * -0.37) infinite; transition: scale var(--duration-slow) var(--spring), background-color var(--duration-base) var(--easing);
   }
   :global(html.zoom) .grain--1 { --c: var(--c-chartreuse); border-radius: 44% 56% 40% 60% / 58% 44% 56% 42%; }
   :global(html.zoom) .grain--2 { --c: #c8553d; border-radius: 50% 50% 62% 38% / 40% 60% 40% 60%; }
   :global(html.zoom) .grain:is(:hover, :focus-visible) { scale: 1.3; background: var(--c); }
   :global(html.zoom) .grain span { display: none; }
+  /* A hint of what a grain carries, drawn not said: lines for a poem, a waveform for sound, a play mark for film. */
+  :global(html.zoom) .grain svg { display: block; position: absolute; inset: 18%; width: 64%; height: 64%; fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: 0; scale: 0.5; transition: opacity var(--duration-base) var(--easing), scale var(--duration-slow) var(--spring); }
+  :global(html.zoom) .grain:is(:hover, :focus-visible) svg { opacity: 1; scale: 1; }
   @keyframes drift {
     25% { transform: translate(var(--dx), calc(var(--dy) * -1)) rotate(40deg); }
     50% { transform: translate(calc(var(--dx) * 0.3), var(--dy)) rotate(-20deg); }
@@ -268,15 +305,34 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
   .foot { margin-top: var(--space-4); font-size: var(--text-sm); color: var(--ink-muted); display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
   .foot a { color: inherit; display: inline-block; padding: var(--space-1) 0; }
 
-  /* Contact: a bee that follows you to every depth. */
+  /* Contact: a bee that follows you to every depth. It takes off when noticed. */
   .hello { position: fixed; right: var(--space-4); bottom: var(--space-4); z-index: 5; }
   .hello summary {
     list-style: none; cursor: pointer; display: flex; align-items: center; gap: var(--space-2);
     padding: var(--space-2) var(--space-4); border: 1.5px solid var(--ink); border-radius: 1.4em 1.1em 1.5em 1em; background: var(--ground); font-size: var(--text-sm);
+    transition: translate var(--duration-slow) var(--spring), rotate var(--duration-slow) var(--spring), border-radius var(--duration-slow) var(--easing);
   }
   .hello summary::-webkit-details-marker { display: none; }
-  .hello ul { position: absolute; right: 0; bottom: calc(100% + var(--space-2)); margin: 0; padding: var(--space-3) var(--space-4); list-style: none; background: var(--ground); border: 1.5px solid var(--ink); white-space: nowrap; }
+  .hello summary:hover, .hello[open] summary { translate: 0 -3px; rotate: -2deg; border-radius: 1.1em 1.5em 1em 1.4em; }
+  .hello summary:active { translate: 0 0; rotate: 0deg; transition-duration: var(--duration-fast); }
+  .hello summary svg { overflow: visible; }
+  .wing { transform-box: fill-box; transform-origin: 50% 100%; }
+  .hello:is(:hover, [open]) .wing { animation: flap 90ms ease-in-out infinite alternate; }
+  .hello:is(:hover, [open]) .wing--r { animation-delay: -45ms; }
+  .hello:is(:hover, [open]) summary svg { animation: bob 0.9s ease-in-out infinite alternate; }
+  @keyframes flap { to { transform: scaleY(0.3); } }
+  @keyframes bob { from { translate: 0 1px; rotate: -4deg; } to { translate: 0 -4px; rotate: 6deg; } }
+  /* The note unfolds out of the bee's corner, then its lines arrive one by one. */
+  .hello ul {
+    position: absolute; right: 0; bottom: calc(100% + var(--space-3)); margin: 0; padding: var(--space-3) var(--space-4); list-style: none; white-space: nowrap;
+    background: var(--ground); border: 1.5px solid var(--ink); border-radius: 1.2em 1em 0.3em 1.1em; transform-origin: 100% 100%;
+  }
+  .hello[open] ul { animation: unfold var(--duration-slow) var(--spring) both; }
+  .hello[open] li { animation: rise var(--duration-slow) var(--easing) calc(var(--i, 0) * 60ms + 100ms) both; }
+  @keyframes unfold { from { opacity: 0; scale: 0.5; rotate: 6deg; } }
   .hello li a { display: block; padding: var(--space-2) 0; }
+  .hello .copied { font-family: 'NectoMono', monospace; font-size: var(--text-sm); color: var(--ink-muted); }
+  .hello .copied:empty { display: none; }
 
   /* ── Microscope mode (JS adds .zoom unless reduced motion is requested) ── */
   :global(html.zoom) main { height: 760lvh; }
@@ -289,7 +345,7 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
   :global(html.zoom) :is(.band, .web button) { text-shadow: none; }
   :global(html.zoom) .hint { display: block; }
   /* The clock-and-season line is an instrument reading: it only shows while the sun or moon is touched. */
-  :global(html.zoom) .weather { position: absolute; left: var(--space-6); top: calc(var(--space-4) + 1.6em); font-family: 'NectoMono', monospace; opacity: 0; transition: opacity var(--duration-slow) var(--easing); pointer-events: none; }
+  :global(html.zoom) .weather { display: block; position: absolute; left: var(--space-6); top: calc(var(--space-4) + 1.6em); font-family: 'NectoMono', monospace; opacity: 0; transition: opacity var(--duration-slow) var(--easing); pointer-events: none; }
   :global(html.zoom) .weather:global(.is-told) { opacity: 1; }
   :global(html.zoom) #depth-0 { align-items: start; padding-top: 8dvh; }
 
@@ -298,7 +354,8 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
   :global(html.zoom) .rail { display: block; position: absolute; right: 0; top: 50%; translate: 0 -50%; z-index: 4; }
   .rail ol { list-style: none; margin: 0; padding: 0; }
   .rail a { display: grid; place-items: center end; width: 40px; height: 40px; padding-right: var(--space-2); }
-  .tick { display: block; width: 10px; height: 2px; background: var(--ink-muted); transition: width var(--duration-base) var(--easing); }
+  .tick { display: block; width: 10px; height: 2px; background: var(--ink-muted); transition: width var(--duration-slow) var(--spring), background-color var(--duration-base) var(--easing); }
+  .rail a:hover .tick { width: 16px; }
   .rail a[aria-current] .tick { width: 24px; background: var(--ink); }
 
   @media (max-height: 700px) {
@@ -341,10 +398,27 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
       li.classList.toggle('is-on', on);
       li.querySelector('button')!.setAttribute('aria-pressed', String(on));
     });
-    lines.forEach((l) => l.classList.toggle('is-on', l.dataset.ends!.split(' ').includes(id)));
+    lines.forEach((l) => l.classList.toggle('is-on', l.dataset.of === id || !!l.dataset.ends?.split(' ').includes(id)));
   }
   knots.forEach((li) => li.querySelector('button')!.addEventListener('click', () => pick(li.dataset.knot!)));
   pick('meet');
+
+  // The email line copies the address instead of opening a mail app; if the
+  // browser refuses the clipboard, the link still works as a normal mailto.
+  const copied = document.querySelector<HTMLElement>('[data-copied]')!;
+  let fade = 0;
+  document.querySelector<HTMLAnchorElement>('[data-copy]')?.addEventListener('click', async (e) => {
+    const link = e.currentTarget as HTMLAnchorElement;
+    e.preventDefault();
+    try {
+      await navigator.clipboard.writeText(link.dataset.copy!);
+      copied.textContent = 'Copied to clipboard';
+      clearTimeout(fade);
+      fade = window.setTimeout(() => (copied.textContent = ''), 2600);
+    } catch {
+      window.location.href = link.href;
+    }
+  });
 
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     root.classList.add('zoom');
@@ -364,6 +438,7 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
     };
     let pal = readPalette();
 
+    let dark = mood.night ? 1 : 0; // eased, so the shader's light turns over with the page's colours
     let w = 0, h = 0, raw = 0, active = -1, last = performance.now(), shownP = -1, shownMag = '';
     const span = () => (main.offsetHeight - window.innerHeight) / (DEPTHS - 1);
     const target = () => window.scrollY / span();
@@ -388,7 +463,8 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
       const moved = p !== shownP;
       shownP = p;
 
-      lens?.(t, p, mood.night, ...skyAt(w, h, mood));
+      dark += ((mood.night ? 1 : 0) - dark) * (1 - Math.exp(-dt * 7));
+      lens?.(t, p, dark, ...skyAt(w, h, mood));
       ctx.clearRect(0, 0, w, h);
       layers.forEach((el, i) => {
         const { scale, opacity } = layerState(p, i);
@@ -447,6 +523,8 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
       stage.style.cursor = mood.hover ? 'pointer' : '';
       if (e.pointerType === 'mouse' && (mood.hover === 'sky' || was === 'sky')) tell(mood.hover === 'sky');
     }, { passive: true });
+    // Opening a knot sends a signal out through the mycelium from where it was tapped.
+    knots.forEach((li) => li.querySelector('button')!.addEventListener('click', (e) => poke(2, e.clientX, e.clientY, w, h, mood)));
     document.querySelector('[data-top]')!.addEventListener('click', (e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     document.addEventListener('pointerleave', () => { mood.px = mood.py = -1; });
     marks.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); window.scrollTo({ top: i * span(), behavior: 'smooth' }); }));
