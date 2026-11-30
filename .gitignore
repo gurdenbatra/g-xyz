@@ -1,35 +1,9 @@
-# Node modules
-node_modules
-
-# generated files
-dist
-src/_includes/css
-src/_includes/scripts
-
-# cache
-.cache
-
-# secret data
-.env
-
-.history
-
-.DS_Store
-
-# Astro
+node_modules/
 dist/
 .astro/
-
-# pnpm
-node_modules/
-
-# Playwright
+.env
+.DS_Store
 /test-results/
 /playwright-report/
-/playwright/.cache/
-
-# Superpowers
 .superpowers/
-
-# Lighthouse CI
 .lighthouseci/

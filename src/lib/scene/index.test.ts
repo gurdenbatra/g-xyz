@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
-import { peek, poke, skyAt, type Mood } from './scene';
+import { peek, poke, skyAt, type Mood } from './index';
 
 const mood: Mood = { night: false, season: 'summer', hour: 12, px: -1, py: -1 };
 

@@ -35,6 +35,7 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
 >
   <main id="garden">
     <div class="stage">
+      <canvas class="lens" aria-hidden="true"></canvas>
       <canvas class="scene" aria-hidden="true"></canvas>
 
       <section class="layer" id="depth-0" aria-labelledby="h-0">
@@ -157,7 +158,7 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
 
 <style>
   /* Default (no JS, or reduced motion): the same content as a plain stacked page. */
-  .scene, .rail, .hint, .hud { display: none; }
+  .lens, .scene, .rail, .hint, .hud { display: none; }
   .layer { min-height: 100svh; display: grid; place-items: center; padding: var(--space-12) var(--space-6); border-bottom: 1px solid var(--ink-faint); }
 
   .plate { width: min(100%, 34rem); }
@@ -280,7 +281,7 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
   /* ── Microscope mode (JS adds .zoom unless reduced motion is requested) ── */
   :global(html.zoom) main { height: 760lvh; }
   :global(html.zoom) .stage { position: sticky; top: 0; height: 100dvh; overflow: hidden; }
-  :global(html.zoom) .scene { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+  :global(html.zoom) :is(.lens, .scene) { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
   :global(html.zoom) .layer { position: absolute; inset: 0; min-height: 0; border: 0; padding: var(--space-12) var(--space-10) var(--space-16) var(--space-6); will-change: transform, opacity; }
   :global(html.zoom) .layer + .layer { opacity: 0; } /* until the first frame runs, only the garden shows */
   /* Words sit on drawn things: a paper halo keeps them readable, like labels on a map. */
@@ -314,7 +315,8 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
 
 <script>
   import { DEPTHS, focus, layerState, magnification } from '../lib/zoom';
-  import { paint, peek, poke, reticle, type Palette, type Mood } from '../lib/scene';
+  import { paint, peek, poke, reticle, skyAt, type Palette, type Mood } from '../lib/scene';
+  import { createLens } from '../lib/lens';
 
   const root = document.documentElement;
   const night = root.dataset.daytime === 'night';
@@ -349,6 +351,7 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
     const main = document.getElementById('garden')!;
     const canvas = document.querySelector<HTMLCanvasElement>('.scene')!;
     const ctx = canvas.getContext('2d')!;
+    const lens = createLens(document.querySelector<HTMLCanvasElement>('.lens')!);
     const layers = [...document.querySelectorAll<HTMLElement>('.layer')];
     const marks = [...document.querySelectorAll<HTMLAnchorElement>('.rail a')];
     const mag = document.querySelector<HTMLElement>('[data-mag]')!;
@@ -385,6 +388,7 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
       const moved = p !== shownP;
       shownP = p;
 
+      lens?.(t, p, mood.night, ...skyAt(w, h, mood));
       ctx.clearRect(0, 0, w, h);
       layers.forEach((el, i) => {
         const { scale, opacity } = layerState(p, i);

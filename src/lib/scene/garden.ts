@@ -1,73 +1,15 @@
-// The living backdrop behind each depth of the microscope.
-//
-// Two hands drew this garden. Anything alive is inked by hand: wobbly outlines
-// that "boil" a few times a second, colour printed slightly off-register.
-// Anything mineral is typed: soil, strata, signals and dust are ASCII.
-import { noise2D } from './noise';
-import { generatePlant, type PlantType, type Segment } from './plants';
-
-export interface Palette { ink: string; soil: string; moss: string; ochre: string; pollen: string; indigo: string }
-export interface Mood { night: boolean; season: string; hour: number; px: number; py: number; hover?: string }
-type Ctx = CanvasRenderingContext2D;
-type Painter = (c: Ctx, w: number, h: number, t: number, pal: Palette, mood: Mood) => void;
-
-const MONO = "'NectoMono', ui-monospace, monospace";
-const POPPY = '#C8553D', MALLOW = '#B48EAD', CREAM = '#EFE3C4';
-
-// Deterministic randomness so the garden is the same garden on every frame.
-function rng(seed: number) {
-  let s = seed >>> 0;
-  return () => {
-    s = (s + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(s ^ (s >>> 15), 1 | s);
-    t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-// ── The two hands ───────────────────────────────────────────────────────────
-let boil = 0; // steps 5×/s: hand-drawn lines re-wobble like cel animation
-const alpha = (c: Ctx, a: number, fn: () => void) => { const g = c.globalAlpha; c.globalAlpha = g * a; fn(); c.globalAlpha = g; };
-const dot = (c: Ctx, x: number, y: number, r: number) => { c.beginPath(); c.arc(x, y, r, 0, 6.3); c.fill(); };
-const oval = (c: Ctx, x: number, y: number, rx: number, ry: number, rot = 0) => { c.beginPath(); c.ellipse(x, y, rx, ry, rot, 0, 6.3); c.fill(); };
-/** A circle the way a pen draws it: not quite round, not quite closed. */
-function ring(c: Ctx, x: number, y: number, r: number, from = 0, to = 6.6) {
-  c.beginPath();
-  for (let i = 0; i <= 12; i++) {
-    const a = from + ((to - from) * i) / 12;
-    const rr = r * (1 + noise2D(x * 0.07 + i * 0.9, y * 0.07 + boil * 3.1) * 0.13);
-    c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
-  }
-  c.stroke();
-}
-
-/** Typed texture is static, so it is set once into an offscreen sheet and reused. */
-const sheets = new Map<string, HTMLCanvasElement>();
-function sheet(key: string, w: number, h: number, draw: (c: Ctx) => void): HTMLCanvasElement {
-  const id = `${key}|${w}|${h}|${document.fonts.check(`10px ${MONO}`)}`;
-  let s = sheets.get(id);
-  if (!s) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    s = document.createElement('canvas');
-    s.width = Math.max(1, w * dpr); s.height = Math.max(1, h * dpr);
-    const sc = s.getContext('2d')!;
-    sc.scale(dpr, dpr);
-    sc.font = `10px ${MONO}`; sc.textBaseline = 'top';
-    draw(sc);
-    if (sheets.size > 12) sheets.clear();
-    sheets.set(id, s);
-  }
-  return s;
-}
+// ×1 · the garden: overgrown, unmown, buzzing, and full of things that react to a tap.
+import { noise2D } from '../noise';
+import { generatePlant, type PlantType, type Segment } from '../plants';
+import { alpha, dot, oval, ring, sheet, rng, frame, MONO, POPPY, MALLOW, CREAM, type Painter, type Mood } from './pen';
 
 // ── Easter eggs: things the garden does when poked ──────────────────────────
-let clock = 0;
 const eggs = {
   rustle: new Map<number, { t: number; face: string }>(), // bush index → who is hiding there
   blown: new Map<number, number>(),                        // dandelion index → when it was blown
   puffs: [] as { x: number; y: number; t: number }[],      // mushroom spore puffs
   planted: [] as { x: number; y: number; t: number; col: number; petals: number }[],
-  spider: -99, ripple: { x: 0, y: 0, t: -99 }, scatter: { x: 0, y: 0, t: -99 },
+  spider: -99,
 };
 const HIDERS = ['(o.o)', '=^.^=', '(\\_/)', "('v')", '>.<', '~(00)~', '@..'];
 const NIGHT_HIDERS = ['(O,O)', '(-.-)zZ', '^..^'];
@@ -100,7 +42,7 @@ export function skyAt(w: number, h: number, mood: Mood): [number, number] {
   return [w * (0.08 + arc * 0.84), h * (w < h * 0.8 ? 0.57 - Math.sin(arc * Math.PI) * 0.08 : 0.3 - Math.sin(arc * Math.PI) * 0.22)];
 }
 
-const garden: Painter = (c, w, h, t, pal, mood) => {
+export const garden: Painter = (c, w, h, t, pal, mood) => {
   const ground = h * GROUND;
   const u = h / 760; // one "garden pixel"
   const A = (a: number, fn: () => void) => alpha(c, a, fn);
@@ -129,7 +71,7 @@ const garden: Painter = (c, w, h, t, pal, mood) => {
     ring(c, sx, sy, 24 * u);
     if (mood.night) { ring(c, sx + 9 * u, sy - 4 * u, 20 * u, 1.9, 4.5); return; }
     c.beginPath();
-    for (let k = 0; k < 11; k++) { const a = (k / 11) * 6.283 + boil * 0.05, r1 = 31 * u, r2 = (38 + (k % 2) * 6 + (mood.hover === 'sky' ? 7 : 0)) * u; c.moveTo(sx + Math.cos(a) * r1, sy + Math.sin(a) * r1); c.lineTo(sx + Math.cos(a) * r2, sy + Math.sin(a) * r2); }
+    for (let k = 0; k < 11; k++) { const a = (k / 11) * 6.283 + frame.boil * 0.05, r1 = 31 * u, r2 = (38 + (k % 2) * 6 + (mood.hover === 'sky' ? 7 : 0)) * u; c.moveTo(sx + Math.cos(a) * r1, sy + Math.sin(a) * r1); c.lineTo(sx + Math.cos(a) * r2, sy + Math.sin(a) * r2); }
     c.stroke();
   });
 
@@ -287,135 +229,9 @@ const garden: Painter = (c, w, h, t, pal, mood) => {
   c.fillStyle = pal.ink; A(0.25, () => { oval(c, dx + 3 * u, dy - 5 * u, 9 * u, 2.5 * u, -0.5); oval(c, dx + 3 * u, dy + 5 * u, 9 * u, 2.5 * u, 0.5); });
 };
 
-// ── ×10 · leaves up close, hand-veined, a ladybird on its rounds ────────────
-const r1 = rng(21);
-const LEAVES = Array.from({ length: 9 }, (_, i) => ({ y: 0.08 + i * 0.105, side: i % 2 ? 1 : -1, len: 0.3 + r1() * 0.3, ph: r1() * 6 }));
-
-const stem: Painter = (c, w, h, t, pal) => {
-  const sx = (y: number) => w * 0.5 + Math.sin(y * 5 + t * 0.3) * w * 0.03;
-  c.lineCap = 'round';
-  // No drawn stem here: the page's own vine is the stem; these are its leaves.
-  for (const l of LEAVES) {
-    const x0 = sx(l.y), y0 = l.y * h, sway = Math.sin(t * 0.6 + l.ph) * 0.08;
-    const x1 = x0 + l.side * l.len * Math.min(w, h * 0.9), y1 = y0 - h * (0.07 + sway * 0.3), bulge = h * 0.07, mx = (x0 + x1) / 2;
-    c.fillStyle = pal.moss;
-    alpha(c, 0.16, () => { c.beginPath(); c.moveTo(x0 + 3, y0 + 2); c.quadraticCurveTo(mx + 3, y0 - bulge * 1.8 + 2, x1 + 3, y1 + 2); c.quadraticCurveTo(mx + 3, y0 + bulge + 2, x0 + 3, y0 + 2); c.fill(); });
-    c.strokeStyle = pal.moss; c.lineWidth = 1.1;
-    alpha(c, 0.34, () => {
-      const wob = noise2D(l.ph, boil * 2.3) * 3;
-      c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(mx, y0 - bulge * 1.8 + wob, x1, y1); c.quadraticCurveTo(mx, y0 + bulge - wob, x0, y0);
-      c.moveTo(x0, y0); c.lineTo(x1, y1);
-      for (let k = 1; k < 5; k++) { const q = k / 5, vx = x0 + (x1 - x0) * q, vy = y0 + (y1 - y0) * q; c.moveTo(vx, vy); c.lineTo(vx + (x1 - x0) * 0.12, vy - bulge * 0.55 * (1 - q)); c.moveTo(vx, vy); c.lineTo(vx + (x1 - x0) * 0.12, vy + bulge * 0.4 * (1 - q)); }
-      c.stroke();
-    });
-  }
-  const ly = 1 - ((t * 0.02) % 1.1), lx = sx(ly) + 6, lyy = ly * h;
-  c.fillStyle = POPPY; oval(c, lx + 1, lyy + 1, 6, 8);
-  c.strokeStyle = pal.ink; c.lineWidth = 1; ring(c, lx, lyy, 7);
-  c.fillStyle = pal.ink; dot(c, lx, lyy - 8, 3.5); dot(c, lx - 2.5, lyy, 1.4); dot(c, lx + 2.5, lyy + 3, 1.4);
-};
-
-// ── ×100 · mycelium: inked threads carrying typed signals ───────────────────
-const r2 = rng(33);
-const HYPHAE = Array.from({ length: 34 }, () => {
-  let x = 0.2 + r2() * 0.6, y = 0.2 + r2() * 0.6, a = r2() * 6.3;
-  const pts: [number, number][] = [];
-  for (let i = 0; i < 46; i++) { pts.push([x, y]); a += (r2() - 0.5) * 0.9; x += Math.cos(a) * 0.022; y += Math.sin(a) * 0.022; }
-  return { pts, speed: 0.05 + r2() * 0.08, ph: r2() };
-});
-
-const mycelium: Painter = (c, w, h, t, pal) => {
-  c.lineCap = c.lineJoin = 'round';
-  c.strokeStyle = pal.soil; c.lineWidth = 1.1;
-  alpha(c, 0.42, () => {
-    c.beginPath();
-    for (const hy of HYPHAE) hy.pts.forEach(([x, y], i) => { const wob = noise2D(x * 6 + t * 0.1, y * 6) * 0.006; i ? c.lineTo((x + wob) * w, (y + wob) * h) : c.moveTo(x * w, y * h); });
-    c.stroke();
-  });
-  // A tap sends a ring through the network; signals it passes flare up.
-  const ra = t - eggs.ripple.t, rr = ra * 260;
-  if (ra < 2.2) { c.strokeStyle = pal.ink; c.lineWidth = 1; alpha(c, (1 - ra / 2.2) * 0.6, () => ring(c, eggs.ripple.x, eggs.ripple.y, rr)); }
-  c.font = `12px ${MONO}`; c.textAlign = 'center'; c.textBaseline = 'middle';
-  for (const hy of HYPHAE) {
-    const f = ((t * hy.speed + hy.ph) % 1) * (hy.pts.length - 1), i = Math.floor(f);
-    const [x1, y1] = hy.pts[i], [x2, y2] = hy.pts[Math.min(i + 1, hy.pts.length - 1)];
-    const x = (x1 + (x2 - x1) * (f - i)) * w, y = (y1 + (y2 - y1) * (f - i)) * h;
-    const lit = ra < 2.2 && Math.abs(Math.hypot(x - eggs.ripple.x, y - eggs.ripple.y) - rr) < 40;
-    c.fillStyle = lit ? pal.ink : pal.moss;
-    c.fillText(lit ? '*' : '+', x, y);
-    const [ex, ey] = hy.pts[hy.pts.length - 1];
-    alpha(c, 0.5, () => c.fillText('o', ex * w, ey * h));
-  }
-};
-
-// ── ×1,000 · strata: every layer of soil is set in a different character ────
-const strata: Painter = (c, w, h, t, pal, mood) => {
-  c.drawImage(sheet(`strata${mood.night}`, w, h, (sc) => {
-    const sets = [' .  ', " .' ,", ':.;:,', 'o:O.o', '#%o#:', '##%@#'], rs = rng(55), cols = Math.ceil(w / 6.2);
-    for (let r = 0; r * 11 < h; r++) {
-      let line = '';
-      for (let k = 0; k < cols; k++) { const band = Math.min(5, Math.max(0, Math.floor((r * 11) / h * 6 + noise2D(k * 0.05, r * 0.02) * 0.9))); line += sets[band][Math.floor(rs() * sets[band].length)]; }
-      sc.fillStyle = pal.soil; sc.globalAlpha = 0.16 + (r * 11 / h) * 0.3;
-      sc.fillText(line, 0, r * 11);
-    }
-  }), 0, 0, w, h);
-  // One living thing down here, inked: a worm on its way through.
-  const head = ((t * 0.03) % 1.4) - 0.2;
-  c.lineCap = 'round';
-  for (const [col, lw, off] of [[pal.ochre, 7, 1.5], [pal.ink, 1, 0]] as [string, number, number][]) {
-    c.strokeStyle = col; c.lineWidth = lw;
-    alpha(c, lw > 1 ? 0.8 : 0.6, () => {
-      c.beginPath();
-      for (let i = 0; i < 16; i++) { const q = head - i * 0.012; c.lineTo(q * w + off, h * 0.86 + Math.sin(q * 38 + t * 2) * 9 + off - (lw > 1 ? 0 : 4)); }
-      c.stroke();
-    });
-  }
-};
-
-// ── ×10,000 · spores: inked grains among typed dust. Tap and they scatter. ──
-const r4 = rng(89);
-const SPORES = Array.from({ length: 40 }, (_, i) => ({ x: r4(), y: r4(), r: 4 + r4() * 15, spikes: 6 + Math.floor(r4() * 9), hue: i % 3, ph: r4() * 50 }));
-const DUST = Array.from({ length: 34 }, () => ({ x: r4(), y: r4(), g: '*+x.o:'[Math.floor(r4() * 6)], ph: r4() * 50 }));
-
-const spores: Painter = (c, w, h, t, pal) => {
-  const cols = [pal.ochre, pal.pollen, pal.indigo];
-  const sa = t - eggs.scatter.t;
-  const place = (px: number, py: number, ph: number): [number, number] => {
-    let x = ((px + noise2D(ph, t * 0.05) * 0.12 + 1) % 1) * w, y = ((py + noise2D(t * 0.05, ph) * 0.12 + 1) % 1) * h;
-    if (sa < 3) { // pushed away from the tap, easing back
-      const dx = x - eggs.scatter.x, dy = y - eggs.scatter.y, d = Math.hypot(dx, dy) || 1, push = Math.max(0, 1 - d / 240) * 120 * Math.sin(Math.min(1, sa / 0.4) * 1.57) * (1 - sa / 3);
-      x += (dx / d) * push; y += (dy / d) * push;
-    }
-    return [x, y];
-  };
-  c.font = `12px ${MONO}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = pal.ink;
-  // The eternal noise: static, re-typed on every boil.
-  const rn = rng(boil * 131 + 7);
-  alpha(c, 0.2, () => { for (let k = 0; k < 170; k++) c.fillText(".:'`,;-"[Math.floor(rn() * 7)], rn() * w, rn() * h); });
-  alpha(c, 0.4, () => { for (const d of DUST) { const [x, y] = place(d.x, d.y, d.ph); c.fillText(d.g, x, y); } });
-  for (const s of SPORES) {
-    const [x, y] = place(s.x, s.y, s.ph), rot = t * 0.2 + s.ph;
-    c.fillStyle = cols[s.hue];
-    alpha(c, 0.26, () => dot(c, x + 2, y + 1.5, s.r));
-    c.strokeStyle = pal.ink; c.lineWidth = 0.9;
-    alpha(c, 0.32, () => {
-      ring(c, x, y, s.r);
-      c.beginPath();
-      for (let k = 0; k < s.spikes; k++) { const a = rot + (k / s.spikes) * 6.283; c.moveTo(x + Math.cos(a) * s.r, y + Math.sin(a) * s.r); c.lineTo(x + Math.cos(a) * s.r * 1.45, y + Math.sin(a) * s.r * 1.45); }
-      c.stroke();
-    });
-  }
-};
-
-const PAINTERS: Painter[] = [garden, stem, mycelium, strata, spores];
-export function paint(depth: number, c: Ctx, w: number, h: number, t: number, pal: Palette, mood: Mood) {
-  clock = t; boil = Math.floor(t * 5);
-  PAINTERS[depth](c, w, h, t, pal, mood);
-}
-
 /** The pokeable thing under (x, y) in the garden, if any. Touches nothing. */
 export function peek(x: number, y: number, w: number, h: number, mood: Mood): { egg: string; i: number } | null {
-  const t = clock, ground = h * GROUND, u = h / 760, near = (ax: number, ay: number, r: number) => Math.hypot(x - ax, y - ay) < r;
+  const t = frame.t, ground = h * GROUND, u = h / 760, near = (ax: number, ay: number, r: number) => Math.hypot(x - ax, y - ay) < r;
   const [sx, sy] = skyAt(w, h, mood);
   if (near(sx, sy, 44 * u)) return { egg: 'sky', i: 0 };
   if (near(w * 0.88, h * 0.1, 40)) return { egg: 'spider', i: 0 };
@@ -431,17 +247,12 @@ export function peek(x: number, y: number, w: number, h: number, mood: Mood): { 
   return null;
 }
 
-/** Something was tapped at (x, y) on `depth`. Returns the name of the egg it
- *  found, or null. The painters pick the change up on the next frame. */
-export function poke(depth: number, x: number, y: number, w: number, h: number, mood: Mood): string | null {
-  const t = clock, ground = h * GROUND, u = h / 760;
-  if (depth === 2) { eggs.ripple = { x, y, t }; return 'ripple'; }
-  if (depth === 4) { eggs.scatter = { x, y, t }; return 'scatter'; }
-  if (depth !== 0) return null;
+/** A tap in the garden: wake whatever is there, or plant a flower on open ground. */
+export function pokeGarden(x: number, y: number, w: number, h: number, mood: Mood): string | null {
+  const t = frame.t, ground = h * GROUND, u = h / 760;
   const hit = peek(x, y, w, h, mood);
   if (!hit) {
     if (y <= h * 0.5 || y >= ground - 12) return null;
-    // open ground: plant something
     eggs.planted = [...eggs.planted.slice(-29), { x, y, t, col: Math.floor(t * 3) % 4, petals: 5 + (Math.floor(t * 11) % 4) }];
     return 'seed';
   }
@@ -454,18 +265,4 @@ export function poke(depth: number, x: number, y: number, w: number, h: number, 
     eggs.rustle.set(i, { t, face: cast[Math.floor(t * 7 + i) % cast.length] });
   }
   return egg;
-}
-
-/** The eyepiece: a ring of tick marks that turns as the focus is racked. */
-export function reticle(c: Ctx, w: number, h: number, p: number, pal: Palette) {
-  const r = Math.min(w, h) * 0.47, cx = w / 2, cy = h / 2;
-  c.strokeStyle = pal.ink; c.lineWidth = 1; c.globalAlpha = 0.22;
-  c.beginPath();
-  for (let i = 0; i < 72; i++) {
-    const a = (i / 72) * 6.283 + p * 1.2, len = i % 6 ? 5 : 12;
-    c.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
-    c.lineTo(cx + Math.cos(a) * (r - len), cy + Math.sin(a) * (r - len));
-  }
-  c.stroke();
-  c.globalAlpha = 1;
 }

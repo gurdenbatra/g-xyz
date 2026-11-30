@@ -1,69 +1,86 @@
-@import './reset.css';
-@import './tokens.css';
-@import './daytime.css';
-@import './typography.css';
+/* One stylesheet for the whole site: reset, tokens, day and night, type. */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+body { min-height: 100dvh; }
+canvas, svg { display: block; max-width: 100%; }
+button { font: inherit; }
+p, h1, h2, h3 { overflow-wrap: break-word; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+:root {
+  /* Palette: earth-rooted riso */
+  --c-paper: #F1E8D0;
+  --c-soil: #8A4F2E;
+  --c-ochre: #D9A857;
+  --c-moss: #5A7A4A;
+  --c-indigo: #2A3A5A;
+  --c-chartreuse: #C4D670;
+
+  --ground: var(--c-paper);
+  --ink: #1A1A1A;
+  --ink-muted: #4A4A48; /* contrast-safe muted text */
+  --ink-faint: #B8B0A0; /* dividers */
+
+  /* Type scale, base 17px */
+  --text-sm: 0.75rem;
+  --text-base: 1.0625rem;
+  --text-md: 1.1875rem;
+  --text-lg: 1.5rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+
+  --duration-base: 250ms;
+  --duration-slow: 400ms;
+  --easing: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* The light follows the visitor's clock (set before first paint in Base.astro). */
+[data-daytime='dawn'] { --ground: #f3e9d6; }
+[data-daytime='dusk'] { --ground: #eddbc0; }
+[data-daytime='night'] {
+  --ground: #0D0F10;
+  --ink: #E8E4DD;
+  --ink-muted: #b9b3a8;
+  --ink-faint: #3a3d40;
+  /* the earth colours lighten so they stay legible on dark */
+  --c-soil: #c9a06e;
+  --c-moss: #8fb079;
+  --c-ochre: #e6be73;
+  --c-chartreuse: #d2e08a;
+  color-scheme: dark;
+}
+
+@font-face { font-family: 'MaziusDisplay'; src: url('/fonts/MaziusDisplay-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'MaziusDisplay'; src: url('/fonts/MaziusDisplay-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'NectoMono'; src: url('/fonts/NectoMono-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 
 html {
+  font-family: 'MaziusDisplay', Georgia, 'Times New Roman', serif;
+  -webkit-font-smoothing: antialiased;
   color: var(--ink);
   background-color: var(--ground);
-  scroll-behavior: smooth;
+  transition: background-color var(--duration-slow) var(--easing), color var(--duration-slow) var(--easing);
 }
+@media (prefers-reduced-motion: reduce) { html { transition: none; } }
 
 body {
   font-size: var(--text-base);
   line-height: 1.65;
-  /* Paper grain — SVG fractal noise below all content, axe reads only background-color */
+  /* Paper grain: SVG noise under all content */
   background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.12'/></svg>");
   background-blend-mode: multiply;
   background-size: 300px 300px;
   background-attachment: fixed;
 }
 
-:focus-visible {
-  outline: 2px solid var(--focus-color);
-  outline-offset: var(--focus-offset);
-  border-radius: 2px;
-}
-
-:focus:not(:focus-visible) {
-  outline: none;
-}
-
-.skip-link {
-  position: absolute;
-  top: var(--space-4);
-  left: var(--space-4);
-  z-index: 100;
-  padding: var(--space-2) var(--space-4);
-  background: var(--ink);
-  color: var(--ground);
-  font-family: 'NectoMono', monospace;
-  font-size: var(--text-xs);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  text-decoration: none;
-  transform: translateY(-200%);
-  transition: transform var(--duration-fast) var(--easing);
-}
-
-.skip-link:focus-visible {
-  transform: translateY(0);
-}
-
-.page-wrap {
-  max-width: var(--max-width);
-  margin-inline: auto;
-  padding-inline: var(--gutter);
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }

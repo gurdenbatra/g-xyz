@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
   hashSlug,
-  assignPlantType,
   generatePlant,
   type PlantType,
 } from './plants';
@@ -19,23 +18,6 @@ describe('hashSlug', () => {
     const h = hashSlug('flux-island');
     expect(h).toBeGreaterThanOrEqual(0);
     expect(Number.isInteger(h)).toBe(true);
-  });
-});
-
-describe('assignPlantType', () => {
-  it('uses the override when provided', () => {
-    expect(assignPlantType('whatever', 'sunflower')).toBe('sunflower');
-  });
-
-  it('deterministically picks a plant type for the same slug', () => {
-    const a = assignPlantType('circulaw');
-    const b = assignPlantType('circulaw');
-    expect(a).toBe(b);
-  });
-
-  it('returns one of the 6 known plant types', () => {
-    const knownTypes: PlantType[] = ['fern', 'sunflower', 'thistle', 'vine', 'grass', 'shrub'];
-    expect(knownTypes).toContain(assignPlantType('any-slug-here'));
   });
 });
 

@@ -110,21 +110,6 @@ export function hashSlug(slug: string): number {
   return Math.abs(h);
 }
 
-const ALL_TYPES: readonly PlantType[] = [
-  'fern',
-  'sunflower',
-  'thistle',
-  'vine',
-  'grass',
-  'shrub',
-] as const;
-
-/** If an override is provided, use it. Otherwise hash the slug to pick a type. */
-export function assignPlantType(slug: string, override?: PlantType): PlantType {
-  if (override) return override;
-  return ALL_TYPES[hashSlug(slug) % ALL_TYPES.length];
-}
-
 /** Expand an L-system axiom by N iterations using the rules table. */
 function expand(axiom: string, rules: Record<string, string>, depth: number): string {
   let current = axiom;

@@ -124,6 +124,17 @@ test.describe('Garden microscope', () => {
     await expect(page.locator('#depth-0')).toHaveCSS('opacity', '1', { timeout: 8000 });
   });
 
+  test('the shader behind the drawing compiles and runs without errors', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('console', (m) => { if (m.type() === 'error' || /WebGL|GLSL/i.test(m.text())) errors.push(m.text()); });
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('/');
+    await expect(page.locator('canvas.lens')).toHaveAttribute('data-lens', 'on');
+    await depth(page, 4);
+    await expect(page.locator('#depth-4')).toHaveCSS('opacity', '1', { timeout: 4000 });
+    expect(errors).toEqual([]);
+  });
+
   test('reduced motion gets the same content as a plain page', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
