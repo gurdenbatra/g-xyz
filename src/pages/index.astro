@@ -242,6 +242,10 @@ const knot = (id: string) => knots.find((k) => k.id === id)!;
   :global(html.zoom) .stage { position: sticky; top: 0; height: 100dvh; overflow: hidden; }
   :global(html.zoom) .scene { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
   :global(html.zoom) .layer { position: absolute; inset: 0; min-height: 0; border: 0; padding: var(--space-12) var(--space-10) var(--space-16) var(--space-6); will-change: transform, opacity; }
+  :global(html.zoom) .layer + .layer { opacity: 0; } /* until the first frame runs, only the garden shows */
+  /* Words sit on drawn things: a paper halo keeps them readable, like labels on a map. */
+  :global(html.zoom) :is(.plate, .hud) { text-shadow: 0 0 2px var(--ground), 0 0 5px var(--ground), 0 0 9px var(--ground); }
+  :global(html.zoom) :is(.band, .web button) { text-shadow: none; }
   :global(html.zoom) .hint { display: block; margin-top: var(--space-3); }
   :global(html.zoom) #depth-0 { align-items: start; padding-top: 8dvh; }
 

@@ -90,7 +90,7 @@ test.describe('Garden microscope', () => {
     const sky = async () => page.evaluate(() => {
       const night = document.documentElement.dataset.daytime === 'night';
       const d = new Date(), hour = d.getHours() + d.getMinutes() / 60, arc = ((hour + (night ? 6 : 18)) % 12) / 12;
-      return { x: innerWidth * (0.08 + arc * 0.84), y: innerHeight * (0.3 - Math.sin(arc * Math.PI) * 0.22) };
+      return { x: innerWidth * (0.08 + arc * 0.84), y: innerHeight * (innerWidth < innerHeight * 0.8 ? 0.57 - Math.sin(arc * Math.PI) * 0.08 : 0.3 - Math.sin(arc * Math.PI) * 0.22) };
     });
     let at = await sky();
     await page.mouse.click(at.x, at.y);

@@ -96,7 +96,8 @@ const GROUND = 0.92;
 /** Where the sun (or moon) hangs for this visitor's clock. Exported for the egg test. */
 export function skyAt(w: number, h: number, mood: Mood): [number, number] {
   const arc = ((mood.hour + (mood.night ? 6 : 18)) % 12) / 12;
-  return [w * (0.08 + arc * 0.84), h * (0.3 - Math.sin(arc * Math.PI) * 0.22)];
+  // On a phone the words fill the top of the screen, so the sun rides low, just over the plants.
+  return [w * (0.08 + arc * 0.84), h * (w < h * 0.8 ? 0.57 - Math.sin(arc * Math.PI) * 0.08 : 0.3 - Math.sin(arc * Math.PI) * 0.22)];
 }
 
 const garden: Painter = (c, w, h, t, pal, mood) => {
@@ -105,7 +106,7 @@ const garden: Painter = (c, w, h, t, pal, mood) => {
   const A = (a: number, fn: () => void) => alpha(c, a, fn);
   // Flying things wander on noise and lean toward a finger or cursor.
   const fly = (i: number, speed: number, pull: number): [number, number] => {
-    let x = (0.5 + noise2D(i * 9.1, t * speed) * 0.62) * w, y = (0.42 + noise2D(t * speed * 1.3, i * 5.3) * 0.42) * h;
+    let x = (0.5 + noise2D(i * 9.1, t * speed) * 0.62) * w, y = (0.66 + noise2D(t * speed * 1.3, i * 5.3) * 0.24) * h; // below the words, among the plants
     if (mood.px >= 0) { x += (mood.px - x) * pull; y += (mood.py - y) * pull; }
     return [x, y];
   };
@@ -296,11 +297,11 @@ const stem: Painter = (c, w, h, t, pal) => {
   // No drawn stem here: the page's own vine is the stem; these are its leaves.
   for (const l of LEAVES) {
     const x0 = sx(l.y), y0 = l.y * h, sway = Math.sin(t * 0.6 + l.ph) * 0.08;
-    const x1 = x0 + l.side * l.len * w, y1 = y0 - h * (0.07 + sway * 0.3), bulge = h * 0.07, mx = (x0 + x1) / 2;
+    const x1 = x0 + l.side * l.len * Math.min(w, h * 0.9), y1 = y0 - h * (0.07 + sway * 0.3), bulge = h * 0.07, mx = (x0 + x1) / 2;
     c.fillStyle = pal.moss;
     alpha(c, 0.16, () => { c.beginPath(); c.moveTo(x0 + 3, y0 + 2); c.quadraticCurveTo(mx + 3, y0 - bulge * 1.8 + 2, x1 + 3, y1 + 2); c.quadraticCurveTo(mx + 3, y0 + bulge + 2, x0 + 3, y0 + 2); c.fill(); });
     c.strokeStyle = pal.moss; c.lineWidth = 1.1;
-    alpha(c, 0.5, () => {
+    alpha(c, 0.34, () => {
       const wob = noise2D(l.ph, boil * 2.3) * 3;
       c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(mx, y0 - bulge * 1.8 + wob, x1, y1); c.quadraticCurveTo(mx, y0 + bulge - wob, x0, y0);
       c.moveTo(x0, y0); c.lineTo(x1, y1);
