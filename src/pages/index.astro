@@ -450,6 +450,7 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
     let pal = readPalette();
 
     let dark = mood.night ? 1 : 0; // eased, so the shader's light turns over with the page's colours
+    let slow = 0; // seconds the garden has spent under ~40fps
     let w = 0, h = 0, raw = 0, active = -1, last = performance.now(), shownP = -1, shownMag = '';
     const span = () => (main.offsetHeight - window.innerHeight) / (DEPTHS - 1);
     const target = () => window.scrollY / span();
@@ -466,6 +467,9 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
       requestAnimationFrame(frame);
       if (document.hidden) return;
       const dt = Math.min(0.1, (now - last) / 1000);
+      // A phone that cannot draw the full garden gets a thinner one, for good: after half a
+      // second of slow frames in the garden it switches and never switches back (no flicker).
+      if (!mood.lite && active === 0) { slow = dt > 0.025 ? slow + dt : 0; if (slow > 0.5) { mood.lite = true; root.dataset.lite = ''; } }
       last = now;
       raw += (target() - raw) * (1 - Math.exp(-dt * 9)); // time-based ease: same feel at 60 and 120Hz
       if (Math.abs(target() - raw) < 0.0005) raw = target();

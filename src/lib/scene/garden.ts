@@ -44,6 +44,9 @@ export function skyAt(w: number, h: number, mood: Mood): [number, number] {
 
 export const garden: Painter = (c, w, h, t, pal, mood) => {
   const ground = h * GROUND;
+  // On a phone that cannot keep up (mood.lite) the garden thins out: no far plants,
+  // half the leaves, grass and pollen, plain washes for bushes. The eggs all stay.
+  const lite = !!mood.lite;
   const u = h / 760; // one "garden pixel"
   const A = (a: number, fn: () => void) => alpha(c, a, fn);
   // Flying things wander on noise and lean toward a finger or cursor.
@@ -78,7 +81,7 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
   // On the air, typed: petals in spring, pollen in summer, leaves in autumn, snow in winter.
   const air = ({ spring: ["'", MALLOW], summer: ['.', pal.ochre], autumn: [',', pal.soil], winter: ['*', pal.ink] } as Record<string, string[]>)[mood.season] ?? ['.', pal.ochre];
   c.fillStyle = air[1];
-  A(0.7, () => { for (const d of DRIFT) c.fillText(air[0], (d.x + noise2D(d.ph, t * 0.1) * 0.06) * w, ((d.y + t * 0.012 * d.s) % 1) * ground); });
+  A(0.7, () => { for (let i = 0; i < DRIFT.length; i += lite ? 2 : 1) { const d = DRIFT[i]; c.fillText(air[0], (d.x + noise2D(d.ph, t * 0.1) * 0.06) * w, ((d.y + t * 0.012 * d.s) % 1) * ground); } });
 
   // Far birds are just the letter v (day only).
   if (!mood.night) {
@@ -93,13 +96,14 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
     c.beginPath();
     for (const s of p.segs) { const d = wind * s.growth * s.growth; c.moveTo(bx + (s.x1 + d) * k, ground + s.y1 * k); c.lineTo(bx + (s.x2 + d) * k, ground + s.y2 * k); }
     c.stroke();
+    let n = 0;
     for (const s of p.segs) {
-      if (!s.tip) continue;
+      if (!s.tip || (lite && s.tip !== 'bloom' && n++ % 2)) continue; // lite keeps every other leaf
       c.fillStyle = s.tip === 'bloom' ? pal.ochre : s.tip === 'leaf' ? pal.moss : pal.indigo;
       dot(c, bx + (s.x2 + wind * s.growth * s.growth) * k + (front ? 1.2 : 0), ground + s.y2 * k + (front ? 0.8 : 0), (s.tip === 'bloom' ? 3.4 : 2) * k + 0.6);
     }
   };
-  A(0.5, () => PLANTS.forEach((p) => p.front || plant(p, false)));
+  if (!lite) A(0.5, () => PLANTS.forEach((p) => p.front || plant(p, false)));
 
   // Bushes: washes of green with a scribbled outline. Some hide someone.
   BUSHES.forEach((b, i) => {
@@ -109,7 +113,7 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
     c.fillStyle = pal.moss;
     A(0.34, () => b.blobs.forEach(([dx, dy, r]) => dot(c, bx + dx * R * 2 + sway * -dy + 2, ground + dy * R * 1.6 + 1.5, r * R)));
     c.strokeStyle = pal.ink; c.lineWidth = 1;
-    A(0.55, () => b.blobs.forEach(([dx, dy, r], k) => { if (k % 2 === 0) ring(c, bx + dx * R * 2 + sway * -dy, ground + dy * R * 1.6, r * R, 2.6 + k, 5.6 + k); }));
+    if (!lite) A(0.55, () => b.blobs.forEach(([dx, dy, r], k) => { if (k % 2 === 0) ring(c, bx + dx * R * 2 + sway * -dy, ground + dy * R * 1.6, r * R, 2.6 + k, 5.6 + k); }));
     c.fillStyle = [POPPY, pal.indigo, pal.ochre][b.fruit];
     b.berries.forEach(([dx, dy]) => dot(c, bx + dx * R + sway * -dy, ground + dy * R * 1.3, (b.fruit === 2 ? 4 : 2.6) * u + 0.5));
   });
@@ -142,7 +146,7 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
   // Grass, uncut: inked blades with typed tufts between them.
   c.strokeStyle = pal.moss; c.lineWidth = 1.4 * u + 0.4;
   c.beginPath();
-  for (const b of BLADES) { const x = b.x * w, top = ground - b.h * h, s = (b.lean * 30 + noise2D(b.x * 8 + t * 0.5, 4) * 16) * u; c.moveTo(x, ground + 6); c.quadraticCurveTo(x + s * 0.3, (ground + top) / 2, x + s, top); }
+  for (let i = 0; i < BLADES.length; i += lite ? 2 : 1) { const b = BLADES[i], x = b.x * w, top = ground - b.h * h, s = (b.lean * 30 + noise2D(b.x * 8 + t * 0.5, 4) * 16) * u; c.moveTo(x, ground + 6); c.quadraticCurveTo(x + s * 0.3, (ground + top) / 2, x + s, top); }
   c.stroke();
   c.fillStyle = pal.moss;
   for (const tf of TUFTS) c.fillText(tf.g, tf.x * w, ground + 1);
