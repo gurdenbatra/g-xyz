@@ -82,6 +82,25 @@ test.describe('Garden microscope', () => {
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 
+  test('easter egg: tapping the sun turns day to night and back', async ({ page }) => {
+    await page.addInitScript(() => { try { if (!sessionStorage.getItem('set')) { localStorage.setItem('gg-daytime', 'light'); sessionStorage.setItem('set', '1'); } } catch { /* ignore */ } });
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-daytime', 'day');
+    await page.waitForTimeout(400); // let the first frames paint so the scene has a clock
+    const sky = async () => page.evaluate(() => {
+      const night = document.documentElement.dataset.daytime === 'night';
+      const d = new Date(), hour = d.getHours() + d.getMinutes() / 60, arc = ((hour + (night ? 6 : 18)) % 12) / 12;
+      return { x: innerWidth * (0.08 + arc * 0.84), y: innerHeight * (0.3 - Math.sin(arc * Math.PI) * 0.22) };
+    });
+    let at = await sky();
+    await page.mouse.click(at.x, at.y);
+    await expect(page.locator('html')).toHaveAttribute('data-daytime', 'night');
+    await expect(page.locator('[data-weather]')).toHaveText(/fireflies/);
+    at = await sky();
+    await page.mouse.click(at.x, at.y);
+    await expect(page.locator('html')).toHaveAttribute('data-daytime', 'day');
+  });
+
   test('reduced motion gets the same content as a plain page', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');

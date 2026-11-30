@@ -1,0 +1,24 @@
+// @vitest-environment node
+import { describe, it, expect } from 'vitest';
+import { poke, skyAt, type Mood } from './scene';
+
+const mood: Mood = { night: false, season: 'summer', hour: 12, px: -1, py: -1 };
+
+describe('easter eggs', () => {
+  it('tapping the sun finds the sky egg', () => {
+    const [x, y] = skyAt(390, 844, mood);
+    expect(poke(0, x, y, 390, 844, mood)).toBe('sky');
+  });
+  it('tapping the spider makes it drop', () => {
+    expect(poke(0, 390 * 0.88, 844 * 0.1, 390, 844, { ...mood, hour: 7 })).toBe('spider');
+  });
+  it('the mycelium ripples and the spores scatter wherever they are tapped', () => {
+    expect(poke(2, 10, 10, 390, 844, mood)).toBe('ripple');
+    expect(poke(4, 10, 10, 390, 844, mood)).toBe('scatter');
+  });
+  it('depths without eggs stay quiet, and so does empty sky', () => {
+    expect(poke(1, 100, 100, 390, 844, mood)).toBeNull();
+    expect(poke(3, 100, 100, 390, 844, mood)).toBeNull();
+    expect(poke(0, 5, 300, 390, 844, mood)).toBeNull();
+  });
+});

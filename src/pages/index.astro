@@ -35,7 +35,7 @@ const knot = (id: string) => knots.find((k) => k.id === id)!;
           <h1 id="h-0">Gurden’s<br />Garden</h1>
           <p class="intro">{intro}</p>
           <p class="weather" data-weather></p>
-          <p class="hint">Scroll to look closer <span aria-hidden="true">↓︎</span></p>
+          <p class="hint">Scroll to look closer. Poke things. <span aria-hidden="true">↓︎</span></p>
         </div>
       </section>
 
@@ -265,7 +265,7 @@ const knot = (id: string) => knots.find((k) => k.id === id)!;
 
 <script>
   import { DEPTHS, focus, layerState, magnification } from '../lib/zoom';
-  import { PAINTERS, reticle, type Palette } from '../lib/scene';
+  import { paint, poke, reticle, type Palette } from '../lib/scene';
 
   const root = document.documentElement;
   const night = root.dataset.daytime === 'night';
@@ -273,11 +273,13 @@ const knot = (id: string) => knots.find((k) => k.id === id)!;
 
   // A line only this visitor gets: their clock, their light, their season.
   const weather = document.querySelector<HTMLElement>('[data-weather]');
-  if (weather) {
+  function forecast() {
+    if (!weather) return;
     const time = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date());
     const life = { dawn: 'The birds have started', day: 'The bees are busy', dusk: 'The light is going gold', night: 'The fireflies are out' }[root.dataset.daytime ?? 'day'];
     weather.textContent = `${time} where you are, ${season}. ${life}.`;
   }
+  forecast();
 
   // Mycelium: tapping a knot shows its note and lights the threads that touch it.
   const knots = [...document.querySelectorAll<HTMLElement>('[data-knot]')];
@@ -303,17 +305,19 @@ const knot = (id: string) => knots.find((k) => k.id === id)!;
     const mag = document.querySelector<HTMLElement>('[data-mag]')!;
     const where = document.querySelector<HTMLElement>('[data-where]')!;
 
-    const css = getComputedStyle(root);
-    const v = (n: string) => css.getPropertyValue(n).trim();
-    const pal: Palette = { ink: v('--ink'), soil: v('--c-soil'), moss: v('--c-moss'), ochre: v('--c-ochre'), pollen: v('--c-chartreuse'), indigo: night ? v('--c-chartreuse') : v('--c-indigo') };
     const mood = { night, season, hour: new Date().getHours() + new Date().getMinutes() / 60, px: -1, py: -1 };
+    const readPalette = (): Palette => {
+      const css = getComputedStyle(root), v = (n: string) => css.getPropertyValue(n).trim();
+      return { ink: v('--ink'), soil: v('--c-soil'), moss: v('--c-moss'), ochre: v('--c-ochre'), pollen: v('--c-chartreuse'), indigo: mood.night ? v('--c-chartreuse') : v('--c-indigo') };
+    };
+    let pal = readPalette();
 
     let w = 0, h = 0, raw = 0, active = -1, last = performance.now(), shownP = -1, shownMag = '';
     const span = () => (main.offsetHeight - window.innerHeight) / (DEPTHS - 1);
     const target = () => window.scrollY / span();
 
     function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5); // the art is soft; 1.5× halves the fill cost of 2× on phones
       w = canvas.clientWidth; h = canvas.clientHeight;
       canvas.width = w * dpr; canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -344,7 +348,7 @@ const knot = (id: string) => knots.find((k) => k.id === id)!;
         ctx.save();
         ctx.translate(w / 2, h / 2); ctx.scale(scale, scale); ctx.translate(-w / 2, -h / 2);
         ctx.globalAlpha = opacity;
-        PAINTERS[i](ctx, w, h, t, pal, mood);
+        paint(i, ctx, w, h, t, pal, mood);
         ctx.restore();
       });
       reticle(ctx, w, h, raw, pal);
@@ -359,6 +363,21 @@ const knot = (id: string) => knots.find((k) => k.id === id)!;
         where.textContent = marks[active].dataset.name ?? '';
       }
     }
+
+    // Easter eggs: taps that miss the words land on the garden. Tapping the sun
+    // or moon turns day to night and back, and remembers the choice.
+    document.querySelector('.stage')!.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('a, button, summary, details')) return;
+      const egg = poke(active, (e as MouseEvent).clientX, (e as MouseEvent).clientY, w, h, mood);
+      if (!egg) return;
+      root.dataset.egg = egg;
+      if (egg !== 'sky') return;
+      mood.night = !mood.night;
+      root.dataset.daytime = mood.night ? 'night' : 'day';
+      try { localStorage.setItem('gg-daytime', mood.night ? 'dark' : 'light'); } catch { /* private mode: the switch still works for this visit */ }
+      pal = readPalette();
+      forecast();
+    });
 
     // The creatures notice you: bees and butterflies drift toward a finger or cursor.
     window.addEventListener('pointermove', (e) => { mood.px = e.clientX; mood.py = e.clientY; }, { passive: true });
