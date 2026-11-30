@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="How this site is built · Gurden’s Garden" description="What Gurden’s Garden is made of, what it reads from your browser, and what it leaves alone.">
+  <main>
+    <p><a href="/">Back to the garden</a></p>
+    <h1>How this site is built</h1>
+
+    <h2>What it’s made of</h2>
+    <p>One static page built with <a href="https://astro.build" target="_blank" rel="noopener noreferrer">Astro</a>, served by Netlify. The garden is a single 2D canvas drawn by hand-written code. No 3D engine, no animation library, no framework running in your browser. The plants are grown from small rule sets (L-systems) and everything moves on noise, so no two visits look quite the same.</p>
+    <p>The typefaces are Mazius Display and Necto Mono by <a href="https://www.collletttivo.it" target="_blank" rel="noopener noreferrer">Collletttivo</a>, hosted here.</p>
+
+    <h2>What it reads from you</h2>
+    <p>Your clock, today’s date and whether your device prefers dark mode. That decides the light, the season, where the sun sits, and whether you get bees or fireflies. The garden also reseeds itself every day. None of this leaves your device.</p>
+
+    <h2>What it leaves alone</h2>
+    <p>No analytics, no cookies, no trackers, no third-party scripts, no fonts from someone else’s server. A strict content security policy keeps it that way.</p>
+
+    <h2>If you’d rather it held still</h2>
+    <p>With reduced motion switched on, or JavaScript off, you get the same words as a plain page. Everything works by keyboard. Text contrast is tested in both day and night colours on every change.</p>
+
+    <h2>Who built it</h2>
+    <p>Me, pairing with <a href="https://claude.com/claude-code" target="_blank" rel="noopener noreferrer">Claude Code</a>. The <a href="https://github.com/gurdenbatra/gurden.xyz" target="_blank" rel="noopener noreferrer">source is on GitHub</a>. Words and pictures are CC BY 4.0, the code is MIT.</p>
+  </main>
+</Base>
+
+<style>
+  main { max-width: 36rem; margin: 0 auto; padding: var(--space-12) var(--space-6) var(--space-24); line-height: 1.6; }
+  h1 { font-family: 'MaziusDisplay', serif; font-weight: 700; font-size: clamp(2.2rem, 9vw, 3.5rem); line-height: 1; margin: var(--space-6) 0 var(--space-8); }
+  h2 { font-family: 'MaziusDisplay', serif; font-weight: 700; font-size: var(--text-lg); margin: var(--space-8) 0 var(--space-2); }
+  p { margin: 0 0 var(--space-3); }
+  a { color: var(--ink); text-underline-offset: 3px; }
+</style>

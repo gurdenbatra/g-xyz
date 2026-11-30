@@ -1,0 +1,46 @@
+---
+import '../styles/global.css';
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+const ogImage = new URL('og.png', Astro.site);
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en" data-daytime="day" data-season="summer">
+  <head>
+    <script is:inline>
+      // Before first paint: the visitor's own time of day and season set the light.
+      (function () {
+        var h = new Date().getHours(), m = new Date().getMonth();
+        var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var d = dark ? 'night' : h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : 'night';
+        try { var pref = localStorage.getItem('gg-daytime'); if (pref === 'light') d = 'day'; if (pref === 'dark') d = 'night'; } catch (e) {}
+        var el = document.documentElement;
+        el.classList.add('js');
+        el.setAttribute('data-daytime', d);
+        el.setAttribute('data-season', ['winter', 'spring', 'summer', 'autumn'][Math.floor(((m + 1) % 12) / 3)]);
+      })();
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>{title}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="preload" href="/fonts/MaziusDisplay-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/MaziusDisplay-Regular.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

@@ -2,33 +2,42 @@
 // `draft: true` marks placeholder copy waiting for Gurden's own notes.
 
 export const intro =
-  'I’m Gurden Batra — Civic Tech Lead at Dark Matter Labs, and a maker of code, poems, sound and moving image.';
+  'I’m Gurden. I lead civic tech at Dark Matter Labs in Berlin, and make poems, sound and video on the side.';
 
 export interface Project { name: string; tags: string[]; project?: string; dm?: string; draft?: boolean }
 export const projects: Project[] = [
-  { name: 'Dino', tags: ['notes coming'], draft: true },
+  { name: 'Dino', tags: ['shared LLM workspace for Dm', 'in the making'], draft: true },
   { name: 'xCO', tags: ['LLM', 'organisational learning', 'agents'], project: 'https://dark-matter-labs.github.io/ino-learning-system/', dm: 'https://darkmatterlabs.org/' },
   { name: 'TreesAI', tags: ['climate', 'geospatial', 'urban forests'], project: 'https://lbs.treesai.org/', dm: 'https://darkmatterlabs.org/' },
   { name: 'CircuLaw', tags: ['legal', 'circular economy', 'open source'], project: 'https://www.circulaw.nl/', dm: 'https://darkmatterlabs.org/initiatives/circulaw' },
   { name: 'Medulla', tags: ['community', 'Berlin', 'web'], project: 'https://medulla.city/', dm: 'https://darkmatterlabs.org/' },
 ];
 
-export interface Thread { name: string; note: string }
-// DRAFT — built from the CV; replace with Gurden's own account of the strategic work.
-export const strategy: Thread[] = [
-  { name: 'Running Dm', note: 'Keeping the organisation itself working — IT, tools, strategy and bids.' },
-  { name: 'Civic Tech Studio', note: 'Leading the studio that designs, builds and ships Dm’s digital work.' },
-  { name: 'xCO', note: 'How an organisation remembers and learns, with models keeping the memory.' },
-  { name: 'Across projects', note: 'Ideas from zero to one, partners held, services designed.' },
+// How the work actually connects. Each knot is something I do; the threads
+// between them are why it compounds. DRAFT copy from the CV, to be rewritten by Gurden.
+// `core` marks the knots Gurden would happily do all day; the page draws them solid.
+export interface Knot { id: string; name: string; x: number; y: number; note: string; core?: boolean }
+export const knots: Knot[] = [
+  { id: 'keep', name: 'Keep Dm running', x: 21, y: 12, note: 'I run IT for Dm. Accounts, security, the tools everyone logs into. Nobody notices until it breaks.' },
+  { id: 'win', name: 'Win the work', x: 75, y: 8, note: 'Strategy, bids, budgets, partner calls. A lot of projects start as a document I helped write.' },
+  { id: 'shape', name: 'Shape the idea', x: 52, y: 36, core: true, note: 'My favourite part. A half-formed idea, a whiteboard, and by Friday a prototype people can poke at.' },
+  { id: 'build', name: 'Build it', x: 24, y: 62, core: true, note: 'Design and code together, front to back. These days that includes a lot of LLMs, like Dino, which the whole of Dm shares.' },
+  { id: 'ship', name: 'Ship and tell', x: 77, y: 60, note: 'Running the project, getting it live, writing about it, and staying around when partners have questions.' },
+  { id: 'remember', name: 'Keep learning', x: 50, y: 90, note: 'Whatever came out in tech this month, I have probably broken it already. xCO is that habit turned into a tool for organisations.' },
+];
+export const threads: [string, string][] = [
+  ['win', 'shape'], ['keep', 'shape'], ['shape', 'build'], ['shape', 'ship'],
+  ['keep', 'build'], ['build', 'ship'], ['build', 'remember'], ['ship', 'remember'],
 ];
 
-export interface Stratum { place: string; years: string; what: string }
+// `draft: true` = story written for Gurden, not by him. The others are his own lines.
+export interface Stratum { place: string; years: string; what: string; story: string; draft?: boolean }
 export const origin: Stratum[] = [
-  { place: 'Berlin', years: '2020 – now', what: 'Dark Matter Labs' },
-  { place: 'Helsinki', years: '2015 – 20', what: 'Aalto University, M.S. New Media Design · Helvar · Fjord' },
-  { place: 'San Francisco', years: '2012 – 14', what: 'Microsoft · Redfin' },
-  { place: 'Atlanta', years: '2009 – 13', what: 'Georgia Tech, B.S. Computer Science' },
-  { place: 'Delhi', years: 'origin', what: 'Born and raised' },
+  { place: 'Berlin', years: '2020 to now', what: 'Dark Matter Labs', story: 'Came for the civic tech, stayed for the strange questions. Six years in and the job description still changes every spring.', draft: true },
+  { place: 'Helsinki', years: '2015 to 2020', what: 'Aalto University, then Helvar and Fjord', story: 'Where code became a design material for me. Finnish silence taught me to listen before designing.' },
+  { place: 'San Francisco', years: '2012 to 2014', what: 'Microsoft, then Redfin', story: 'I tested other people’s software for a living. You learn what breaks, and who notices first.', draft: true },
+  { place: 'Atlanta', years: '2009 to 2013', what: 'Georgia Tech, computer science', story: 'First program that worked: a circle. Java. Beige monitor.' },
+  { place: 'Delhi', years: 'where it starts', what: 'Born and raised', story: 'Grew up between languages. The mango tree in the backyard never stopped surprising me.' },
 ];
 
 export interface Spore { title: string; url: string }
@@ -62,9 +71,9 @@ export const contact = [
 ];
 
 export const depths = [
-  { mag: '×1', name: 'The garden' },
-  { mag: '×10', name: 'What’s growing' },
-  { mag: '×100', name: 'The mycelium' },
-  { mag: '×1,000', name: 'The strata' },
-  { mag: '×10,000', name: 'Spores' },
+  { mag: '×1', name: 'the garden' },
+  { mag: '×10', name: 'what’s growing' },
+  { mag: '×100', name: 'the mycelium' },
+  { mag: '×1,000', name: 'the strata' },
+  { mag: '×10,000', name: 'spores' },
 ];

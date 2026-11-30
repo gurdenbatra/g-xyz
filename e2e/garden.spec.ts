@@ -13,7 +13,7 @@ test.describe('Garden microscope', () => {
   test('welcomes with the title, a one-line intro and a line from the visitor’s own clock', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Gurden’s\s*Garden/);
-    await expect(page.getByText(/Civic Tech Lead at Dark Matter Labs/)).toBeVisible();
+    await expect(page.getByText(/I lead civic tech at Dark Matter Labs/)).toBeVisible();
     await expect(page.locator('[data-weather]')).toHaveText(/where you are/);
   });
 
@@ -46,7 +46,7 @@ test.describe('Garden microscope', () => {
 
   test('projects carry a project link and a Dm link; the rail jumps between depths', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('link', { name: /×10 — What’s growing/ }).click();
+    await page.getByRole('link', { name: '×10, what’s growing' }).click();
     await expect(page.locator('#depth-1')).toHaveCSS('opacity', '1', { timeout: 5000 });
     for (const name of ['Dino', 'xCO', 'TreesAI', 'CircuLaw', 'Medulla']) await expect(page.locator('#depth-1').getByText(name, { exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: 'CircuLaw project' })).toHaveAttribute('href', 'https://www.circulaw.nl/');
@@ -58,6 +58,28 @@ test.describe('Garden microscope', () => {
     await depth(page, 3);
     await page.getByText('Say hello').click();
     await expect(page.getByRole('link', { name: /gurden@darkmatterlabs\.org/ })).toHaveAttribute('href', /^mailto:/);
+  });
+
+  test('mycelium: tapping a knot shows its note; strata: each city opens a story', async ({ page }) => {
+    await page.goto('/');
+    await depth(page, 2);
+    await expect(page.locator('#depth-2')).toHaveCSS('opacity', '1', { timeout: 4000 });
+    await page.getByRole('button', { name: 'Keep Dm running' }).click();
+    await expect(page.getByText(/I run IT for Dm/)).toBeVisible();
+    await expect(page.getByText(/My favourite part/)).toBeHidden();
+    await depth(page, 3);
+    await expect(page.locator('#depth-3')).toHaveCSS('opacity', '1', { timeout: 4000 });
+    await page.getByText('Delhi', { exact: true }).click();
+    await expect(page.getByText(/mango tree/)).toBeVisible();
+  });
+
+  test('the footer leads to the page that explains how the site is built', async ({ page }) => {
+    await page.goto('/');
+    await depth(page, 4);
+    await expect(page.locator('#depth-4')).toHaveCSS('opacity', '1', { timeout: 4000 });
+    await page.getByRole('link', { name: 'How this site is built' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('How this site is built');
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 
   test('reduced motion gets the same content as a plain page', async ({ page }) => {
