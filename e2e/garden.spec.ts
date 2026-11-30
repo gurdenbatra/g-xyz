@@ -153,17 +153,15 @@ test.describe('Garden microscope', () => {
     expect(errors).toEqual([]);
   });
 
-  test('older work lives in the compost, reached from the projects and from the heap', async ({ page }) => {
-    await page.goto('/');
-    await depth(page, 1);
-    await expect(page.locator('#depth-1')).toHaveCSS('opacity', '1', { timeout: 4000 });
-    await page.getByRole('link', { name: 'older work' }).click();
+  test('older work lives in the compost, reached only from the heap in the garden', async ({ page }) => {
+    await page.goto('/compost');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('The compost heap');
     await expect(page.getByRole('link', { name: 'Many-to-Many' })).toHaveAttribute('href', 'https://manytomany.systems/');
     expect(await page.getByRole('listitem').count()).toBeGreaterThanOrEqual(9);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-    // and the typed heap in the garden is a door to the same page
+    // the typed heap in the garden is the only door to it
     await page.goto('/');
+    await expect(page.locator('a[href="/compost"]')).toHaveCount(0);
     await page.waitForTimeout(400);
     await page.mouse.click(390 * 0.28, 844 * 0.92 - 8);
     await expect(page).toHaveURL(/\/compost\/?$/);

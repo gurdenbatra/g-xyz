@@ -58,10 +58,7 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
 
       <section class="layer" id="depth-1" aria-labelledby="h-1">
         <div class="plate">
-          <div class="head">
-            <h2 id="h-1">What’s growing</h2>
-            <a href="/compost" class="older" aria-label="Compost: older work">compost <span aria-hidden="true">↘︎</span></a>
-          </div>
+          <h2 id="h-1">What’s growing</h2>
           <div class="vine">
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               {roots.map((d) => <path d={d} class="vine-root" />)}
@@ -217,9 +214,6 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
   .vine li { position: relative; width: 58%; display: flex; flex-direction: column; justify-content: center; padding: var(--space-2) 0; }
   .vine li:nth-child(even) { justify-self: end; text-align: right; align-items: flex-end; }
   .tags { font-size: 0.875rem; color: var(--ink-muted); line-height: 1.35; }
-  .head h2 { white-space: nowrap; }
-  .head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
-  .older { font-family: 'NectoMono', monospace; font-size: var(--text-sm); white-space: nowrap; padding: var(--space-2) 0; }
   .links { display: flex; gap: var(--space-4); }
   .links a { font-size: var(--text-sm); padding: var(--space-2) 0; min-height: 24px; }
   /* ×100: knots joined by threads. Tap one and its threads light up. */
@@ -369,7 +363,7 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
   @media (min-width: 900px) and (min-height: 760px) {
     .plate { width: min(100%, 40rem); }
     .intro { font-size: var(--text-lg); max-width: 30rem; }
-    .hint, .links a, .years, .what, .older, .alias, .foot, .up a { font-size: 0.875rem; }
+    .hint, .links a, .years, .what, .alias, .foot, .up a { font-size: 0.875rem; }
     .tags { font-size: 1rem; }
     .lede, .story, .note { font-size: var(--text-md); }
     .name { font-size: 1.75rem; }
