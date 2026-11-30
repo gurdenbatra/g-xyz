@@ -20,9 +20,6 @@ describe('easter eggs', () => {
       expect(x < 0.3 || x > 0.7).toBe(true);
     }
   });
-  it('the compost heap is a door: it answers a tap on the ground at its spot', () => {
-    expect(poke(0, 390 * 0.28, 844 * 0.92 - 8, 390, 844, mood)).toBe('compost');
-  });
   it('tapping the spider makes it drop', () => {
     expect(poke(0, 390 * 0.88, 844 * 0.1, 390, 844, { ...mood, hour: 7 })).toBe('spider');
   });

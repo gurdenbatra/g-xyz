@@ -532,7 +532,6 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
       const egg = poke(active, (e as MouseEvent).clientX, (e as MouseEvent).clientY, w, h, mood);
       if (!egg) return;
       root.dataset.egg = egg;
-      if (egg === 'compost') { window.location.href = '/compost'; return; }
       if (egg !== 'sky') return;
       mood.night = !mood.night;
       root.dataset.daytime = mood.night ? 'night' : 'day';

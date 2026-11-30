@@ -216,8 +216,8 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
     A(up, () => { const y = ground - R * 1.5 - up * 26 * u; c.strokeText(hid.face, b.x * w, y); c.fillText(hid.face, b.x * w, y); });
   });
 
-  // The compost heap: typed, because it is turning back into soil. It steams, and it is a door
-  // (to /compost), so it stands in front of the plants with a paper edge to stay readable.
+  // The compost heap: typed, because it is turning back into soil. It steams. It stands in
+  // front of the plants with a paper edge to stay readable. (/compost exists but is unlinked for now.)
   const hx = HEAP * w;
   c.font = `bold ${Math.round(12 * u + 4)}px ${MONO}`;
   c.lineWidth = 4; c.strokeStyle = mood.night ? '#0D0F10' : '#F1E8D0'; c.fillStyle = pal.soil;
@@ -250,7 +250,6 @@ export function peek(x: number, y: number, w: number, h: number, mood: Mood): { 
   const [sx, sy] = skyAt(w, h, mood);
   if (near(sx, sy, 44 * u)) return { egg: 'sky', i: 0 };
   if (near(w * 0.88, h * 0.1, 40)) return { egg: 'spider', i: 0 };
-  if (Math.abs(x - HEAP * w) < 50 * u + 8 && y > ground - 40 * u && y < ground + 6) return { egg: 'compost', i: 0 };
   for (let i = 0; i < FLOWERS.length; i++) {
     const f = FLOWERS[i];
     if (f.clock && near(f.x * w, ground - f.h * h, 26) && t - (eggs.blown.get(i) ?? -99) > 14) return { egg: 'dandelion', i };

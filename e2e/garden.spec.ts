@@ -153,18 +153,19 @@ test.describe('Garden microscope', () => {
     expect(errors).toEqual([]);
   });
 
-  test('older work lives in the compost, reached only from the heap in the garden', async ({ page }) => {
+  test('older work lives on the compost page, which nothing links to for now', async ({ page }) => {
     await page.goto('/compost');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('The compost heap');
     await expect(page.getByRole('link', { name: 'Many-to-Many' })).toHaveAttribute('href', 'https://manytomany.systems/');
     expect(await page.getByRole('listitem').count()).toBeGreaterThanOrEqual(9);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-    // the typed heap in the garden is the only door to it
+    // unlinked for now: nothing on the home page leads here, not even the heap in the garden
     await page.goto('/');
     await expect(page.locator('a[href="/compost"]')).toHaveCount(0);
     await page.waitForTimeout(400);
     await page.mouse.click(390 * 0.28, 844 * 0.92 - 8);
-    await expect(page).toHaveURL(/\/compost\/?$/);
+    await page.waitForTimeout(300);
+    await expect(page).not.toHaveURL(/compost/);
   });
 
   test('reduced motion gets the same content as a plain page', async ({ page }) => {
