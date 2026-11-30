@@ -152,3 +152,27 @@ for (const [mode, pref] of MODES) {
     }
   });
 }
+
+// The microscope itself: each depth in focus, day and night, with motion on.
+for (const [mode, pref] of MODES) {
+  test(`every depth of the microscope passes contrast in ${mode} mode`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript((p) => {
+      try {
+        localStorage.setItem('gg-daytime', p);
+      } catch {
+        /* storage unavailable */
+      }
+    }, pref);
+    await page.goto('/');
+    for (let i = 0; i < 5; i++) {
+      await page.evaluate((n) => {
+        const main = document.getElementById('garden')!;
+        window.scrollTo(0, (n * (main.offsetHeight - window.innerHeight)) / 4);
+      }, i);
+      await expect(page.locator(`#depth-${i}`)).toHaveCSS('opacity', '1', { timeout: 4000 });
+      const fails = await page.evaluate(scan);
+      expect(fails, `depth ${i}: ` + fails.map((f) => `${f.ratio}:1 ${f.sel} "${f.text}"`).join('\n')).toEqual([]);
+    }
+  });
+}
