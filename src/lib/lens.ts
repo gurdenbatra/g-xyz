@@ -48,7 +48,7 @@ void main() {
   float racking = 1. - abs(fract(p) - .5) * 2.;
   float rim = smoothstep(.62 - .2 * racking, 1.15, length(q) * 1.25);
   float dark = rim * (.14 + .18 * racking);
-  o = o * (1. - dark) + vec4(0., 0., 0., 1.) * dark;
+  o = o * (1. - dark) + vec4(mix(vec3(.3, .19, .1), vec3(0.), night) , 1.) * dark;
 
   gl_FragColor = o;
 }`;

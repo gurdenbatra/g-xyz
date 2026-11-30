@@ -23,7 +23,8 @@ const shoots = projects.flatMap((p, i) => (at(p.from) < 0 ? [] : [{ d: stretch(b
 // two projects grown side by side are twined by a second strand;
 const twines = projects.flatMap((p, i) => (at(p.twin) < 0 ? [] : [stretch(bend(i), bend(at(p.twin)), true)]));
 // and the one that is the ground for the rest puts down roots.
-const roots = projects.some((p) => p.ground) ? [-13, -7, -2, 4, 10].map((dx, k) => `M ${last.x} 99 q ${dx * 0.3} ${3 + (k % 2)}, ${dx} ${6 + (k % 3)}`) : [];
+// Its roots run back under the whole list, so they show beside the contact bee, not behind it.
+const roots = projects.some((p) => p.ground) ? [-62, -44, -27, -12, 5].map((dx, k) => `M ${last.x} 98 q ${dx * 0.35} ${5 + (k % 2) * 2}, ${dx} ${3 + (k % 3) * 2}`) : [];
 
 // Mycelium: the free pockets between the knots, where an opened knot's skills sprout.
 const SLOTS = [{ x: 26, y: 27 }, { x: 74, y: 27 }, { x: 26, y: 62 }, { x: 74, y: 62 }, { x: 50, y: 10 }];
@@ -33,7 +34,7 @@ const knot = (id: string) => knots.find((k) => k.id === id)!;
 // 4×4 grid keeps them apart; (i * 5) % 16 visits the cells in a scattered order.
 const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k }))).map((s, i) => {
   const cell = (i * 5) % 16, j = (n: number) => Math.sin(i * 12.9898 + n * 78.233) * 0.5;
-  return { ...s, x: ((cell % 4) + 0.5 + j(1) * 0.7) * 25, y: (Math.floor(cell / 4) + 0.5 + j(2) * 0.7) * 25, size: 2.4 + (j(3) + 0.5) * 1.3, dur: 9 + (j(4) + 0.5) * 9, dx: j(5) * 3.4, dy: j(6) * 3.4 };
+  return { ...s, x: ((cell % 4) + 0.5 + j(1) * 0.45) * 25, y: (Math.floor(cell / 4) + 0.5 + j(2) * 0.45) * 25, size: 2.4 + (j(3) + 0.5) * 1.1, dur: 9 + (j(4) + 0.5) * 9, dx: j(5) * 2.2, dy: j(6) * 2.2 };
 });
 ---
 
@@ -57,7 +58,10 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
 
       <section class="layer" id="depth-1" aria-labelledby="h-1">
         <div class="plate">
-          <h2 id="h-1">What’s growing</h2>
+          <div class="head">
+            <h2 id="h-1">What’s growing</h2>
+            <a href="/compost" class="older" aria-label="Compost: older work">compost <span aria-hidden="true">↘︎</span></a>
+          </div>
           <div class="vine">
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               {roots.map((d) => <path d={d} class="vine-root" />)}
@@ -212,7 +216,10 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
   .vine ul { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-auto-rows: 1fr; }
   .vine li { position: relative; width: 58%; display: flex; flex-direction: column; justify-content: center; padding: var(--space-2) 0; }
   .vine li:nth-child(even) { justify-self: end; text-align: right; align-items: flex-end; }
-  .tags { font-size: var(--text-sm); color: var(--ink-muted); line-height: 1.35; }
+  .tags { font-size: 0.875rem; color: var(--ink-muted); line-height: 1.35; }
+  .head h2 { white-space: nowrap; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
+  .older { font-family: 'NectoMono', monospace; font-size: var(--text-sm); white-space: nowrap; padding: var(--space-2) 0; }
   .links { display: flex; gap: var(--space-4); }
   .links a { font-size: var(--text-sm); padding: var(--space-2) 0; min-height: 24px; }
   /* ×100: knots joined by threads. Tap one and its threads light up. */
@@ -358,9 +365,21 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
   .rail a:hover .tick { width: 16px; }
   .rail a[aria-current] .tick { width: 24px; background: var(--ink); }
 
+  /* Room to spare (laptops and up): the words grow so they are not a small column in a big field. */
+  @media (min-width: 900px) and (min-height: 760px) {
+    .plate { width: min(100%, 40rem); }
+    .intro { font-size: var(--text-lg); max-width: 30rem; }
+    .hint, .links a, .years, .what, .older, .alias, .foot, .up a { font-size: 0.875rem; }
+    .tags { font-size: 1rem; }
+    .lede, .story, .note { font-size: var(--text-md); }
+    .name { font-size: 1.75rem; }
+    :global(html.js) .sprouts li { font-size: 0.875rem; }
+    :global(html.js) .web li > .note { font-size: var(--text-md); }
+  }
   @media (max-height: 700px) {
     h2 { font-size: 1.7rem; margin-bottom: var(--space-2); }
-    .lede { font-size: var(--text-sm); margin-bottom: var(--space-2); }
+    .lede { font-size: 0.875rem; line-height: 1.4; margin-bottom: var(--space-2); }
+    .tags { font-size: 0.8125rem; }
     .band summary { padding: var(--space-2) 0; }
     .vine li { padding: 0; }
     .links a { padding: var(--space-1) 0; }
@@ -372,9 +391,10 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
   @media (max-height: 600px), (max-width: 340px) {
     :global(html.zoom) .layer { padding: var(--space-10) var(--space-8) var(--space-2) var(--space-4); }
     h1 { font-size: 3rem; }
+    h2 { font-size: 1.5rem; }
     .intro { font-size: var(--text-base); line-height: 1.35; }
     .name { font-size: 1.05rem; }
-    .tags { line-height: 1.25; }
+    .tags { font-size: var(--text-sm); line-height: 1.25; }
     .web button { font-size: 0.9375rem; padding: var(--space-1) var(--space-2); }
     :global(html.js) .sprouts li { font-size: 0.6875rem; padding: 0.15em 0.45em; }
     :global(html.js) .web { margin-bottom: 7.5rem; }
@@ -518,6 +538,7 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
       const egg = poke(active, (e as MouseEvent).clientX, (e as MouseEvent).clientY, w, h, mood);
       if (!egg) return;
       root.dataset.egg = egg;
+      if (egg === 'compost') { window.location.href = '/compost'; return; }
       if (egg !== 'sky') return;
       mood.night = !mood.night;
       root.dataset.daytime = mood.night ? 'night' : 'day';

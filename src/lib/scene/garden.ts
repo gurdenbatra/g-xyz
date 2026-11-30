@@ -35,11 +35,14 @@ const SHROOMS = Array.from({ length: 8 }, () => ({ x: r0(), s: 0.6 + r0() * 0.9,
 const TUFTS = Array.from({ length: 16 }, () => ({ x: r0(), g: ['\\|/', '\\\\|', '|//', '\\|', '"'][Math.floor(r0() * 5)] }));
 
 const GROUND = 0.92;
+const HEAP = 0.28; // where the compost heap sits along the ground
 /** Where the sun (or moon) hangs for this visitor's clock. Exported for the egg test. */
 export function skyAt(w: number, h: number, mood: Mood): [number, number] {
   const arc = ((mood.hour + (mood.night ? 6 : 18)) % 12) / 12;
   // On a phone the words fill the top of the screen, so the sun rides low, just over the plants.
-  return [w * (0.08 + arc * 0.84), h * (w < h * 0.8 ? 0.57 - Math.sin(arc * Math.PI) * 0.08 : 0.3 - Math.sin(arc * Math.PI) * 0.22)];
+  // On a wide screen the title holds the middle of the sky, so the sun crosses on either side of it.
+  const x = w < h * 0.8 ? 0.08 + arc * 0.84 : arc < 0.5 ? 0.05 + arc * 0.44 : 0.73 + (arc - 0.5) * 0.44;
+  return [w * x, h * (w < h * 0.8 ? 0.57 - Math.sin(arc * Math.PI) * 0.08 : 0.3 - Math.sin(arc * Math.PI) * 0.22)];
 }
 
 export const garden: Painter = (c, w, h, t, pal, mood) => {
@@ -213,6 +216,14 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
     A(up, () => { const y = ground - R * 1.5 - up * 26 * u; c.strokeText(hid.face, b.x * w, y); c.fillText(hid.face, b.x * w, y); });
   });
 
+  // The compost heap: typed, because it is turning back into soil. It steams, and it is a door
+  // (to /compost), so it stands in front of the plants with a paper edge to stay readable.
+  const hx = HEAP * w;
+  c.font = `bold ${Math.round(12 * u + 4)}px ${MONO}`;
+  c.lineWidth = 4; c.strokeStyle = mood.night ? '#0D0F10' : '#F1E8D0'; c.fillStyle = pal.soil;
+  ['.:%#:.', '.:;%#@#%;:.', '.,:;#%@#%@#;:,.'].forEach((row, k) => { const y = ground - (2 - k) * 12 * u + 2; c.strokeText(row, hx, y); c.fillText(row, hx, y); });
+  for (let k = 0; k < 3; k++) { const a = (t * 0.35 + k / 3) % 1; A((1 - a) * 0.7, () => c.fillText('~', hx + (k - 1) * 12 * u + Math.sin(t * 2 + k) * 3, ground - (38 + a * 26) * u)); }
+
   // In the air: bees and butterflies by day, fireflies and moths by night, one dragonfly.
   for (let i = 0; i < 6; i++) {
     const [x, y] = fly(i, 0.13, 0.22);
@@ -239,6 +250,7 @@ export function peek(x: number, y: number, w: number, h: number, mood: Mood): { 
   const [sx, sy] = skyAt(w, h, mood);
   if (near(sx, sy, 44 * u)) return { egg: 'sky', i: 0 };
   if (near(w * 0.88, h * 0.1, 40)) return { egg: 'spider', i: 0 };
+  if (Math.abs(x - HEAP * w) < 50 * u + 8 && y > ground - 40 * u && y < ground + 6) return { egg: 'compost', i: 0 };
   for (let i = 0; i < FLOWERS.length; i++) {
     const f = FLOWERS[i];
     if (f.clock && near(f.x * w, ground - f.h * h, 26) && t - (eggs.blown.get(i) ?? -99) > 14) return { egg: 'dandelion', i };

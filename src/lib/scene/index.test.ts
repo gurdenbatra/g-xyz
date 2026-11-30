@@ -14,6 +14,15 @@ describe('easter eggs', () => {
     expect(peek(x, y, 390, 844, mood)?.egg).toBe('sky');
     expect(peek(5, 300, 390, 844, mood)).toBeNull();
   });
+  it('on a wide screen the sun never sits behind the title', () => {
+    for (let hour = 0; hour < 24; hour += 0.5) {
+      const x = skyAt(1440, 900, { ...mood, hour })[0] / 1440;
+      expect(x < 0.3 || x > 0.7).toBe(true);
+    }
+  });
+  it('the compost heap is a door: it answers a tap on the ground at its spot', () => {
+    expect(poke(0, 390 * 0.28, 844 * 0.92 - 8, 390, 844, mood)).toBe('compost');
+  });
   it('tapping the spider makes it drop', () => {
     expect(poke(0, 390 * 0.88, 844 * 0.1, 390, 844, { ...mood, hour: 7 })).toBe('spider');
   });

@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import { compost } from '../data/garden';
+---
+
+<Base title="The compost heap · Gurden’s Garden" description="Older projects by Gurden Batra: websites, tools and platforms that have finished growing and now feed the newer work.">
+  <main>
+    <p><a href="/">Back to the garden</a></p>
+    <pre aria-hidden="true">{`        ~    ~
+      ~   ~    ~
+       .:;%#;:.
+    .:;%#@%#@#%;:.
+  .,:;#%@#%@@#%#@;:,.
+ ~^"'~-_~^"'~-_~^"'~-_~`}</pre>
+    <h1>The compost heap</h1>
+    <p class="lede">Older work. Finished growing, still warm, feeding what comes next.</p>
+    <ol role="list">
+      {compost.map((c) => (
+        <li>
+          <span class="year">{c.year}</span>
+          <div>
+            <h2>{c.url ? <a href={c.url} target="_blank" rel="noopener noreferrer">{c.name}</a> : c.name}</h2>
+            <p>{c.what}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </main>
+</Base>
+
+<style>
+  main { max-width: 36rem; margin: 0 auto; padding: var(--space-12) var(--space-6) var(--space-24); line-height: 1.5; }
+  a { color: var(--ink); text-underline-offset: 3px; }
+  pre { font-family: 'NectoMono', monospace; font-size: var(--text-sm); line-height: 1.15; color: var(--c-soil); margin: var(--space-8) 0 var(--space-3); overflow: hidden; }
+  h1 { font-family: 'MaziusDisplay', serif; font-weight: 700; font-size: clamp(2.2rem, 9vw, 3.5rem); line-height: 1; margin: 0 0 var(--space-3); }
+  .lede { color: var(--ink-muted); margin: 0 0 var(--space-8); }
+  ol { list-style: none; margin: 0; padding: 0; }
+  li { display: grid; grid-template-columns: 3.2rem 1fr; gap: var(--space-3); align-items: baseline; padding: var(--space-3) 0; border-top: 1px dashed var(--ink-faint); animation: rise var(--duration-slow) var(--easing) both; }
+  li:nth-child(n + 2) { animation-delay: 60ms; }
+  li:nth-child(n + 4) { animation-delay: 120ms; }
+  li:nth-child(n + 6) { animation-delay: 180ms; }
+  .year { font-family: 'NectoMono', monospace; font-size: var(--text-sm); color: var(--ink-muted); }
+  h2 { font-family: 'MaziusDisplay', serif; font-weight: 700; font-size: var(--text-lg); line-height: 1.15; margin: 0 0 var(--space-1); }
+  li p { margin: 0; }
+</style>

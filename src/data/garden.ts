@@ -41,6 +41,20 @@ export const origin: Stratum[] = [
   { place: 'Delhi', years: 'where it starts', what: 'Born and raised', story: 'My dad brought home a computer and let me break it. I learned to fix it, then to move a Logo turtle, then C++.' },
 ];
 
+// Older work, newest first. It lives on /compost, reached from the heap in the garden.
+export interface Compost { name: string; year: number; what: string; url?: string }
+export const compost: Compost[] = [
+  { name: 'RiskSense', year: 2026, what: 'Citizen-led tools that make compound, cascading risks legible before they become crises.', url: 'https://risk.darkmatterlabs.org/' },
+  { name: 'Many-to-Many', year: 2025, what: 'A field guide and platform for multi-partner collaborations that need new models of value, ownership and power.', url: 'https://manytomany.systems/' },
+  { name: 'Planetary Compendium', year: 2025, what: 'Case studies on planetary governance, built with the Berggruen Institute.', url: 'https://governtheplanet.org/' },
+  { name: 'Sheffield City Goals', year: 2024, what: 'A website connecting citizens with their city’s goals, initiatives and progress.', url: 'https://sheffieldcitygoals.uk/' },
+  { name: 'TreesAI Location Based Scoring', year: 2023, what: 'A geospatial tool to assess climate risk and plant the right tree in the right place.', url: 'https://lbs.treesai.org/' },
+  { name: 'Life Pact', year: 2023, what: 'Tools and templates for replicating civic sustainability frameworks.', url: 'https://www.lifepactreplication.org/' },
+  { name: 'Planetary Civics Inquiry', year: 2023, what: 'A web space for a global inquiry into planetary-scale civic systems.' },
+  { name: 'Dark Matter Labs website', year: 2021, what: 'The studio’s site, with a 3D interactive matrix of its ecosystem, work and team.', url: 'https://darkmatterlabs.org/' },
+  { name: 'Flux Island', year: 2020, what: 'Website for a month-long student-run art installation and workshop series in Vuosaari, Helsinki.', url: 'https://www.fluxisland.com/2020/' },
+];
+
 export interface Spore { title: string; url: string }
 const tumblr = 'https://eternalnoises.tumblr.com/post/';
 // Artist name, then and maybe still.
