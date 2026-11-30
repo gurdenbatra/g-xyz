@@ -9,7 +9,7 @@ const eggs = {
   blown: new Map<number, number>(),                        // dandelion index → when it was blown
   puffs: [] as { x: number; y: number; t: number }[],      // mushroom spore puffs
   planted: [] as { x: number; y: number; t: number; col: number; petals: number }[],
-  spider: -99,
+  spider: -99, heap: -99,
 };
 const HIDERS = ['(o.o)', '=^.^=', '(\\_/)', "('v')", '>.<', '~(00)~', '@..'];
 const NIGHT_HIDERS = ['(O,O)', '(-.-)zZ', '^..^'];
@@ -218,11 +218,19 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
 
   // The compost heap: typed, because it is turning back into soil. It steams. It stands in
   // front of the plants with a paper edge to stay readable. (/compost exists but is unlinked for now.)
-  const hx = HEAP * w;
+  // Tap it and it gets turned: the heap shudders, scraps fly, steam billows, and a worm looks out.
+  const turned = t - eggs.heap, hx = HEAP * w + (turned < 1 ? Math.sin(turned * 40) * 4 * Math.exp(-turned * 4) : 0);
   c.font = `bold ${Math.round(12 * u + 4)}px ${MONO}`;
   c.lineWidth = 4; c.strokeStyle = mood.night ? '#0D0F10' : '#F1E8D0'; c.fillStyle = pal.soil;
-  ['.:%#:.', '.:;%#@#%;:.', '.,:;#%@#%@#;:,.'].forEach((row, k) => { const y = ground - (2 - k) * 12 * u + 2; c.strokeText(row, hx, y); c.fillText(row, hx, y); });
-  for (let k = 0; k < 3; k++) { const a = (t * 0.35 + k / 3) % 1; A((1 - a) * 0.7, () => c.fillText('~', hx + (k - 1) * 12 * u + Math.sin(t * 2 + k) * 3, ground - (38 + a * 26) * u)); }
+  const typed = (s: string, x: number, y: number) => { c.strokeText(s, x, y); c.fillText(s, x, y); };
+  if (turned < 3.2) { // the worm, up over the top and back down, like whoever hides in the bushes
+    const up = Math.sin(Math.min(1, turned / 0.5) * 1.57) * (turned > 2.6 ? 1 - (turned - 2.6) / 0.6 : 1);
+    c.fillStyle = POPPY; A(up, () => typed(Math.sin(t * 9) > 0 ? 'S' : '2', hx + 4 * u, ground - (28 + up * 16) * u)); c.fillStyle = pal.soil;
+  }
+  ['.:%#:.', '.:;%#@#%;:.', '.,:;#%@#%@#;:,.'].forEach((row, k) => typed(row, hx, ground - (2 - k) * 12 * u + 2));
+  if (turned < 1.3) A(1 - turned / 1.3, () => { for (let k = 0; k < 9; k++) c.fillText(';%#@:.,'[k % 7], hx + (k - 4) * 22 * u * turned, ground - (34 + (150 + (k % 3) * 40) * turned - 190 * turned * turned) * u); });
+  const steam = turned < 3 ? 9 : 3; // a turned heap lets off more
+  for (let k = 0; k < steam; k++) { const a = (t * 0.35 + k / steam) % 1; A((1 - a) * 0.7, () => c.fillText('~', hx + ((k % 3) - 1) * 12 * u * (1 + Math.floor(k / 3) * 0.7) + Math.sin(t * 2 + k) * 3, ground - (38 + a * (26 + Math.floor(k / 3) * 18)) * u)); }
 
   // In the air: bees and butterflies by day, fireflies and moths by night, one dragonfly.
   for (let i = 0; i < 6; i++) {
@@ -250,6 +258,7 @@ export function peek(x: number, y: number, w: number, h: number, mood: Mood): { 
   const [sx, sy] = skyAt(w, h, mood);
   if (near(sx, sy, 44 * u)) return { egg: 'sky', i: 0 };
   if (near(w * 0.88, h * 0.1, 40)) return { egg: 'spider', i: 0 };
+  if (Math.abs(x - HEAP * w) < 50 * u + 8 && y > ground - 40 * u && y < ground + 6) return { egg: 'heap', i: 0 };
   for (let i = 0; i < FLOWERS.length; i++) {
     const f = FLOWERS[i];
     if (f.clock && near(f.x * w, ground - f.h * h, 26) && t - (eggs.blown.get(i) ?? -99) > 14) return { egg: 'dandelion', i };
@@ -273,6 +282,7 @@ export function pokeGarden(x: number, y: number, w: number, h: number, mood: Moo
   }
   const { egg, i } = hit;
   if (egg === 'spider') eggs.spider = t;
+  if (egg === 'heap') eggs.heap = t;
   if (egg === 'dandelion') eggs.blown.set(i, t);
   if (egg === 'mushroom') eggs.puffs = [...eggs.puffs.slice(-5), { x: SHROOMS[i].x * w, y: ground - SHROOMS[i].s * u * 12, t }];
   if (egg === 'bush') {

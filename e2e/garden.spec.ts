@@ -164,7 +164,7 @@ test.describe('Garden microscope', () => {
     await expect(page.locator('a[href="/compost"]')).toHaveCount(0);
     await page.waitForTimeout(400);
     await page.mouse.click(390 * 0.28, 844 * 0.92 - 8);
-    await page.waitForTimeout(300);
+    await expect(page.locator('html')).toHaveAttribute('data-egg', 'heap'); // it gets turned, it does not navigate
     await expect(page).not.toHaveURL(/compost/);
   });
 
