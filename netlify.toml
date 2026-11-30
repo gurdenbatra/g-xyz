@@ -2,13 +2,6 @@
   command = "pnpm build"
   publish = "dist"
 
-# One-page site: every old URL (/flora, /hive, /posts/…) lands on the garden.
-# Not forced, so real files (/_astro, /fonts, /og.png) are still served first.
-[[redirects]]
-  from = "/*"
-  to = "/"
-  status = 302
-
 [[headers]]
   for = "/*"
   [headers.values]
