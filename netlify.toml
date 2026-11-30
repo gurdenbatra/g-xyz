@@ -2,22 +2,12 @@
   command = "pnpm build"
   publish = "dist"
 
+# One-page site: every old URL (/flora, /hive, /posts/…) lands on the garden.
+# Not forced, so real files (/_astro, /fonts, /og.png) are still served first.
 [[redirects]]
-  from = "/posts/*"
-  to = "/work/:splat"
-  status = 301
-
-# Mulch pieces link out to where they live; old per-piece detail URLs now
-# land on the Mulch index.
-[[redirects]]
-  from = "/canopy/*"
-  to = "/mulch"
-  status = 301
-
-[[redirects]]
-  from = "/mulch/*"
-  to = "/mulch"
-  status = 301
+  from = "/*"
+  to = "/"
+  status = 302
 
 [[headers]]
   for = "/*"

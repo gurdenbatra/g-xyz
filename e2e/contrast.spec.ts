@@ -8,7 +8,7 @@ import { test, expect } from '@playwright/test';
 // the ACTUAL composited colours (color-mix + opacity resolved via canvas) and
 // fails on anything under WCAG AA (4.5:1 normal text, 3:1 large text).
 
-const PAGES = ['/', '/flora', '/hive', '/mulch', '/roots', '/castings', '/flora/circulaw'];
+const PAGES = ['/'];
 const MODES: ReadonlyArray<readonly [string, string]> = [
   ['day', 'light'],
   ['night', 'dark'],

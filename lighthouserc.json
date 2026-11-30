@@ -2,12 +2,7 @@
   "ci": {
     "collect": {
       "url": [
-        "http://localhost:4321/",
-        "http://localhost:4321/flora",
-        "http://localhost:4321/mulch",
-        "http://localhost:4321/roots",
-        "http://localhost:4321/hive",
-        "http://localhost:4321/castings"
+        "http://localhost:4321/"
       ],
       "startServerCommand": "pnpm preview --host 127.0.0.1 --port 4321",
       "startServerReadyPattern": "Local",
@@ -19,16 +14,66 @@
     "assert": {
       "preset": "lighthouse:recommended",
       "assertions": {
-        "categories:performance": ["error", { "minScore": 0.9 }],
-        "categories:accessibility": ["error", { "minScore": 1.0 }],
-        "categories:best-practices": ["warn", { "minScore": 0.9 }],
-        "largest-contentful-paint": ["error", { "maxNumericValue": 2500 }],
-        "interactive": ["warn", { "maxNumericValue": 3000 }],
-        "total-blocking-time": ["error", { "maxNumericValue": 200 }],
-        "cumulative-layout-shift": ["error", { "maxNumericValue": 0.1 }],
-        "resource-summary:script:size": ["error", { "maxNumericValue": 80000 }],
-        "resource-summary:stylesheet:size": ["error", { "maxNumericValue": 30000 }],
-        "network-dependency-tree-insight": ["warn", { "minScore": 0 }],
+        "categories:performance": [
+          "error",
+          {
+            "minScore": 0.9
+          }
+        ],
+        "categories:accessibility": [
+          "error",
+          {
+            "minScore": 1.0
+          }
+        ],
+        "categories:best-practices": [
+          "warn",
+          {
+            "minScore": 0.9
+          }
+        ],
+        "largest-contentful-paint": [
+          "error",
+          {
+            "maxNumericValue": 2500
+          }
+        ],
+        "interactive": [
+          "warn",
+          {
+            "maxNumericValue": 3000
+          }
+        ],
+        "total-blocking-time": [
+          "error",
+          {
+            "maxNumericValue": 200
+          }
+        ],
+        "cumulative-layout-shift": [
+          "error",
+          {
+            "maxNumericValue": 0.1
+          }
+        ],
+        "resource-summary:script:size": [
+          "error",
+          {
+            "maxNumericValue": 80000
+          }
+        ],
+        "resource-summary:stylesheet:size": [
+          "error",
+          {
+            "maxNumericValue": 30000
+          }
+        ],
+        "network-dependency-tree-insight": [
+          "warn",
+          {
+            "minScore": 0
+          }
+        ],
         "render-blocking-insight": "off"
       }
     },

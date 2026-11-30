@@ -1,276 +1,307 @@
 ---
-import Garden from '@layouts/Garden.astro';
-import { zones, type ZoneId } from '../lib/zones';
-import ZoneGlyph from '../components/home/ZoneGlyph.astro';
-import GardenFlora from '../components/home/GardenFlora.astro';
-import AsciiEarth from '../components/home/AsciiEarth.astro';
-import AmbientEcology from '../components/home/AmbientEcology.astro';
-import AmbientShader from '../components/home/AmbientShader.astro';
+import '../styles/global.css';
+import { intro, projects, strategy, origin, art, contact, depths } from '../data/garden';
 
-const ecologicalOrder: readonly ZoneId[] = [
-  'flora',
-  'hive',
-  'mulch',
-  'roots',
-  'castings',
-];
-const orderedZones = ecologicalOrder.flatMap((id) => {
-  const z = zones.find((zone) => zone.id === id);
-  if (!z) throw new Error(`[index.astro] Zone "${id}" not found in zones`);
-  return z;
-});
-
-// Ecological cross-section: sky (flora prime + hive) above the ~62% earth
-// horizon, mulch at the surface, roots + castings in the soil below.
-const zonePos: Record<ZoneId, { x: string; y: string }> = {
-  flora: { x: '18%', y: '20%' },
-  hive: { x: '83%', y: '17%' },
-  mulch: { x: '13%', y: '64%' },
-  roots: { x: '87%', y: '62%' },
-  castings: { x: '50%', y: '90%' },
-};
-
-// Visual hierarchy: Flora is the prime focus, Mulch secondary.
-const zoneScale: Record<ZoneId, 'prime' | 'secondary' | 'base'> = {
-  flora: 'prime',
-  mulch: 'secondary',
-  hive: 'base',
-  roots: 'base',
-  castings: 'base',
-};
+const title = 'Gurden’s Garden';
+const description = 'Gurden Batra — Civic Tech Lead at Dark Matter Labs. Look closer: projects, strategy, origins and art, one magnification at a time.';
+const ogImage = new URL('og.png', Astro.site);
 ---
 
-<Garden title="Home">
-  <section class="garden-home" aria-label="Garden home">
-    <AmbientShader />
-    <GardenFlora />
-    <AmbientEcology />
+<!doctype html>
+<html lang="en" data-daytime="day" data-season="summer">
+  <head>
+    <script is:inline>
+      // Before first paint: the visitor's own time of day and season set the light.
+      (function () {
+        var h = new Date().getHours(), m = new Date().getMonth();
+        var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var d = dark ? 'night' : h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : 'night';
+        try { var pref = localStorage.getItem('gg-daytime'); if (pref === 'light') d = 'day'; if (pref === 'dark') d = 'night'; } catch (e) {}
+        var el = document.documentElement;
+        el.setAttribute('data-daytime', d);
+        el.setAttribute('data-season', ['winter', 'spring', 'summer', 'autumn'][Math.floor(((m + 1) % 12) / 3)]);
+      })();
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={Astro.site} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={Astro.site} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>{title}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="preload" href="/fonts/MaziusDisplay-ExtraItalicBold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/NectoMono-Regular.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <main id="garden">
+      <div class="stage">
+        <canvas class="scene" aria-hidden="true"></canvas>
 
-    <h1 class="garden-title">
-      <span class="gt-word">{"Gurden's".split('').map((ch) => <span class="gt-l">{ch}</span>)}</span>
-      {' '}
-      <span class="gt-word">{'Garden'.split('').map((ch) => <span class="gt-l">{ch}</span>)}</span>
-    </h1>
+        <section class="layer" id="depth-0" aria-labelledby="h-0">
+          <div class="plate plate--hero">
+            <h1 id="h-0">Gurden’s<br />Garden</h1>
+            <p class="intro">{intro}</p>
+            <p class="weather label" data-weather></p>
+            <p class="hint label">Scroll to look closer <span aria-hidden="true">↓︎</span></p>
+          </div>
+        </section>
 
-    <AsciiEarth />
+        <section class="layer" id="depth-1" aria-labelledby="h-1">
+          <div class="plate">
+            <p class="label">{depths[1].mag} · above ground</p>
+            <h2 id="h-1">What’s growing</h2>
+            <ul class="branch" role="list">
+              {projects.map((p) => (
+                <li>
+                  <span class="name">{p.name}</span>
+                  <span class="tags label">{p.tags.join(' · ')}</span>
+                  {(p.project || p.dm) && (
+                    <span class="links">
+                      {p.project && <a href={p.project} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} project`}>Project<span aria-hidden="true"> ↗︎</span></a>}
+                      {p.dm && <a href={p.dm} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} on the Dm blog`}>Dm<span aria-hidden="true"> ↗︎</span></a>}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
 
-    <ul class="zone-field" role="list">
-      {orderedZones.map((zone) => {
-        const pos = zonePos[zone.id];
-        return (
-          <li>
-            <a
-              class="zone-link"
-              href={zone.href ?? '#'}
-              data-zone={zone.id}
-              style={`--zx:${pos.x};--zy:${pos.y};`}
-            >
-              <ZoneGlyph id={zone.id} scale={zoneScale[zone.id]} />
-              <span class="zone-label">{zone.longDesc}</span>
-            </a>
-          </li>
-        );
-      })}
-    </ul>
-  </section>
-</Garden>
+        <section class="layer" id="depth-2" aria-labelledby="h-2">
+          <div class="plate">
+            <p class="label">{depths[2].mag} · under the surface</p>
+            <h2 id="h-2">The mycelium</h2>
+            <p class="lede">The work nobody sees, feeding everything above it.</p>
+            <ul class="branch" role="list">
+              {strategy.map((s) => (
+                <li>
+                  <span class="name">{s.name}</span>
+                  <span class="note">{s.note}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section class="layer" id="depth-3" aria-labelledby="h-3">
+          <div class="plate">
+            <p class="label">{depths[3].mag} · laid down over years</p>
+            <h2 id="h-3">The strata</h2>
+            <ul class="branch" role="list">
+              {origin.map((o) => (
+                <li>
+                  <span class="name">{o.place}</span>
+                  <span class="tags label">{o.years}</span>
+                  <span class="note">{o.what}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section class="layer" id="depth-4" aria-labelledby="h-4">
+          <div class="plate">
+            <p class="label">{depths[4].mag} · adrift</p>
+            <h2 id="h-4">Spores</h2>
+            <p class="lede">The stuff that isn’t work. Each one carries you somewhere else.</p>
+            {art.map((group) => (
+              <div class="spores">
+                <h3 class="label">{group.kind}</h3>
+                <ul role="list">
+                  {group.items.map((s) => (
+                    <li><a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`${group.kind}: ${s.title}`}>{s.title}</a></li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <nav class="rail" aria-label="Magnification">
+          <output class="mag label" data-mag aria-hidden="true">×1</output>
+          <ol role="list">
+            {depths.map((d, i) => (
+              <li><a href={`#depth-${i}`} data-depth={i} aria-label={`${d.mag} — ${d.name}`}><span class="tick" aria-hidden="true"></span></a></li>
+            ))}
+          </ol>
+        </nav>
+      </div>
+    </main>
+
+    <details class="hello">
+      <summary aria-label="Say hello — contact Gurden">
+        <svg viewBox="0 0 32 24" width="32" height="24" aria-hidden="true">
+          <ellipse cx="11" cy="6" rx="7" ry="4" fill="var(--ground)" stroke="var(--ink)" />
+          <ellipse cx="21" cy="6" rx="7" ry="4" fill="var(--ground)" stroke="var(--ink)" />
+          <ellipse cx="16" cy="14" rx="10" ry="7" fill="#D9A857" />
+          <rect x="11.5" y="7.5" width="3" height="13" fill="#1A1A1A" /><rect x="17.5" y="7.5" width="3" height="13" fill="#1A1A1A" />
+        </svg>
+        <span>Say hello</span>
+      </summary>
+      <ul role="list">
+        {contact.map((c) => (
+          <li><a href={c.url} target={c.url.startsWith('mailto:') ? undefined : '_blank'} rel="noopener noreferrer">{c.label}</a></li>
+        ))}
+      </ul>
+    </details>
+  </body>
+</html>
 
 <style>
-  .garden-home {
-    position: relative;
-    min-height: calc(100dvh - 4rem);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-6);
-    padding: var(--space-12) var(--gutter) 7rem;
-    overflow: hidden;
-    text-align: center;
+  /* Default (no JS, or reduced motion): the same content as a plain stacked page. */
+  .scene, .rail, .hint { display: none; }
+  .layer { min-height: 100svh; display: grid; place-items: center; padding: var(--space-12) var(--space-6); border-bottom: 1px solid var(--ink-faint); }
+
+  .plate { width: min(100%, 34rem); }
+  .plate--hero { text-align: center; }
+
+  h1 {
+    font-family: 'MaziusDisplay', serif; font-style: italic; font-weight: 700;
+    font-size: clamp(3.4rem, min(19vw, 16dvh), 9rem); line-height: 0.84; letter-spacing: -0.02em; margin: 0 0 var(--space-4);
   }
+  h2 { font-family: 'MaziusDisplay', serif; font-style: italic; font-weight: 400; font-size: clamp(2rem, 9vw, 3.25rem); line-height: 1; margin: var(--space-1) 0 var(--space-4); }
+  .intro { font-size: var(--text-md); line-height: 1.5; max-width: 26rem; margin: 0 auto var(--space-3); }
+  .lede { font-size: var(--text-base); color: var(--ink-muted); margin: 0 0 var(--space-4); }
+  .weather { min-height: 1.2em; }
 
-  .garden-home::after {
-    content: '';
-    position: absolute;
-    inset: 60% 0 0 0;
-    background: linear-gradient(
-      to bottom,
-      transparent,
-      color-mix(in srgb, var(--c-soil) 6%, transparent)
-    );
-    pointer-events: none;
-    z-index: 0;
+  /* Items hang off one stem, like shoots off a branch. */
+  .branch { list-style: none; margin: 0; padding: 0 0 0 var(--space-6); border-left: 2px solid var(--c-moss); }
+  .branch li { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 0 var(--space-3); align-items: baseline; padding: var(--space-2) 0; }
+  .branch li::before { content: ''; position: absolute; left: calc(-1 * var(--space-6)); top: 1.15em; width: var(--space-4); border-top: 2px solid var(--c-moss); }
+  .name { font-family: 'MaziusDisplay', serif; font-style: italic; font-size: var(--text-lg); line-height: 1.2; }
+  .tags, .note { grid-column: 1 / -1; }
+  .branch li:has(.links) .tags { grid-column: 1; }
+  .note { font-size: var(--text-base); color: var(--ink-muted); line-height: 1.4; }
+  .links { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: var(--space-3); align-self: center; }
+
+  a { color: var(--ink); text-underline-offset: 3px; }
+  .links a, .spores a { display: inline-block; padding: var(--space-2) 0; min-height: 24px; }
+  .links a { font-family: 'NectoMono', monospace; font-size: var(--text-sm); letter-spacing: 0.06em; text-transform: uppercase; }
+
+  .spores { margin-bottom: var(--space-3); }
+  .spores h3 { margin: 0; }
+  .spores ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
+  .spores a { font-family: 'MaziusDisplay', serif; font-style: italic; font-size: var(--text-base); }
+
+  /* Contact: a bee that follows you to every depth. */
+  .hello { position: fixed; right: var(--space-4); bottom: var(--space-4); z-index: 5; }
+  .hello summary {
+    list-style: none; cursor: pointer; display: flex; align-items: center; gap: var(--space-2);
+    padding: var(--space-2) var(--space-4); border: 1px solid var(--ink); border-radius: 999px; background: var(--ground);
+    font-family: 'NectoMono', monospace; font-size: var(--text-sm); letter-spacing: 0.08em; text-transform: uppercase;
   }
+  .hello summary::-webkit-details-marker { display: none; }
+  .hello ul { position: absolute; right: 0; bottom: calc(100% + var(--space-2)); margin: 0; padding: var(--space-3) var(--space-4); list-style: none; background: var(--ground); border: 1px solid var(--ink); white-space: nowrap; }
+  .hello li a { display: block; padding: var(--space-2) 0; }
 
-  .garden-title {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-weight: 700;
-    font-size: var(--text-display);
-    line-height: 0.82;
-    letter-spacing: -0.02em;
-    color: var(--ink);
-    margin: 0;
-    z-index: 1;
-  }
+  /* ── Microscope mode (JS adds .zoom unless reduced motion is requested) ── */
+  :global(html.zoom) main { height: 760lvh; }
+  :global(html.zoom) .stage { position: sticky; top: 0; height: 100dvh; overflow: hidden; }
+  :global(html.zoom) .scene { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+  :global(html.zoom) .layer { position: absolute; inset: 0; min-height: 0; border: 0; padding: var(--space-10) var(--space-12) var(--space-16) var(--space-6); will-change: transform, opacity; }
+  :global(html.zoom) .plate:not(.plate--hero) { background: color-mix(in srgb, var(--ground) 80%, transparent); padding: var(--space-4); border-radius: 4px; }
+  :global(html.zoom) .hint { display: block; margin-top: var(--space-4); }
+  :global(html.zoom) #depth-0 { align-items: start; padding-top: 8dvh; }
 
-  .garden-title .gt-word {
-    display: block;
-  }
+  :global(html.zoom) .rail { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); position: absolute; right: var(--space-2); top: 50%; translate: 0 -50%; z-index: 4; }
+  .rail ol { list-style: none; margin: 0; padding: 0; }
+  .rail a { display: grid; place-items: center end; width: 40px; height: 40px; }
+  .tick { display: block; width: 12px; height: 2px; background: var(--ink-muted); transition: width var(--duration-base) var(--easing), background var(--duration-base); }
+  .rail a[aria-current] .tick { width: 26px; background: var(--ink); }
+  .mag { color: var(--ink); font-size: var(--text-sm); }
 
-  .gt-l {
-    display: inline-block;
-    transform: translateY(calc(var(--bloom, 0) * -0.1em));
-    color: color-mix(in srgb, var(--ink), var(--c-ochre) calc(var(--bloom, 0) * 65%));
-    transition:
-      transform 220ms var(--easing),
-      color 220ms var(--easing);
-    will-change: transform;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .gt-l {
-      transform: none;
-      color: var(--ink);
-      transition: none;
-    }
-  }
-
-  .zone-field {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-5);
-    z-index: 1;
-  }
-
-  .zone-field li {
-    margin: 0;
-  }
-
-  .zone-link {
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-2);
-    text-decoration: none;
-    color: var(--ink);
-  }
-
-  .zone-link :global(.zone-glyph) {
-    transition: transform var(--duration-base) var(--easing);
-  }
-
-  .zone-label {
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--c-soil);
-  }
-
-  .zone-link:hover .zone-label,
-  .zone-link:focus-visible .zone-label {
-    text-decoration: underline;
-  }
-
-  .zone-link:hover :global(.zone-glyph),
-  .zone-link:focus-visible :global(.zone-glyph) {
-    transform: scale(1.06) rotate(-2deg);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .zone-link :global(.zone-glyph) {
-      transition: none;
-    }
-
-    .zone-link:hover :global(.zone-glyph),
-    .zone-link:focus-visible :global(.zone-glyph) {
-      transform: none;
-    }
-  }
-
-  @media (min-width: 768px) {
-    .zone-field {
-      position: absolute;
-      inset: 0;
-      display: block;
-      pointer-events: none;
-    }
-
-    .zone-field li {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
-
-    .zone-link {
-      position: absolute;
-      left: var(--zx, 50%);
-      top: var(--zy, 50%);
-      transform: translate(-50%, -50%);
-      pointer-events: auto;
-      width: max-content;
-    }
+  @media (max-height: 640px) {
+    h2 { font-size: 1.75rem; margin-bottom: var(--space-2); }
+    .branch li { padding: var(--space-1) 0; }
+    .lede { display: none; }
   }
 </style>
 
 <script>
-  // Bee ↔ title: the cursor-bee's approach makes the nearest title letters
-  // bloom (lift + warm). Letter centres are cached (cheap); only the live bee
-  // position is read per frame. Off entirely under prefers-reduced-motion.
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Only where a cursor-bee exists (fine pointer) — no bee to approach on touch.
-  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  if (!reduce && finePointer) {
-    const RADIUS = 140; // px — bloom reach around the bee
-    let letters: HTMLElement[] = [];
-    let centres: { x: number; y: number }[] = [];
-    let bee: HTMLElement | null = null;
-    let rafId = 0;
+  import { DEPTHS, focus, layerState, magnification } from '../lib/zoom';
+  import { PAINTERS, reticle, type Palette } from '../lib/scene';
 
-    function cache() {
-      letters = Array.from(document.querySelectorAll<HTMLElement>('.garden-title .gt-l'));
-      centres = letters.map((el) => {
-        const r = el.getBoundingClientRect();
-        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  const root = document.documentElement;
+  const weather = document.querySelector<HTMLElement>('[data-weather]');
+  const night = root.dataset.daytime === 'night';
+  const season = root.dataset.season ?? 'summer';
+
+  // A line only this visitor gets: their clock, their light, their season.
+  if (weather) {
+    const time = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date());
+    const life = { dawn: 'the birds have started', day: 'the bees are busy', dusk: 'the light is going gold', night: 'the fireflies are out' }[root.dataset.daytime ?? 'day'];
+    weather.textContent = `${time} where you are, ${season} — ${life}.`;
+  }
+
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    root.classList.add('zoom');
+    const main = document.getElementById('garden')!;
+    const canvas = document.querySelector<HTMLCanvasElement>('.scene')!;
+    const ctx = canvas.getContext('2d')!;
+    const layers = [...document.querySelectorAll<HTMLElement>('.layer')];
+    const marks = [...document.querySelectorAll<HTMLAnchorElement>('.rail a')];
+    const mag = document.querySelector<HTMLElement>('[data-mag]')!;
+
+    const css = getComputedStyle(root);
+    const v = (n: string) => css.getPropertyValue(n).trim();
+    const pal: Palette = { ink: v('--ink'), soil: v('--c-soil'), moss: v('--c-moss'), ochre: v('--c-ochre'), pollen: v('--c-chartreuse'), indigo: night ? v('--c-chartreuse') : v('--c-indigo') };
+
+    let w = 0, h = 0, raw = 0, active = -1, last = performance.now();
+    const span = () => (main.offsetHeight - window.innerHeight) / (DEPTHS - 1);
+    const target = () => window.scrollY / span();
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = canvas.clientWidth; h = canvas.clientHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function frame(now: number) {
+      requestAnimationFrame(frame);
+      if (document.hidden) return;
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      raw += (target() - raw) * (1 - Math.exp(-dt * 9)); // time-based ease: same feel at 60 and 120Hz
+      const p = focus(raw);
+      const t = now / 1000;
+
+      ctx.clearRect(0, 0, w, h);
+      layers.forEach((el, i) => {
+        const { scale, opacity } = layerState(p, i);
+        el.style.opacity = String(opacity);
+        el.style.transform = `scale(${scale})`;
+        el.style.visibility = opacity ? 'visible' : 'hidden';
+        if (!opacity) return;
+        ctx.save();
+        ctx.translate(w / 2, h / 2); ctx.scale(scale, scale); ctx.translate(-w / 2, -h / 2);
+        ctx.globalAlpha = opacity;
+        PAINTERS[i](ctx, w, h, t, pal, { night, season });
+        ctx.restore();
       });
-    }
-    function stop() {
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = 0;
+      reticle(ctx, w, h, raw, pal);
+
+      mag.textContent = '×' + magnification(p).toLocaleString('en');
+      const now_ = Math.round(p);
+      if (now_ !== active) {
+        active = now_;
+        layers.forEach((el, i) => (el.inert = i !== active)); // only the depth in focus is reachable
+        marks.forEach((a, i) => (i === active ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
       }
     }
-    function tick() {
-      if (!document.hidden && bee && letters.length) {
-        const b = bee.getBoundingClientRect();
-        const bx = b.left + b.width / 2;
-        const by = b.top + b.height / 2;
-        for (let i = 0; i < letters.length; i++) {
-          const dx = centres[i].x - bx;
-          const dy = centres[i].y - by;
-          const d = Math.sqrt(dx * dx + dy * dy);
-          const t = Math.max(0, 1 - d / RADIUS);
-          const bloom = t * t * (3 - 2 * t); // smoothstep — organic ease-in/out
-          letters[i].style.setProperty('--bloom', bloom.toFixed(3));
-        }
-      }
-      rafId = requestAnimationFrame(tick);
-    }
-    function startOnLoad() {
-      stop();
-      if (!document.querySelector('.garden-title .gt-l')) return; // homepage only
-      bee = document.getElementById('cursor-bee');
-      cache();
-      rafId = requestAnimationFrame(tick);
-    }
-    document.addEventListener('astro:page-load', startOnLoad);
-    document.addEventListener('astro:before-preparation', stop);
-    window.addEventListener('resize', cache, { passive: true });
+
+    marks.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); window.scrollTo({ top: i * span(), behavior: 'smooth' }); }));
+    window.addEventListener('resize', resize);
+    resize();
+    raw = target();
+    requestAnimationFrame(frame);
   }
 </script>

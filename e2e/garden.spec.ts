@@ -1,0 +1,79 @@
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+const depth = (page: import('@playwright/test').Page, i: number) =>
+  page.evaluate((n) => {
+    const main = document.getElementById('garden')!;
+    window.scrollTo(0, (n * (main.offsetHeight - window.innerHeight)) / 4);
+  }, i);
+
+test.describe('Garden microscope', () => {
+  test.use({ viewport: { width: 390, height: 844 } }); // mobile first
+
+  test('welcomes with the title, a one-line intro and a line from the visitor’s own clock', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Gurden’s\s*Garden/);
+    await expect(page.getByText(/Civic Tech Lead at Dark Matter Labs/)).toBeVisible();
+    await expect(page.locator('[data-weather]')).toHaveText(/where you are/);
+  });
+
+  test('scrolling zooms through all five depths, one in focus at a time', async ({ page }) => {
+    await page.goto('/');
+    const headings = ['Gurden’s', 'What’s growing', 'The mycelium', 'The strata', 'Spores'];
+    for (let i = 0; i < 5; i++) {
+      await depth(page, i);
+      await expect(page.locator(`#depth-${i}`)).toHaveCSS('opacity', '1', { timeout: 4000 });
+      await expect(page.locator(`#depth-${i}`).getByRole('heading').first()).toContainText(headings[i]);
+      await expect(page.locator('.rail a[aria-current]')).toHaveAttribute('data-depth', String(i));
+      // nothing off-focus is reachable by keyboard or pointer
+      expect(await page.locator('.layer:not([inert])').count()).toBe(1);
+    }
+    await expect(page.locator('[data-mag]')).toHaveText('×10,000');
+  });
+
+  test('every depth fits a small phone without clipping', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto('/');
+    for (let i = 0; i < 5; i++) {
+      await depth(page, i);
+      await expect(page.locator(`#depth-${i}`)).toHaveCSS('opacity', '1', { timeout: 4000 });
+      const box = await page.locator(`#depth-${i} .plate`).boundingBox();
+      expect(box!.y, `depth ${i} top`).toBeGreaterThanOrEqual(0);
+      expect(box!.y + box!.height, `depth ${i} bottom`).toBeLessThanOrEqual(667);
+      expect(box!.x + box!.width, `depth ${i} right`).toBeLessThanOrEqual(375);
+    }
+  });
+
+  test('projects carry a project link and a Dm link; the rail jumps between depths', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('link', { name: /×10 — What’s growing/ }).click();
+    await expect(page.locator('#depth-1')).toHaveCSS('opacity', '1', { timeout: 5000 });
+    for (const name of ['Dino', 'xCO', 'TreesAI', 'CircuLaw', 'Medulla']) await expect(page.locator('#depth-1').getByText(name, { exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'CircuLaw project' })).toHaveAttribute('href', 'https://www.circulaw.nl/');
+    await expect(page.getByRole('link', { name: 'CircuLaw on the Dm blog' })).toHaveAttribute('href', /darkmatterlabs\.org/);
+  });
+
+  test('the contact bee is reachable at any depth', async ({ page }) => {
+    await page.goto('/');
+    await depth(page, 3);
+    await page.getByText('Say hello').click();
+    await expect(page.getByRole('link', { name: /gurden@darkmatterlabs\.org/ })).toHaveAttribute('href', /^mailto:/);
+  });
+
+  test('reduced motion gets the same content as a plain page', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await expect(page.locator('html')).not.toHaveClass(/zoom/);
+    await expect(page.locator('.scene')).toBeHidden();
+    await page.getByRole('heading', { name: 'Spores' }).scrollIntoViewIfNeeded();
+    await expect(page.getByRole('link', { name: 'Sound: thurs' })).toBeVisible();
+  });
+
+  test('no axe violations, in the microscope and in the plain page', async ({ page }) => {
+    await page.goto('/');
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.reload();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+});
