@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { intro, projects, knots, threads, origin, art, contact, depths } from '../data/garden';
+import { intro, projects, myceliumLede, knots, threads, origin, alias, art, contact, depths } from '../data/garden';
 
 // The vine in "what's growing": it weaves down the screen and each project
 // sits in one of its bends. Coordinates are % of the list box.
@@ -20,11 +20,18 @@ const twigs = projects.map((_, i) => {
   return `M ${b.x} ${b.y} Q ${(b.x + tip) / 2} ${b.y - 5}, ${tip} ${b.y - 2}`;
 });
 const knot = (id: string) => knots.find((k) => k.id === id)!;
+
+// Spores: every art piece is an unlabelled grain adrift in the dish. A jittered
+// 4×4 grid keeps them apart; (i * 5) % 16 visits the cells in a scattered order.
+const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k }))).map((s, i) => {
+  const cell = (i * 5) % 16, j = (n: number) => Math.sin(i * 12.9898 + n * 78.233) * 0.5;
+  return { ...s, x: ((cell % 4) + 0.5 + j(1) * 0.7) * 25, y: (Math.floor(cell / 4) + 0.5 + j(2) * 0.7) * 25, size: 2.4 + (j(3) + 0.5) * 1.3, dur: 9 + (j(4) + 0.5) * 9, dx: j(5) * 3.4, dy: j(6) * 3.4 };
+});
 ---
 
 <Base
   title="Gurden’s Garden"
-  description="Gurden Batra leads civic tech at Dark Matter Labs. Scroll to look closer: projects, how the work connects, where he comes from, and the poems and sound on the side."
+  description="Gurden Batra works across mediums and disciplines, currently Civic Tech Lead at Dark Matter Labs. Scroll to look closer: projects, how code and design meet, where he comes from, and the art on the side."
 >
   <main id="garden">
     <div class="stage">
@@ -32,10 +39,10 @@ const knot = (id: string) => knots.find((k) => k.id === id)!;
 
       <section class="layer" id="depth-0" aria-labelledby="h-0">
         <div class="plate plate--hero">
-          <h1 id="h-0">Gurden’s<br />Garden</h1>
-          <p class="intro">{intro}</p>
+          <h1 id="h-0" aria-label="Gurden’s Garden">{['Gurden’s', 'Garden'].map((word, i) => (<>{i > 0 && <br />}{[...word].map((ch) => <span class="l" aria-hidden="true">{ch}</span>)}</>))}</h1>
+          <p class="intro">{intro.text} <a href={intro.link.url} target="_blank" rel="noopener noreferrer">{intro.link.label}</a>.</p>
+          <p class="hint">Scroll to look closer <span aria-hidden="true">↓︎</span></p>
           <p class="weather" data-weather></p>
-          <p class="hint">Scroll to look closer. Poke things. <span aria-hidden="true">↓︎</span></p>
         </div>
       </section>
 
@@ -51,13 +58,12 @@ const knot = (id: string) => knots.find((k) => k.id === id)!;
               {projects.map((p) => (
                 <li>
                   <span class="name">{p.name}</span>
-                  <span class="tags">{p.tags.join(', ')}</span>
-                  {(p.project || p.dm) && (
-                    <span class="links">
-                      {p.project && <a href={p.project} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} project`}>project<span aria-hidden="true"> ↗︎</span></a>}
-                      {p.dm && <a href={p.dm} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} on the Dm blog`}>Dm<span aria-hidden="true"> ↗︎</span></a>}
-                    </span>
-                  )}
+                  <span class="tags">{p.what}</span>
+                  <span class="links">
+                    <a href={p.project} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} project`}>project<span aria-hidden="true"> ↗︎</span></a>
+                    {p.writeup && <a href={p.writeup} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} write-up`}>write-up<span aria-hidden="true"> ↗︎</span></a>}
+                  </span>
+                  {p.grows && <span class="rel">{p.grows}</span>}
                 </li>
               ))}
             </ul>
@@ -68,7 +74,7 @@ const knot = (id: string) => knots.find((k) => k.id === id)!;
       <section class="layer" id="depth-2" aria-labelledby="h-2">
         <div class="plate">
           <h2 id="h-2">The mycelium</h2>
-          <p class="lede">Most of the job is underground. Tap a knot. The two with a leaf are where I’d spend every day.</p>
+          <p class="lede">{myceliumLede}</p>
           <div class="web">
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               {threads.map(([a, b]) => (
@@ -77,7 +83,7 @@ const knot = (id: string) => knots.find((k) => k.id === id)!;
             </svg>
             <ul role="list">
               {knots.map((k, i) => (
-                <li class:list={{ 'is-on': i === 2, core: k.core }} data-knot={k.id}>
+                <li class:list={{ 'is-on': i === 2 }} data-knot={k.id}>
                   <button type="button" style={`left:${k.x}%;top:${k.y}%`} aria-pressed={i === 2 ? 'true' : 'false'}>{k.name}</button>
                   <p class="note">{k.note}</p>
                 </li>
@@ -105,17 +111,14 @@ const knot = (id: string) => knots.find((k) => k.id === id)!;
       <section class="layer" id="depth-4" aria-labelledby="h-4">
         <div class="plate">
           <h2 id="h-4">Spores</h2>
-          <p class="lede">Not work. Each one carries you somewhere else.</p>
-          {art.map((group) => (
-            <div class="spores">
-              <h3>{group.kind}</h3>
-              <ul role="list">
-                {group.items.map((s) => (
-                  <li><a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`${group.kind}: ${s.title}`}>{s.title}</a></li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          <p class="alias">{alias}</p>
+          <ul class="field" role="list">
+            {grains.map((s) => (
+              <li><a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`${s.kind}: ${s.title}`} class={`grain grain--${s.k}`}
+                style={`--x:${s.x.toFixed(1)}%;--y:${s.y.toFixed(1)}%;--s:${s.size.toFixed(2)}rem;--d:${s.dur.toFixed(1)}s;--dx:${s.dx.toFixed(2)}rem;--dy:${s.dy.toFixed(2)}rem`}><span>{s.title}</span></a></li>
+            ))}
+          </ul>
+          <p class="up"><a href="#depth-0" data-top>Back to the start <span aria-hidden="true">↑︎</span></a></p>
           <footer class="foot">
             <span><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="license noopener noreferrer">CC BY 4.0</a> Gurden Batra</span>
             <a href="/built-with">How this site is built</a>
@@ -168,7 +171,11 @@ const knot = (id: string) => knots.find((k) => k.id === id)!;
   .intro { font-size: var(--text-md); line-height: 1.45; max-width: 25rem; margin: 0 auto var(--space-3); }
   .lede { font-size: var(--text-base); color: var(--ink-muted); margin: 0 0 var(--space-3); }
   .weather, .hint { font-size: var(--text-sm); color: var(--ink-muted); margin: 0; }
-  .weather { min-height: 1.3em; }
+  /* The title is planted too: each letter bends when brushed, colour slipping off-register. */
+  .l { display: inline-block; transition: translate 0.7s cubic-bezier(0.3, 1.7, 0.5, 1), rotate 0.7s cubic-bezier(0.3, 1.7, 0.5, 1), color 0.7s, text-shadow 0.7s; }
+  .l:hover { translate: 0 -0.07em; rotate: -5deg; color: var(--c-moss); text-shadow: 0.035em 0.03em 0 var(--c-ochre); transition-duration: 0.12s; }
+  .l:nth-child(even):hover { rotate: 4deg; }
+  @keyframes rise { from { opacity: 0; translate: 0 0.4rem; } }
   .name { font-family: 'MaziusDisplay', serif; font-weight: 700; font-size: var(--text-lg); line-height: 1.15; }
   a { color: var(--ink); text-underline-offset: 3px; }
 
@@ -179,11 +186,14 @@ const knot = (id: string) => knots.find((k) => k.id === id)!;
   .vine-stem { stroke-width: 3; }
   .vine-twig { stroke-width: 2; }
   .vine ul { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-auto-rows: 1fr; }
-  .vine li { width: 58%; display: flex; flex-direction: column; justify-content: center; padding: var(--space-2) 0; }
+  .vine li { position: relative; width: 58%; display: flex; flex-direction: column; justify-content: center; padding: var(--space-2) 0; }
   .vine li:nth-child(even) { justify-self: end; text-align: right; align-items: flex-end; }
   .tags { font-size: var(--text-sm); color: var(--ink-muted); line-height: 1.35; }
   .links { display: flex; gap: var(--space-4); }
   .links a { font-size: var(--text-sm); padding: var(--space-2) 0; min-height: 24px; }
+  /* A plant label in the bend of the vine: how this project relates to its neighbours. */
+  .rel { position: absolute; top: 50%; translate: 0 -50%; left: 106%; width: 64%; text-align: right; font-family: 'NectoMono', monospace; font-size: var(--text-sm); line-height: 1.3; color: var(--ink-muted); }
+  .vine li:nth-child(even) .rel { left: auto; right: 106%; text-align: left; }
 
   /* ×100: knots joined by threads. Tap one and its threads light up. */
   .web { position: relative; }
@@ -193,17 +203,18 @@ const knot = (id: string) => knots.find((k) => k.id === id)!;
     font: inherit; font-family: 'MaziusDisplay', serif; font-weight: 700; font-size: var(--text-base); line-height: 1.1;
     color: var(--ink); background: var(--ground); border: 1.5px solid var(--ink); border-radius: 1.2em 0.9em 1.3em 0.8em;
     padding: var(--space-2) var(--space-3); cursor: pointer; white-space: nowrap;
+    transition: background-color var(--duration-base) var(--easing), color var(--duration-base) var(--easing), scale var(--duration-base) var(--easing);
   }
+  .web button:hover { scale: 1.05; }
   .web li.is-on button { background: var(--ink); color: var(--ground); }
-  .web li.core button::before { content: ''; display: inline-block; width: 0.7em; height: 0.45em; margin-right: 0.4em; background: var(--c-moss); border-radius: 0 100% 0 100%; }
   .note { margin: var(--space-1) 0 var(--space-4); line-height: 1.4; }
   :global(html.js) .web { height: min(46dvh, 22rem); margin-bottom: 6.5rem; }
   :global(html.js) .web svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .web line { stroke: var(--c-soil); stroke-width: 1.5; stroke-dasharray: 2 5; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+  .web line { stroke: var(--c-soil); stroke-width: 1.5; stroke-dasharray: 2 5; vector-effect: non-scaling-stroke; stroke-linecap: round; transition: stroke var(--duration-slow) var(--easing), stroke-width var(--duration-slow) var(--easing); }
   .web line:global(.is-on) { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: none; }
   :global(html.js) .web button { position: absolute; translate: -50% -50%; }
   :global(html.js) .web .note { display: none; position: absolute; left: 0; right: 0; top: 100%; margin: var(--space-4) 0 0; font-size: var(--text-base); }
-  :global(html.js) .web li:global(.is-on) .note { display: block; }
+  :global(html.js) .web li:global(.is-on) .note { display: block; animation: rise var(--duration-slow) var(--easing); }
 
   /* ×1,000: soil laid down in bands, oldest at the bottom. Fixed colours: earth
      doesn't change with the theme, and each pairing clears WCAG AA. */
@@ -213,17 +224,46 @@ const knot = (id: string) => knots.find((k) => k.id === id)!;
   .years { font-size: var(--text-sm); }
   .what { margin: 0; font-size: var(--text-sm); }
   .story { margin: var(--space-1) 0 0; padding-bottom: var(--space-4); line-height: 1.4; }
+  /* A layer opens the way soil settles: the height eases where the browser can, the words rise in everywhere. */
+  .strata { interpolate-size: allow-keywords; }
+  .band::details-content { block-size: 0; overflow: clip; transition: block-size var(--duration-slow) var(--easing), content-visibility var(--duration-slow) allow-discrete; }
+  .band[open]::details-content { block-size: auto; }
+  @media (prefers-reduced-motion: no-preference) {
+    .band[open] .what { animation: rise var(--duration-slow) var(--easing) both; }
+    .band[open] .story { animation: rise var(--duration-slow) var(--easing) 80ms both; }
+  }
+  .band summary .name { transition: letter-spacing var(--duration-slow) var(--easing); }
+  .band[open] summary .name { letter-spacing: 0.02em; }
   .band--0 { background: color-mix(in srgb, #f1e8d0 84%, #8a4f2e); border-radius: 46% 54% 0 0 / 12px 9px 0 0; margin-top: 0; }
   .band--1 { background: color-mix(in srgb, #f1e8d0 66%, #8a4f2e); border-radius: 30% 70% 0 0 / 9px 13px 0 0; margin-inline: -4px 6px; }
   .band--2 { background: color-mix(in srgb, #f1e8d0 48%, #8a4f2e); border-radius: 62% 38% 0 0 / 13px 8px 0 0; margin-inline: 5px -5px; }
   .band--3 { background: color-mix(in srgb, #8a4f2e 85%, #1a1a1a); color: #f1e8d0; border-radius: 40% 60% 0 0 / 8px 12px 0 0; margin-inline: -6px 3px; }
   .band--4 { background: color-mix(in srgb, #8a4f2e 62%, #1a1a1a); color: #f1e8d0; border-radius: 55% 45% 6px 6px / 12px 10px 6px 6px; margin-inline: 2px -3px; }
 
-  /* ×10,000 */
-  .spores { margin-bottom: var(--space-2); }
-  .spores h3 { margin: 0; font-size: var(--text-sm); font-weight: 400; color: var(--ink-muted); }
-  .spores ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
-  .spores a { display: inline-block; padding: 0.35rem 0; min-height: 24px; font-size: var(--text-base); }
+  /* ×10,000: plain page = a list of titles; microscope = unlabelled grains adrift. */
+  .alias { font-family: 'NectoMono', monospace; font-size: var(--text-sm); letter-spacing: 0.12em; color: var(--ink-muted); margin: 0 0 var(--space-3); }
+  .field { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
+  .grain { display: inline-block; padding: 0.35rem 0; min-height: 24px; }
+  .up { margin: var(--space-4) 0 0; }
+  .up a { display: inline-block; font-size: var(--text-sm); text-decoration: none; padding: var(--space-2) var(--space-4); border: 1.5px solid var(--ink); border-radius: 1.4em 1.1em 1.5em 1em; background: var(--ground); transition: translate var(--duration-base) var(--easing); }
+  .up a:hover { translate: 0 -3px; }
+  :global(html.zoom) .field { display: block; position: relative; height: min(44dvh, 21rem); }
+  :global(html.zoom) .grain {
+    --c: var(--c-ochre);
+    position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); margin: calc(var(--s) / -2); padding: 0;
+    border: 1.2px solid var(--ink); border-radius: 58% 42% 55% 45% / 46% 56% 44% 54%;
+    background: color-mix(in srgb, var(--c) 55%, transparent); box-shadow: 3px 2px 0 color-mix(in srgb, var(--c) 40%, transparent);
+    animation: drift var(--d) ease-in-out calc(var(--d) * -0.37) infinite; transition: scale var(--duration-slow) cubic-bezier(0.3, 1.7, 0.5, 1), background-color var(--duration-base);
+  }
+  :global(html.zoom) .grain--1 { --c: var(--c-chartreuse); border-radius: 44% 56% 40% 60% / 58% 44% 56% 42%; }
+  :global(html.zoom) .grain--2 { --c: #c8553d; border-radius: 50% 50% 62% 38% / 40% 60% 40% 60%; }
+  :global(html.zoom) .grain:is(:hover, :focus-visible) { scale: 1.3; background: var(--c); }
+  :global(html.zoom) .grain span { display: none; }
+  @keyframes drift {
+    25% { transform: translate(var(--dx), calc(var(--dy) * -1)) rotate(40deg); }
+    50% { transform: translate(calc(var(--dx) * 0.3), var(--dy)) rotate(-20deg); }
+    75% { transform: translate(calc(var(--dx) * -1), calc(var(--dy) * 0.4)) rotate(70deg); }
+  }
   .foot { margin-top: var(--space-4); font-size: var(--text-sm); color: var(--ink-muted); display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
   .foot a { color: inherit; display: inline-block; padding: var(--space-1) 0; }
 
@@ -246,7 +286,10 @@ const knot = (id: string) => knots.find((k) => k.id === id)!;
   /* Words sit on drawn things: a paper halo keeps them readable, like labels on a map. */
   :global(html.zoom) :is(.plate, .hud) { text-shadow: 0 0 2px var(--ground), 0 0 5px var(--ground), 0 0 9px var(--ground); }
   :global(html.zoom) :is(.band, .web button) { text-shadow: none; }
-  :global(html.zoom) .hint { display: block; margin-top: var(--space-3); }
+  :global(html.zoom) .hint { display: block; }
+  /* The clock-and-season line is an instrument reading: it only shows while the sun or moon is touched. */
+  :global(html.zoom) .weather { position: absolute; left: var(--space-6); top: calc(var(--space-4) + 1.6em); font-family: 'NectoMono', monospace; opacity: 0; transition: opacity var(--duration-slow) var(--easing); pointer-events: none; }
+  :global(html.zoom) .weather:global(.is-told) { opacity: 1; }
   :global(html.zoom) #depth-0 { align-items: start; padding-top: 8dvh; }
 
   /* The instrument: readout top-left, focus rail on the right. */
@@ -261,15 +304,17 @@ const knot = (id: string) => knots.find((k) => k.id === id)!;
     h2 { font-size: 1.7rem; margin-bottom: var(--space-2); }
     .lede { font-size: var(--text-sm); margin-bottom: var(--space-2); }
     .band summary { padding: var(--space-2) 0; }
-    .vine li { padding: var(--space-1) 0; }
+    .vine li { padding: 0; }
+    .links a { padding: var(--space-1) 0; }
     :global(html.js) .web { height: 40dvh; }
-    .spores a { padding: 0.2rem 0; }
+    .name { font-size: 1.2rem; }
+    .note { font-size: var(--text-sm); }
   }
 </style>
 
 <script>
   import { DEPTHS, focus, layerState, magnification } from '../lib/zoom';
-  import { paint, poke, reticle, type Palette } from '../lib/scene';
+  import { paint, peek, poke, reticle, type Palette, type Mood } from '../lib/scene';
 
   const root = document.documentElement;
   const night = root.dataset.daytime === 'night';
@@ -297,7 +342,7 @@ const knot = (id: string) => knots.find((k) => k.id === id)!;
     lines.forEach((l) => l.classList.toggle('is-on', l.dataset.ends!.split(' ').includes(id)));
   }
   knots.forEach((li) => li.querySelector('button')!.addEventListener('click', () => pick(li.dataset.knot!)));
-  pick('shape');
+  pick('meet');
 
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     root.classList.add('zoom');
@@ -309,7 +354,7 @@ const knot = (id: string) => knots.find((k) => k.id === id)!;
     const mag = document.querySelector<HTMLElement>('[data-mag]')!;
     const where = document.querySelector<HTMLElement>('[data-where]')!;
 
-    const mood = { night, season, hour: new Date().getHours() + new Date().getMinutes() / 60, px: -1, py: -1 };
+    const mood: Mood = { night, season, hour: new Date().getHours() + new Date().getMinutes() / 60, px: -1, py: -1 };
     const readPalette = (): Palette => {
       const css = getComputedStyle(root), v = (n: string) => css.getPropertyValue(n).trim();
       return { ink: v('--ink'), soil: v('--c-soil'), moss: v('--c-moss'), ochre: v('--c-ochre'), pollen: v('--c-chartreuse'), indigo: mood.night ? v('--c-chartreuse') : v('--c-indigo') };
@@ -370,7 +415,10 @@ const knot = (id: string) => knots.find((k) => k.id === id)!;
 
     // Easter eggs: taps that miss the words land on the garden. Tapping the sun
     // or moon turns day to night and back, and remembers the choice.
-    document.querySelector('.stage')!.addEventListener('click', (e) => {
+    const stage = document.querySelector<HTMLElement>('.stage')!;
+    let told = 0;
+    const tell = (on: boolean) => { clearTimeout(told); weather?.classList.toggle('is-told', on); };
+    stage.addEventListener('click', (e) => {
       if ((e.target as Element).closest('a, button, summary, details')) return;
       const egg = poke(active, (e as MouseEvent).clientX, (e as MouseEvent).clientY, w, h, mood);
       if (!egg) return;
@@ -381,10 +429,21 @@ const knot = (id: string) => knots.find((k) => k.id === id)!;
       try { localStorage.setItem('gg-daytime', mood.night ? 'dark' : 'light'); } catch { /* private mode: the switch still works for this visit */ }
       pal = readPalette();
       forecast();
+      tell(true);
+      told = window.setTimeout(() => tell(false), 5000);
     });
 
     // The creatures notice you: bees and butterflies drift toward a finger or cursor.
-    window.addEventListener('pointermove', (e) => { mood.px = e.clientX; mood.py = e.clientY; }, { passive: true });
+    // Nothing says "poke me": a pokeable thing only gives itself away under a cursor.
+    window.addEventListener('pointermove', (e) => {
+      mood.px = e.clientX; mood.py = e.clientY;
+      const was = mood.hover;
+      mood.hover = active === 0 && !(e.target as Element).closest?.('a, button, summary, .l') ? peek(e.clientX, e.clientY, w, h, mood)?.egg : undefined;
+      if (mood.hover === was) return;
+      stage.style.cursor = mood.hover ? 'pointer' : '';
+      if (e.pointerType === 'mouse' && (mood.hover === 'sky' || was === 'sky')) tell(mood.hover === 'sky');
+    }, { passive: true });
+    document.querySelector('[data-top]')!.addEventListener('click', (e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     document.addEventListener('pointerleave', () => { mood.px = mood.py = -1; });
     marks.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); window.scrollTo({ top: i * span(), behavior: 'smooth' }); }));
     window.addEventListener('resize', resize);

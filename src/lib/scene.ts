@@ -7,7 +7,7 @@ import { noise2D } from './noise';
 import { generatePlant, type PlantType, type Segment } from './plants';
 
 export interface Palette { ink: string; soil: string; moss: string; ochre: string; pollen: string; indigo: string }
-export interface Mood { night: boolean; season: string; hour: number; px: number; py: number }
+export interface Mood { night: boolean; season: string; hour: number; px: number; py: number; hover?: string }
 type Ctx = CanvasRenderingContext2D;
 type Painter = (c: Ctx, w: number, h: number, t: number, pal: Palette, mood: Mood) => void;
 
@@ -129,7 +129,7 @@ const garden: Painter = (c, w, h, t, pal, mood) => {
     ring(c, sx, sy, 24 * u);
     if (mood.night) { ring(c, sx + 9 * u, sy - 4 * u, 20 * u, 1.9, 4.5); return; }
     c.beginPath();
-    for (let k = 0; k < 11; k++) { const a = (k / 11) * 6.283 + boil * 0.05, r1 = 31 * u, r2 = (38 + (k % 2) * 6) * u; c.moveTo(sx + Math.cos(a) * r1, sy + Math.sin(a) * r1); c.lineTo(sx + Math.cos(a) * r2, sy + Math.sin(a) * r2); }
+    for (let k = 0; k < 11; k++) { const a = (k / 11) * 6.283 + boil * 0.05, r1 = 31 * u, r2 = (38 + (k % 2) * 6 + (mood.hover === 'sky' ? 7 : 0)) * u; c.moveTo(sx + Math.cos(a) * r1, sy + Math.sin(a) * r1); c.lineTo(sx + Math.cos(a) * r2, sy + Math.sin(a) * r2); }
     c.stroke();
   });
 
@@ -389,6 +389,9 @@ const spores: Painter = (c, w, h, t, pal) => {
     return [x, y];
   };
   c.font = `12px ${MONO}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = pal.ink;
+  // The eternal noise: static, re-typed on every boil.
+  const rn = rng(boil * 131 + 7);
+  alpha(c, 0.2, () => { for (let k = 0; k < 170; k++) c.fillText(".:'`,;-"[Math.floor(rn() * 7)], rn() * w, rn() * h); });
   alpha(c, 0.4, () => { for (const d of DUST) { const [x, y] = place(d.x, d.y, d.ph); c.fillText(d.g, x, y); } });
   for (const s of SPORES) {
     const [x, y] = place(s.x, s.y, s.ph), rot = t * 0.2 + s.ph;
@@ -410,34 +413,47 @@ export function paint(depth: number, c: Ctx, w: number, h: number, t: number, pa
   PAINTERS[depth](c, w, h, t, pal, mood);
 }
 
+/** The pokeable thing under (x, y) in the garden, if any. Touches nothing. */
+export function peek(x: number, y: number, w: number, h: number, mood: Mood): { egg: string; i: number } | null {
+  const t = clock, ground = h * GROUND, u = h / 760, near = (ax: number, ay: number, r: number) => Math.hypot(x - ax, y - ay) < r;
+  const [sx, sy] = skyAt(w, h, mood);
+  if (near(sx, sy, 44 * u)) return { egg: 'sky', i: 0 };
+  if (near(w * 0.88, h * 0.1, 40)) return { egg: 'spider', i: 0 };
+  for (let i = 0; i < FLOWERS.length; i++) {
+    const f = FLOWERS[i];
+    if (f.clock && near(f.x * w, ground - f.h * h, 26) && t - (eggs.blown.get(i) ?? -99) > 14) return { egg: 'dandelion', i };
+  }
+  for (let i = 0; i < SHROOMS.length; i++) if (near(SHROOMS[i].x * w, ground - SHROOMS[i].s * u * 9, 22)) return { egg: 'mushroom', i };
+  for (let i = 0; i < BUSHES.length; i++) {
+    const R = BUSHES[i].r * h;
+    if (Math.abs(x - BUSHES[i].x * w) < R * 1.3 && y > ground - R * 1.9 && y < ground + 8) return { egg: 'bush', i };
+  }
+  return null;
+}
+
 /** Something was tapped at (x, y) on `depth`. Returns the name of the egg it
  *  found, or null. The painters pick the change up on the next frame. */
 export function poke(depth: number, x: number, y: number, w: number, h: number, mood: Mood): string | null {
-  const t = clock, ground = h * GROUND, u = h / 760, near = (ax: number, ay: number, r: number) => Math.hypot(x - ax, y - ay) < r;
+  const t = clock, ground = h * GROUND, u = h / 760;
   if (depth === 2) { eggs.ripple = { x, y, t }; return 'ripple'; }
   if (depth === 4) { eggs.scatter = { x, y, t }; return 'scatter'; }
   if (depth !== 0) return null;
-  const [sx, sy] = skyAt(w, h, mood);
-  if (near(sx, sy, 44 * u)) return 'sky';
-  if (near(w * 0.88, h * 0.1, 40)) { eggs.spider = t; return 'spider'; }
-  for (let i = 0; i < FLOWERS.length; i++) {
-    const f = FLOWERS[i];
-    if (f.clock && near(f.x * w, ground - f.h * h, 26) && t - (eggs.blown.get(i) ?? -99) > 14) { eggs.blown.set(i, t); return 'dandelion'; }
-  }
-  for (const m of SHROOMS) if (near(m.x * w, ground - m.s * u * 9, 22)) { eggs.puffs = [...eggs.puffs.slice(-5), { x: m.x * w, y: ground - m.s * u * 12, t }]; return 'mushroom'; }
-  for (let i = 0; i < BUSHES.length; i++) {
-    const b = BUSHES[i], R = b.r * h;
-    if (Math.abs(x - b.x * w) < R * 1.3 && y > ground - R * 1.9 && y < ground + 8) {
-      const cast = mood.night ? NIGHT_HIDERS : HIDERS;
-      eggs.rustle.set(i, { t, face: cast[Math.floor(t * 7 + i) % cast.length] });
-      return 'bush';
-    }
-  }
-  if (y > h * 0.5 && y < ground - 12) { // open ground: plant something
+  const hit = peek(x, y, w, h, mood);
+  if (!hit) {
+    if (y <= h * 0.5 || y >= ground - 12) return null;
+    // open ground: plant something
     eggs.planted = [...eggs.planted.slice(-29), { x, y, t, col: Math.floor(t * 3) % 4, petals: 5 + (Math.floor(t * 11) % 4) }];
     return 'seed';
   }
-  return null;
+  const { egg, i } = hit;
+  if (egg === 'spider') eggs.spider = t;
+  if (egg === 'dandelion') eggs.blown.set(i, t);
+  if (egg === 'mushroom') eggs.puffs = [...eggs.puffs.slice(-5), { x: SHROOMS[i].x * w, y: ground - SHROOMS[i].s * u * 12, t }];
+  if (egg === 'bush') {
+    const cast = mood.night ? NIGHT_HIDERS : HIDERS;
+    eggs.rustle.set(i, { t, face: cast[Math.floor(t * 7 + i) % cast.length] });
+  }
+  return egg;
 }
 
 /** The eyepiece: a ring of tick marks that turns as the focus is racked. */

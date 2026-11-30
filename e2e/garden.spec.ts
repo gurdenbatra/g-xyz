@@ -13,8 +13,12 @@ test.describe('Garden microscope', () => {
   test('welcomes with the title, a one-line intro and a line from the visitor’s own clock', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Gurden’s\s*Garden/);
-    await expect(page.getByText(/I lead civic tech at Dark Matter Labs/)).toBeVisible();
+    await expect(page.getByText(/I work across mediums and disciplines/)).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Dark Matter Labs' })).toHaveAttribute('href', 'https://darkmatterlabs.org/');
+    await expect(page.getByText(/Poke/)).toHaveCount(0);
+    // the clock line is there, but hidden until the sun or moon is touched
     await expect(page.locator('[data-weather]')).toHaveText(/where you are/);
+    await expect(page.locator('[data-weather]')).toHaveCSS('opacity', '0');
   });
 
   test('scrolling zooms through all five depths, one in focus at a time', async ({ page }) => {
@@ -44,13 +48,15 @@ test.describe('Garden microscope', () => {
     }
   });
 
-  test('projects carry a project link and a Dm link; the rail jumps between depths', async ({ page }) => {
+  test('projects carry a project link, a write-up and how they relate; the rail jumps between depths', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('link', { name: '×10, what’s growing' }).click();
     await expect(page.locator('#depth-1')).toHaveCSS('opacity', '1', { timeout: 5000 });
-    for (const name of ['Dino', 'xCO', 'TreesAI', 'CircuLaw', 'Medulla']) await expect(page.locator('#depth-1').getByText(name, { exact: true })).toBeVisible();
+    for (const name of ['Dino', 'xCO', 'Trees as Infrastructure', 'CircuLaw', 'Medulla']) await expect(page.locator('#depth-1').getByText(name, { exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: 'CircuLaw project' })).toHaveAttribute('href', 'https://www.circulaw.nl/');
-    await expect(page.getByRole('link', { name: 'CircuLaw on the Dm blog' })).toHaveAttribute('href', /darkmatterlabs\.org/);
+    await expect(page.getByRole('link', { name: 'CircuLaw write-up' })).toHaveAttribute('href', /provocations\.darkmatterlabs\.org/);
+    await expect(page.getByRole('link', { name: 'Dino project' })).toHaveAttribute('href', /ino-learning-system/);
+    await expect(page.getByText('grows out of xCO')).toBeVisible();
   });
 
   test('the contact bee is reachable at any depth', async ({ page }) => {
@@ -64,13 +70,15 @@ test.describe('Garden microscope', () => {
     await page.goto('/');
     await depth(page, 2);
     await expect(page.locator('#depth-2')).toHaveCSS('opacity', '1', { timeout: 4000 });
-    await page.getByRole('button', { name: 'Keep Dm running' }).click();
-    await expect(page.getByText(/I run IT for Dm/)).toBeVisible();
-    await expect(page.getByText(/My favourite part/)).toBeHidden();
+    await expect(page.getByText(/I speak both/)).toBeVisible();
+    await page.getByRole('button', { name: 'AI in the loop' }).click();
+    await expect(page.getByText(/newest AI tools/)).toBeVisible();
+    await expect(page.getByText(/I speak both/)).toBeHidden();
     await depth(page, 3);
     await expect(page.locator('#depth-3')).toHaveCSS('opacity', '1', { timeout: 4000 });
     await page.getByText('Delhi', { exact: true }).click();
-    await expect(page.getByText(/mango tree/)).toBeVisible();
+    await expect(page.getByText(/Logo turtle, then C\+\+/)).toBeVisible();
+    await expect(page.getByText(/Medulla is the room/)).toBeHidden(); // one city open at a time
   });
 
   test('the footer leads to the page that explains how the site is built', async ({ page }) => {
@@ -96,9 +104,24 @@ test.describe('Garden microscope', () => {
     await page.mouse.click(at.x, at.y);
     await expect(page.locator('html')).toHaveAttribute('data-daytime', 'night');
     await expect(page.locator('[data-weather]')).toHaveText(/fireflies/);
+    await expect(page.locator('[data-weather]')).toHaveCSS('opacity', '1');
     at = await sky();
     await page.mouse.click(at.x, at.y);
     await expect(page.locator('html')).toHaveAttribute('data-daytime', 'day');
+  });
+
+  test('spores are unlabelled grains adrift; a button rides back up to the start', async ({ page }) => {
+    await page.goto('/');
+    await depth(page, 4);
+    await expect(page.locator('#depth-4')).toHaveCSS('opacity', '1', { timeout: 4000 });
+    await expect(page.getByText('eternal noise of urban existence')).toBeVisible();
+    const grain = page.getByRole('link', { name: 'Sound: thurs' });
+    await expect(grain).toHaveAttribute('href', 'https://soundcloud.com/enu3/thurs');
+    await expect(grain.locator('span')).toBeHidden(); // no label to read
+    const box = (await grain.boundingBox())!;
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(24);
+    await page.getByRole('link', { name: 'Back to the start' }).click();
+    await expect(page.locator('#depth-0')).toHaveCSS('opacity', '1', { timeout: 8000 });
   });
 
   test('reduced motion gets the same content as a plain page', async ({ page }) => {

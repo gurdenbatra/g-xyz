@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
-import { poke, skyAt, type Mood } from './scene';
+import { peek, poke, skyAt, type Mood } from './scene';
 
 const mood: Mood = { night: false, season: 'summer', hour: 12, px: -1, py: -1 };
 
@@ -8,6 +8,11 @@ describe('easter eggs', () => {
   it('tapping the sun finds the sky egg', () => {
     const [x, y] = skyAt(390, 844, mood);
     expect(poke(0, x, y, 390, 844, mood)).toBe('sky');
+  });
+  it('hovering only looks: it names a pokeable thing, and open ground is not one', () => {
+    const [x, y] = skyAt(390, 844, mood);
+    expect(peek(x, y, 390, 844, mood)?.egg).toBe('sky');
+    expect(peek(5, 300, 390, 844, mood)).toBeNull();
   });
   it('tapping the spider makes it drop', () => {
     expect(poke(0, 390 * 0.88, 844 * 0.1, 390, 844, { ...mood, hour: 7 })).toBe('spider');
