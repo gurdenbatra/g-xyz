@@ -366,7 +366,18 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
     .links a { padding: var(--space-1) 0; }
     :global(html.js) .web { height: 40dvh; }
     .name { font-size: 1.2rem; }
-    .note { font-size: var(--text-sm); }
+    :global(html.js) .web li > .note { font-size: 0.9375rem; line-height: 1.35; }
+  }
+  /* The smallest phones (iPhone SE and the like): tighter type, and the words may use the bee's row. */
+  @media (max-height: 600px), (max-width: 340px) {
+    :global(html.zoom) .layer { padding: var(--space-10) var(--space-8) var(--space-2) var(--space-4); }
+    h1 { font-size: 3rem; }
+    .intro { font-size: var(--text-base); line-height: 1.35; }
+    .name { font-size: 1.05rem; }
+    .tags { line-height: 1.25; }
+    .web button { font-size: 0.9375rem; padding: var(--space-1) var(--space-2); }
+    :global(html.js) .sprouts li { font-size: 0.6875rem; padding: 0.15em 0.45em; }
+    :global(html.js) .web { margin-bottom: 7.5rem; }
   }
 </style>
 
