@@ -1,6 +1,6 @@
 // /llms.txt: the garden in plain text for AI assistants (llmstxt.org), built from the same data as the page.
 import type { APIRoute } from 'astro';
-import { intro, projects, myceliumLede, knots, origin, alias, art, contact } from '../data/garden';
+import { intro, projects, knots, origin, alias, art, contact } from '../data/garden';
 
 const md = (url: string) => (url.startsWith('mailto:') ? url.slice(7) : url);
 
@@ -14,7 +14,6 @@ export const GET: APIRoute = () => {
     ...projects.map((p) => `- [${p.name}](${p.project}): ${p.what}.${p.writeup ? ` Write-up: ${p.writeup}` : ''}`),
     '',
     '## How I work',
-    myceliumLede,
     ...knots.map((k) => `- ${k.name}: ${k.note} Skills: ${k.grows.join(', ')}.`),
     '',
     '## My story',

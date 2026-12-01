@@ -99,15 +99,15 @@ test.describe('Garden microscope', () => {
     await page.goto('/');
     await depth(page, 2);
     await expect(page.locator('#depth-2')).toHaveCSS('opacity', '1', { timeout: 4000 });
-    await expect(page.getByText(/I speak both/)).toBeVisible();
+    await expect(page.getByText(/without getting lost on the way/)).toBeVisible();
     await page.getByRole('button', { name: 'AI in the loop' }).click();
     await expect(page.getByText(/newest AI tools/)).toBeVisible();
-    await expect(page.getByText(/I speak both/)).toBeHidden();
+    await expect(page.getByText(/without getting lost on the way/)).toBeHidden();
     // an opened knot sprouts its skills into the network; the others stay folded
     await expect(page.getByText('prompt craft')).toBeVisible();
     await expect(page.getByText('prototyping')).toBeHidden();
     await page.getByRole('button', { name: 'Code', exact: true }).click();
-    await expect(page.getByText('React, Next.js')).toBeVisible();
+    await expect(page.getByText('full stack development')).toBeVisible();
     await expect(page.getByText('prompt craft')).toBeHidden();
     // the full picture lights the whole network
     await page.getByRole('button', { name: 'The full picture' }).click();
