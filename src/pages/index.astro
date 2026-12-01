@@ -111,7 +111,7 @@ const person = {
                   <div class="tale" id={`story-${i}`}>
                     <div class="slides">
                       {p.story.map((s, k) => (
-                        <p class:list={['slide', { 'is-on': k === 0 }]}>{s.img && <img src={`/stories/${s.img}`} alt={s.alt ?? ''} loading="lazy" decoding="async" />}{s.text}</p>
+                        <p class:list={['slide', { 'is-on': k === 0 }]}>{s.img && <img data-src={`/stories/${s.img}`} alt={s.alt ?? ''} width="720" height="450" decoding="async" />}{s.text}</p>
                       ))}
                     </div>
                     <span class="beats" aria-hidden="true">{p.story.map((_, k) => <i class:list={{ 'is-on': k === 0 }}></i>)}</span>
@@ -283,7 +283,7 @@ const person = {
   /* Without the microscope the story is three plain lines under the project. */
   .tale { font-size: var(--text-sm); line-height: 1.4; }
   .slide { margin: var(--space-1) 0 0; }
-  .slide img { display: block; width: 100%; aspect-ratio: 8 / 5; object-fit: cover; border-radius: 0.3em 0.7em 0.4em 0.6em; margin-bottom: var(--space-2); }
+  .slide img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; border: 1px solid var(--ink-faint); border-radius: 0.3em 0.7em 0.4em 0.6em; margin-bottom: var(--space-2); }
   .beats { display: none; }
   /* With it: a paper card beside the vine, one slide at a time, at a reading pace. */
   :global(html.zoom) .tale {
@@ -294,13 +294,16 @@ const person = {
     transition: opacity var(--duration-base) var(--easing), scale var(--duration-slow) var(--spring), visibility 0s linear var(--duration-slow);
   }
   :global(html.zoom) .vine li:nth-child(even) .tale { left: auto; right: 0; rotate: -1deg; transform-origin: 100% 0; }
-  :global(html.zoom) .vine li:nth-last-child(-n + 2) .tale { top: auto; bottom: calc(100% - var(--space-1)); transform-origin: 0 100%; } /* low on the screen: it opens upward */
-  :global(html.zoom) .vine li:nth-last-child(-n + 2):nth-child(even) .tale { transform-origin: 100% 100%; }
+  :global(html.zoom) .vine li:nth-child(n + 3) .tale { top: auto; bottom: calc(100% - var(--space-1)); transform-origin: 0 100%; } /* low on the screen: it opens upward */
+  :global(html.zoom) .vine li:nth-child(n + 3):nth-child(even) .tale { transform-origin: 100% 100%; }
   :global(html.zoom) .vine li:has(button[aria-expanded='true']) .tale { opacity: 1; scale: 1; visibility: visible; transition-delay: 0s; }
   /* All slides share one cell, so the card keeps the height of its longest slide and never jumps. */
   :global(html.zoom) .slides { display: grid; }
   :global(html.zoom) .slide { grid-area: 1 / 1; margin: 0; opacity: 0; translate: 0 0.3rem; transition: opacity var(--duration-slow) var(--easing), translate var(--duration-slow) var(--easing); }
   :global(html.zoom) .slide:global(.is-on) { opacity: 1; translate: 0 0; transition-delay: 120ms; }
+  /* A slide with no picture, in a story that has pictures, becomes a title card: larger words, centred in the space. */
+  :global(html.zoom) .slides:has(img) .slide:not(:has(img)) { align-self: center; font-family: 'MaziusDisplay', serif; font-weight: 700; font-size: var(--text-md); line-height: 1.2; }
+  .slide img:not([src]) { visibility: hidden; } /* holds its place until the story is first opened */
   :global(html.zoom) .beats { display: flex; gap: 4px; margin-top: var(--space-3); }
   .beats i { flex: 1; height: 2px; border-radius: 1px; background: var(--ink-faint); overflow: hidden; }
   .beats i::after { content: ''; display: block; height: 100%; background: var(--ink); scale: 0 1; transform-origin: 0 50%; }
@@ -558,6 +561,8 @@ const person = {
   }
   @media (max-height: 700px), (max-width: 480px) { /* every phone, whatever its toolbars leave */
     :global(html.js) .sprouts li { font-size: 0.6875rem; max-width: 6.8rem; }
+    /* On a phone the story opens in the middle of the screen, wherever its project sits. (The layer is transformed, so "fixed" means fixed to the stage.) */
+    :global(html.zoom) #depth-1 .tale { position: fixed; inset: auto; left: 50%; top: 50%; right: auto; bottom: auto; width: min(21rem, 88vw); translate: -50% -50%; rotate: 0deg; transform-origin: 50% 50%; }
     .vine li { width: 74%; } /* wider columns: fewer wrapped lines, so all five projects fit */
     .role { font-size: 0.6875rem; margin-top: 0; }
     h2 { font-size: 1.7rem; margin-bottom: var(--space-2); }
@@ -626,12 +631,15 @@ const person = {
   const playTale = (t: (typeof tales)[number], on: boolean) => {
     clearInterval(t.timer);
     t.btn.setAttribute('aria-expanded', String(on));
+    if (on) t.li.querySelectorAll<HTMLImageElement>('img[data-src]').forEach((im) => { im.src = im.dataset.src!; delete im.dataset.src; }); // pictures download on first opening, never before
     show(t, 0);
     if (!on) { t.pinned = false; return; }
     let k = 0;
     t.timer = window.setInterval(() => show(t, (k = (k + 1) % t.slides.length)), BEAT);
   };
   root.style.setProperty('--beat', `${BEAT}ms`);
+  // The plain page (reduced motion) shows every slide at once, so its pictures load the ordinary lazy way.
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll<HTMLImageElement>('.tale img[data-src]').forEach((im) => { im.loading = 'lazy'; im.src = im.dataset.src!; });
   const canHover = window.matchMedia('(hover: hover)').matches;
   tales.forEach((t) => {
     if (canHover) {
