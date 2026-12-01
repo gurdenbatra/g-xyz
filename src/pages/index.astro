@@ -229,6 +229,7 @@ const person = {
   }
   h2 { font-family: 'MaziusDisplay', serif; font-weight: 700; font-size: clamp(1.9rem, 8.5vw, 3rem); line-height: 1; margin: 0 0 var(--space-3); }
   .intro { font-size: var(--text-md); line-height: 1.45; max-width: 25rem; margin: 0 auto var(--space-3); }
+  .intro a { white-space: nowrap; } /* the employer's name stays in one piece */
   .lede { font-size: var(--text-base); color: var(--ink-muted); margin: 0 0 var(--space-3); }
   .weather, .hint { font-size: var(--text-sm); color: var(--ink-muted); margin: 0; }
   /* The title is planted too: each letter bends when brushed, colour slipping off-register. */
@@ -491,6 +492,12 @@ const person = {
     #depth-1 .plate { width: min(100%, 46rem); }
     #depth-2 .plate { width: min(100%, 50rem); }
     :global(html.js) .web { height: min(56dvh, 32rem); }
+    /* My story and Spores take the same larger share of the screen. */
+    #depth-3 .plate { width: min(100%, 44rem); }
+    .band .name { font-size: 1.875rem; }
+    .years { font-size: 1rem; }
+    #depth-4 .plate { width: min(100%, 46rem); }
+    :global(html.zoom) .field { height: min(56dvh, 30rem); }
   }
   @media (max-height: 700px), (max-width: 480px) { /* every phone, whatever its toolbars leave */
     :global(html.js) .sprouts li { font-size: 0.6875rem; max-width: 6.8rem; }
