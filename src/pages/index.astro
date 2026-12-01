@@ -298,6 +298,8 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
   /* A hint of what a grain carries, drawn not said: lines for a poem, a waveform for sound, a play mark for film. */
   :global(html.zoom) .grain svg { display: block; position: absolute; inset: 18%; width: 64%; height: 64%; fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: 0; scale: 0.5; transition: opacity var(--duration-base) var(--easing), scale var(--duration-slow) var(--spring); }
   :global(html.zoom) .grain:is(:hover, :focus-visible) svg { opacity: 1; scale: 1; }
+  /* Touch has no hover: show the hints faintly from the start, so a tap is not a blind leap off the site. */
+  @media (hover: none) { :global(html.zoom) .grain svg { opacity: 0.6; scale: 1; } }
   @keyframes drift {
     25% { transform: translate(var(--dx), calc(var(--dy) * -1)) rotate(40deg); }
     50% { transform: translate(calc(var(--dx) * 0.3), var(--dy)) rotate(-20deg); }
@@ -344,6 +346,8 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
   /* Words sit on drawn things: a paper halo keeps them readable, like labels on a map. */
   :global(html.zoom) :is(.plate, .hud) { text-shadow: 0 0 2px var(--ground), 0 0 5px var(--ground), 0 0 9px var(--ground); }
   :global(html.zoom) :is(.band, .web button) { text-shadow: none; }
+  /* On the vine the descriptions sit over leaves: full ink, or the grey dissolves into the drawing on a phone. */
+  :global(html.zoom) .tags { color: var(--ink); }
   :global(html.zoom) .hint { display: block; }
   /* The clock-and-season line is an instrument reading: it only shows while the sun or moon is touched. */
   :global(html.zoom) .weather { display: block; position: absolute; left: var(--space-6); top: calc(var(--space-4) + 1.6em); font-family: 'NectoMono', monospace; opacity: 0; transition: opacity var(--duration-slow) var(--easing); pointer-events: none; }
