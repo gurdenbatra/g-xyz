@@ -160,6 +160,7 @@ for (const [mode, pref] of MODES) {
     await page.addInitScript((p) => {
       try {
         localStorage.setItem('gg-daytime', p);
+        sessionStorage.setItem('gg-seen', '1'); // skip the opening fade: contrast is judged on the settled page
       } catch {
         /* storage unavailable */
       }

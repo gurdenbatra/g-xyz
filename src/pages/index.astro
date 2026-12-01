@@ -89,10 +89,11 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
               {shoots.map((s) => <ellipse cx={s.bud.x} cy={s.bud.y} rx="2.2" ry="1.5" class="vine-bud" />)}
             </svg>
             <ul role="list">
-              {projects.map((p) => (
+              {projects.map((p, i) => (
                 <li>
-                  <span class="name">{p.name}</span>
-                  <span class="tags">{p.what}</span>
+                  <button type="button" class="name" aria-expanded="false" aria-controls={`tag-${i}`}>{p.name}<svg class="tagmark" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h7.5l4.5 4.5-4.5 4.5H2z" /><circle cx="5" cy="8" r="1.3" /></svg></button>
+                  <span class="role">{p.role}</span>
+                  <div class="ptag" id={`tag-${i}`}><p class="tags">{p.what}</p><p>{p.about}</p><p><b>My part:</b> {p.part}</p></div>
                   <span class="links">
                     <a href={p.project} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} project`}>project<span aria-hidden="true"> ↗︎</span></a>
                     {p.writeup && <a href={p.writeup} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} write-up`}>write-up<span aria-hidden="true"> ↗︎</span></a>}
@@ -239,7 +240,7 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
 
   /* ×10: a vine weaving down the screen, one project in each bend. */
   .vine { position: relative; }
-  .vine svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .vine > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .vine path { fill: none; stroke: var(--c-moss); vector-effect: non-scaling-stroke; stroke-linecap: round; }
   .vine-stem { stroke-width: 3; }
   .vine-twig { stroke-width: 2; }
@@ -251,6 +252,29 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
   .vine li { position: relative; width: 58%; display: flex; flex-direction: column; justify-content: center; padding: var(--space-2) 0; }
   .vine li:nth-child(even) { justify-self: end; text-align: right; align-items: flex-end; }
   .tags { font-size: 0.875rem; color: var(--ink-muted); line-height: 1.35; }
+  /* What Gurden did, always in view; the plant tag says more. */
+  .role { font-family: 'NectoMono', monospace; font-size: 0.8125rem; letter-spacing: 0.02em; color: var(--ink); line-height: 1.2; }
+  .vine button.name { font: inherit; font-family: 'MaziusDisplay', serif; font-weight: 700; font-size: var(--text-lg); line-height: 1.15; color: var(--ink); background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+  .tagmark { width: 0.7em; height: 0.7em; margin-left: 0.3em; vertical-align: 0.05em; fill: color-mix(in srgb, var(--c-ochre) 55%, var(--ground)); stroke: var(--ink); stroke-width: 1.3; stroke-linejoin: round; transition: rotate var(--duration-slow) var(--spring); }
+  .tagmark circle { fill: var(--ground); stroke-width: 1; }
+  .vine li:hover .tagmark, .vine button.name[aria-expanded='true'] .tagmark { rotate: -14deg; }
+  /* Without the microscope the tag is just two more lines. */
+  .ptag { font-size: var(--text-sm); line-height: 1.4; }
+  .ptag p { margin: var(--space-1) 0 0; }
+  /* With it, a garden name tag on a stake that grows out of the vine beside the project. */
+  :global(html.zoom) .ptag {
+    position: absolute; z-index: 3; top: calc(100% - var(--space-1)); left: 0; width: min(15rem, 70vw);
+    padding: var(--space-3); background: var(--ground); color: var(--ink); text-align: left; text-shadow: none;
+    border: 1.5px solid var(--ink); border-radius: 0.3em 1.1em 0.9em 0.4em; box-shadow: 3px 3px 0 color-mix(in srgb, var(--c-ochre) 45%, transparent);
+    rotate: 1.5deg; transform-origin: 0 0; opacity: 0; scale: 0.6; visibility: hidden; pointer-events: none;
+    transition: opacity var(--duration-base) var(--easing), scale var(--duration-slow) var(--spring), visibility 0s linear var(--duration-slow);
+  }
+  :global(html.zoom) .vine li:nth-child(even) .ptag { left: auto; right: 0; rotate: -1.5deg; transform-origin: 100% 0; }
+  :global(html.zoom) .vine li:nth-last-child(-n + 2) .ptag { top: auto; bottom: calc(100% - var(--space-1)); transform-origin: 0 100%; } /* low on the screen: the tag hangs upward */
+  :global(html.zoom) .vine li:nth-last-child(-n + 2):nth-child(even) .ptag { transform-origin: 100% 100%; }
+  :global(html.zoom) .vine li:has(button[aria-expanded='true']) .ptag { opacity: 1; scale: 1; visibility: visible; pointer-events: auto; transition-delay: 0s; }
+  @media (hover: hover) { :global(html.zoom) .vine li:hover .ptag { opacity: 1; scale: 1; visibility: visible; transition-delay: 0s; } }
+  :global(html.zoom) .ptag p:first-child { margin: 0; font-family: 'NectoMono', monospace; font-size: 0.75rem; color: var(--ink-muted); }
   .links { display: flex; gap: var(--space-4); }
   .links a { font-size: var(--text-sm); padding: var(--space-2) 0; min-height: 24px; }
   /* ×100: knots joined by threads. Tap one and its threads light up. */
@@ -521,6 +545,12 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
     // The full picture lights the whole network; any other knot lights its own threads.
     lines.forEach((l) => l.classList.toggle('is-on', l.dataset.of === id || (!!l.dataset.ends && (id === 'whole' || l.dataset.ends.split(' ').includes(id)))));
   }
+  // A project's name opens its plant tag; one tag at a time, and a tap anywhere else puts it away.
+  const names = [...document.querySelectorAll<HTMLButtonElement>('.vine button.name')];
+  const label = (b?: HTMLButtonElement) => names.forEach((n) => n.setAttribute('aria-expanded', String(n === b && n.getAttribute('aria-expanded') !== 'true')));
+  names.forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); label(b); }));
+  document.addEventListener('click', () => label());
+
   knots.forEach((li) => li.querySelector('button')!.addEventListener('click', () => {
     pick(li.dataset.knot!);
     document.querySelector('#depth-2 [data-tip]')?.classList.add('is-done');
