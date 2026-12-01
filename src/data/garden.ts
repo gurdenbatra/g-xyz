@@ -36,7 +36,7 @@ export interface Stratum { place: string; years: string; what: string; story: st
 export const origin: Stratum[] = [
   { place: 'Berlin', years: '2023 to now', what: 'Dark Matter Labs, Medulla', story: 'Leading civic tech for the climate transition: trees, laws and LLMs. Medulla is the room where it all happens.' },
   { place: 'Helsinki', years: '2015 to 2023', what: 'Aalto University, Fjord, Dark Matter Labs', story: 'New Media at Aalto put tech, design and art in one room. Then creative technologist at Fjord, until consultancy wore thin and I joined Dark Matter Labs as its first coder.' },
-  { place: 'San Francisco', years: '2013 to 2014', what: 'Redfin', story: 'My first full-time job, testing web and mobile apps at a startup. The tech and design teams spoke different languages. I left to learn the other one.' },
+  { place: 'San Francisco', years: '2013 to 2015', what: 'Redfin', story: 'My first full-time job, testing web and mobile apps at a startup. The tech and design teams spoke different languages. I left to learn the other one.' },
   { place: 'Atlanta', years: '2009 to 2013', what: 'Georgia Tech, computer science', story: 'How a computer works, all the way down to assembly. A final-year class on data visualisation is where design got in.' },
   { place: 'Delhi', years: 'where it starts', what: 'Born and raised', story: 'My dad brought home a computer and let me break it. I learned to fix it, then to move a Logo turtle, then C++.' },
 ];

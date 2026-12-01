@@ -117,8 +117,7 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
             {origin.map((o, i) => (
               <details name="strata" open={i === 0} class={`band band--${i}`}>
                 <summary><span class="name">{o.place}</span><span class="years">{o.years}</span></summary>
-                <p class="what">{o.what}</p>
-                <p class="story">{o.story}</p>
+                <div class="soil"><p class="what">{o.what}</p><p class="story">{o.story}</p></div>
               </details>
             ))}
           </div>
@@ -258,10 +257,11 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
   .years { font-size: var(--text-sm); }
   .what { margin: 0; font-size: var(--text-sm); }
   .story { margin: var(--space-1) 0 0; padding-bottom: var(--space-4); line-height: 1.4; }
-  /* A layer opens the way soil settles: the height eases where the browser can, the words rise in everywhere. */
-  .strata { interpolate-size: allow-keywords; }
-  .band::details-content { block-size: 0; overflow: clip; transition: block-size var(--duration-slow) var(--easing), content-visibility var(--duration-slow) allow-discrete; }
-  .band[open]::details-content { block-size: auto; }
+  /* A layer opens the way soil settles: a 0fr to 1fr grid row eases the height in Chrome and Safari alike
+     (interpolate-size is Chrome only); the closing band keeps its content visible until it has folded. */
+  .band::details-content { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--duration-slow) var(--easing), content-visibility var(--duration-slow) allow-discrete; }
+  .band[open]::details-content { grid-template-rows: 1fr; }
+  .soil { min-height: 0; overflow: hidden; }
   @media (prefers-reduced-motion: no-preference) {
     .band[open] .what { animation: rise var(--duration-slow) var(--easing) both; }
     .band[open] .story { animation: rise var(--duration-slow) var(--easing) 80ms both; }
@@ -370,7 +370,7 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
     :global(html.js) .sprouts li { font-size: 0.875rem; }
     :global(html.js) .web li > .note { font-size: var(--text-md); }
   }
-  @media (max-height: 700px) {
+  @media (max-height: 700px), (max-width: 480px) { /* every phone, whatever its toolbars leave */
     h2 { font-size: 1.7rem; margin-bottom: var(--space-2); }
     .lede { font-size: 0.875rem; line-height: 1.4; margin-bottom: var(--space-2); }
     .tags { font-size: 0.8125rem; }
