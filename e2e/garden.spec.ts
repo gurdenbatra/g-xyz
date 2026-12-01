@@ -61,6 +61,20 @@ test.describe('Garden microscope', () => {
     await expect(page.getByText(/grows out of|same seasons|ground it all/)).toHaveCount(0);
   });
 
+  test('links and strata answer the pointer', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 860 }); // a pointer that can hover
+    await page.goto('/');
+    await depth(page, 1);
+    const link = page.getByRole('link', { name: 'CircuLaw project' });
+    await expect(link).toHaveCSS('text-underline-offset', '3px');
+    await link.hover();
+    await expect(link).toHaveCSS('text-underline-offset', '5px'); // the page's own link style must not override the shared hover
+    await depth(page, 3);
+    await expect(page.locator('#depth-3')).toHaveCSS('opacity', '1', { timeout: 4000 });
+    await page.locator('.band--2 summary').hover();
+    await expect(page.locator('.band--2')).toHaveCSS('translate', '0px -3px');
+  });
+
   test('the contact bee is reachable at any depth', async ({ page }) => {
     await page.goto('/');
     await depth(page, 3);

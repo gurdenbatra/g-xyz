@@ -197,7 +197,6 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
   .l:hover { translate: 0 -0.07em; rotate: -5deg; color: var(--c-moss); text-shadow: 0.035em 0.03em 0 var(--c-ochre); transition-duration: var(--duration-fast); }
   .l:nth-child(even):hover { rotate: 4deg; }
   .name { font-family: 'MaziusDisplay', serif; font-weight: 700; font-size: var(--text-lg); line-height: 1.15; }
-  a { color: var(--ink); text-underline-offset: 3px; }
 
   /* ×10: a vine weaving down the screen, one project in each bend. */
   .vine { position: relative; }
@@ -268,6 +267,10 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
   }
   .band summary .name { transition: letter-spacing var(--duration-slow) var(--easing); }
   .band[open] summary .name { letter-spacing: 0.02em; }
+  /* A closed layer lifts a little under the pointer, as if about to be turned over. */
+  .band { transition: translate var(--duration-slow) var(--spring); }
+  .band:not([open]):hover { translate: 0 -3px; }
+  .band:not([open]) summary:hover .name { letter-spacing: 0.02em; }
   .band--0 { background: color-mix(in srgb, #f1e8d0 84%, #8a4f2e); border-radius: 46% 54% 0 0 / 12px 9px 0 0; margin-top: 0; }
   .band--1 { background: color-mix(in srgb, #f1e8d0 66%, #8a4f2e); border-radius: 30% 70% 0 0 / 9px 13px 0 0; margin-inline: -4px 6px; }
   .band--2 { background: color-mix(in srgb, #f1e8d0 48%, #8a4f2e); border-radius: 62% 38% 0 0 / 13px 8px 0 0; margin-inline: 5px -5px; }
@@ -282,6 +285,7 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
   .up a { display: inline-block; font-size: var(--text-sm); text-decoration: none; padding: var(--space-2) var(--space-4); border: 1.5px solid var(--ink); border-radius: 1.4em 1.1em 1.5em 1em; background: var(--ground); }
   .up a { transition: translate var(--duration-slow) var(--spring); }
   .up a:hover { translate: 0 -3px; }
+  .up a:hover > span { left: 0; } /* this arrow points straight up */
   .grain svg { display: none; }
   :global(html.zoom) .field { display: block; position: relative; height: min(44dvh, 21rem); }
   :global(html.zoom) .grain {

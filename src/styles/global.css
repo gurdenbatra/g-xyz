@@ -75,8 +75,11 @@ html {
   background-color: var(--ground);
   transition: background-color var(--duration-slow) var(--easing), color var(--duration-slow) var(--easing);
 }
-a { transition: text-underline-offset var(--duration-base) var(--easing), text-decoration-thickness var(--duration-base) var(--easing); }
-a:hover { text-underline-offset: 5px; }
+/* Every link answers a pointer the same way: the underline drops and turns moss, an arrow leans the way it points. */
+a { color: var(--ink); text-underline-offset: 3px; text-decoration-thickness: 1px; transition: text-underline-offset var(--duration-base) var(--easing), text-decoration-color var(--duration-base) var(--easing), text-decoration-thickness var(--duration-base) var(--easing); }
+a:hover { text-underline-offset: 5px; text-decoration-color: var(--c-moss); text-decoration-thickness: 2px; }
+a > span[aria-hidden="true"]:not(.tick) { position: relative; top: 0; left: 0; transition: top var(--duration-slow) var(--spring), left var(--duration-slow) var(--spring); }
+a:hover > span[aria-hidden="true"]:not(.tick) { top: -2px; left: 2px; }
 @keyframes rise { from { opacity: 0; translate: 0 0.4rem; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
