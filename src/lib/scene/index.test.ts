@@ -33,6 +33,11 @@ describe('easter eggs', () => {
     const left = step(-1, -1);
     expect(left.k).toBeGreaterThan(0.9); // leaves: the pull fades, it does not cut
   });
+  it('on a phone the sun never slips under the zoom rail on the right edge', () => {
+    for (let hour = 0; hour < 24; hour += 0.25) {
+      for (const [w, h] of [[320, 568], [390, 844], [430, 932]]) expect(skyAt(w, h, { ...mood, hour })[0]).toBeLessThan(w - 48);
+    }
+  });
   it('tapping the compost heap turns it', () => {
     expect(poke(0, 390 * 0.28, 844 * 0.92 - 8, 390, 844, mood)).toBe('heap');
   });

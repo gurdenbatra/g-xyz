@@ -41,7 +41,8 @@ export function skyAt(w: number, h: number, mood: Mood): [number, number] {
   const arc = ((mood.hour + (mood.night ? 6 : 18)) % 12) / 12;
   // On a phone the words fill the top of the screen, so the sun rides low, just over the plants.
   // On a wide screen the title holds the middle of the sky, so the sun crosses on either side of it.
-  const x = w < h * 0.8 ? 0.08 + arc * 0.84 : arc < 0.5 ? 0.05 + arc * 0.44 : 0.73 + (arc - 0.5) * 0.44;
+  // On a phone it also stays clear of the zoom rail on the right edge, so it can always be tapped.
+  const x = w < h * 0.8 ? 0.08 + arc * 0.74 : arc < 0.5 ? 0.05 + arc * 0.44 : 0.73 + (arc - 0.5) * 0.44;
   return [w * x, h * (w < h * 0.8 ? 0.57 - Math.sin(arc * Math.PI) * 0.08 : 0.3 - Math.sin(arc * Math.PI) * 0.22)];
 }
 
