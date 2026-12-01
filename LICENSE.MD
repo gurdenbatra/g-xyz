@@ -7,7 +7,9 @@ pictures the site draws, and the files in `public/`) are under
 [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/):
 share and adapt them for any purpose, as long as you credit Gurden Batra and link to the licence.
 
-The fonts in `public/fonts/` keep their own licences.
+The fonts in `public/fonts/` are Mazius Display (© 2023 Alberto Casagrande & Collletttivo) and Necto Mono
+(© 2023 Marco Condello & Collletttivo), under the [SIL Open Font License](https://openfontlicense.org).
+They are subset to the characters the site uses; the copyright and licence notices are kept in each file.
 
 ---
 

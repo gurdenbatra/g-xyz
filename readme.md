@@ -36,4 +36,4 @@ pnpm lhci       # Lighthouse budget
 
 ## Licence
 
-Code is MIT. Words and pictures are CC BY 4.0. The fonts keep their own licences. See [LICENSE.MD](LICENSE.MD).
+Code is MIT. Words and pictures are CC BY 4.0. The fonts are Collletttivo’s Mazius Display and Necto Mono, under the SIL Open Font License. See [LICENSE.MD](LICENSE.MD).
