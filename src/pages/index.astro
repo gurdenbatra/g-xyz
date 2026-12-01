@@ -108,7 +108,6 @@ const person = {
                   <span class="name">{p.name}</span>
                   <span class="tags">{p.what}</span>
                   <span class="role">{p.role}</span>
-                  {p.clip && <video class="peek" src={`/previews/${p.clip}.mp4`} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>}
                   <span class="links">
                     <a href={p.project} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} project`}>project<span aria-hidden="true"> ↗︎</span></a>
                     {p.writeup && <a href={p.writeup} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} write-up`}>write-up<span aria-hidden="true"> ↗︎</span></a>}
@@ -266,19 +265,6 @@ const person = {
   .tags { font-size: 0.875rem; color: var(--ink-muted); line-height: 1.35; }
   /* Gurden's part in it, typed, under the description. */
   .role { font-family: 'NectoMono', monospace; font-size: 0.75rem; letter-spacing: 0.02em; line-height: 1.3; color: var(--ink); margin-top: 0.15rem; }
-  /* A glimpse of the project: a short silent loop that only loads and plays under a hovering pointer. */
-  .peek { display: none; }
-  @media (hover: hover) {
-    :global(html.zoom) .peek {
-      display: block; position: absolute; z-index: 3; top: 50%; left: calc(100% + var(--space-3)); width: min(15rem, 34vw); aspect-ratio: 8 / 5;
-      border: 1.5px solid var(--ink); border-radius: 0.5em 1em 0.6em 0.9em; box-shadow: 3px 3px 0 color-mix(in srgb, var(--c-ochre) 45%, transparent);
-      background: var(--ground); object-fit: cover; pointer-events: none;
-      opacity: 0; translate: 0 -50%; scale: 0.85; rotate: 1.5deg;
-      transition: opacity var(--duration-base) var(--easing), scale var(--duration-slow) var(--spring);
-    }
-    :global(html.zoom) .vine li:nth-child(even) .peek { left: auto; right: calc(100% + var(--space-3)); rotate: -1.5deg; }
-    :global(html.zoom) .vine li:hover .peek { opacity: 1; scale: 1; }
-  }
   .links { display: flex; gap: var(--space-4); }
   .links a { font-size: var(--text-sm); padding: var(--space-2) 0; min-height: 24px; }
   /* ×100: knots joined by threads. Tap one and its threads light up. */
@@ -494,6 +480,17 @@ const person = {
     .name { font-size: 1.75rem; }
     :global(html.js) .sprouts li { font-size: 0.875rem; }
     :global(html.js) .web li > .note { font-size: var(--text-md); }
+    /* The typed lines carry the roles and skills: big enough to read at arm's length. */
+    .role, .years, .zoom { font-size: 0.875rem; }
+    .tags { font-size: 1.0625rem; }
+    .mag { font-size: var(--text-lg); }
+    :global(html.js) .sprouts li { font-size: 0.9375rem; max-width: 12rem; }
+    .web button { font-size: var(--text-md); }
+    .blob { width: 1.25rem; height: 1.25rem; }
+    /* Fresh work and How I work get more of the screen; the network grows with it. */
+    #depth-1 .plate { width: min(100%, 46rem); }
+    #depth-2 .plate { width: min(100%, 50rem); }
+    :global(html.js) .web { height: min(56dvh, 32rem); }
   }
   @media (max-height: 700px), (max-width: 480px) { /* every phone, whatever its toolbars leave */
     :global(html.js) .sprouts li { font-size: 0.6875rem; max-width: 6.8rem; }
@@ -556,14 +553,6 @@ const person = {
     lines.forEach((l) => l.classList.toggle('is-on', l.dataset.of === id || (!!l.dataset.ends && (id === 'whole' || l.dataset.ends.split(' ').includes(id)))));
   }
   knots.forEach((li) => li.querySelector('button')!.addEventListener('click', () => pick(li.dataset.knot!)));
-
-  // Project previews play only while hovered, and only download the first time.
-  document.querySelectorAll<HTMLLIElement>('.vine li').forEach((li) => {
-    const v = li.querySelector('video');
-    if (!v) return;
-    li.addEventListener('mouseenter', () => { v.play().catch(() => {}); }); // a blocked autoplay just leaves the still frame
-    li.addEventListener('mouseleave', () => v.pause());
-  });
   pick('meet');
 
   // The email line copies the address instead of opening a mail app; if the

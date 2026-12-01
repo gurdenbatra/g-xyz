@@ -7,14 +7,14 @@ export const intro = {
 
 // Latest work only. The vine draws how they relate: `from` = a fresh shoot off that project,
 // `twin` = grown twined together with it, `ground` = the soil everything roots in.
-// `role` is Gurden's part, shown under the description; `clip` is a short silent preview in /previews, played on hover.
-export interface Project { name: string; what: string; role: string; clip?: string; project: string; writeup?: string; from?: string; twin?: string; ground?: boolean }
+// `role` is Gurden's part, shown under the description.
+export interface Project { name: string; what: string; role: string; project: string; writeup?: string; from?: string; twin?: string; ground?: boolean }
 export const projects: Project[] = [
-  { name: 'Dino', what: 'collaborative LLM learning and workflow system', role: 'strategic owner, coder, designer', clip: 'dino', project: 'https://dark-matter-labs.github.io/ino-learning-system/', writeup: 'https://civilizationaloptionality.substack.com/p/how-our-shape-of-collaboration-is', from: 'xCO' },
-  { name: 'xCO', what: 'civilisational cascaded risk analysis', role: 'tech and comms lead', clip: 'xco', project: 'https://optionality.darkmatterlabs.org/' },
+  { name: 'Dino', what: 'collaborative LLM learning and workflow system', role: 'strategic owner, coder, designer', project: 'https://dark-matter-labs.github.io/ino-learning-system/', writeup: 'https://civilizationaloptionality.substack.com/p/how-our-shape-of-collaboration-is', from: 'xCO' },
+  { name: 'xCO', what: 'civilisational cascaded risk analysis', role: 'tech and comms lead', project: 'https://optionality.darkmatterlabs.org/' },
   { name: 'Trees as Infrastructure', what: 'revaluing nature as urban infrastructure', role: 'tech and strategic lead', project: 'https://treesasinfrastructure.com/', writeup: 'https://provocations.darkmatterlabs.org/trees-as-infrastructure-1dd94e1cfedf', twin: 'CircuLaw' },
-  { name: 'CircuLaw', what: 'legal registry to unlock circular economy', role: 'tech lead', clip: 'circulaw', project: 'https://www.circulaw.nl/', writeup: 'https://provocations.darkmatterlabs.org/circulaw-using-existing-laws-and-regulations-to-accelerate-the-transition-to-a-circular-economy-de4a9ef25bc2' },
-  { name: 'Medulla', what: 'community and space in Berlin', role: 'tech and comms', clip: 'medulla', project: 'https://medulla.city/', ground: true },
+  { name: 'CircuLaw', what: 'legal registry to unlock circular economy', role: 'tech lead', project: 'https://www.circulaw.nl/', writeup: 'https://provocations.darkmatterlabs.org/circulaw-using-existing-laws-and-regulations-to-accelerate-the-transition-to-a-circular-economy-de4a9ef25bc2' },
+  { name: 'Medulla', what: 'community and space in Berlin', role: 'tech and comms', project: 'https://medulla.city/', ground: true },
 ];
 
 // Two root systems, code and design, and what grows where they meet.

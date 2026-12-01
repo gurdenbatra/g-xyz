@@ -58,10 +58,8 @@ test.describe('Garden microscope', () => {
     await expect(page.getByRole('link', { name: 'CircuLaw project' })).toHaveAttribute('href', 'https://www.circulaw.nl/');
     await expect(page.getByRole('link', { name: 'CircuLaw write-up' })).toHaveAttribute('href', /provocations\.darkmatterlabs\.org/);
     await expect(page.getByRole('link', { name: 'Dino project' })).toHaveAttribute('href', /ino-learning-system/);
-    // each project says Gurden's part; four carry a preview clip that loads nothing until hovered
+    // each project says Gurden's part
     await expect(page.locator('#depth-1 .role')).toHaveText(['strategic owner, coder, designer', 'tech and comms lead', 'tech and strategic lead', 'tech lead', 'tech and comms']);
-    await expect(page.locator('video.peek')).toHaveCount(4);
-    await expect(page.locator('video.peek').first()).toHaveAttribute('preload', 'none');
     // relations are drawn on the vine, not written: a shoot with a bud, a twined strand, roots
     for (const part of ['.vine-shoot', '.vine-bud', '.vine-twine', '.vine-root']) expect(await page.locator(part).count(), part).toBeGreaterThan(0);
     await expect(page.getByText(/grows out of|same seasons|ground it all/)).toHaveCount(0);
