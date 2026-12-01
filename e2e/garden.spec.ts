@@ -15,7 +15,7 @@ test.describe('Garden microscope', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Gurden’s\s*Garden/);
     await expect(page.getByText(/I work across mediums and disciplines/)).toBeVisible();
     await expect(page.getByRole('link', { name: 'Dark Matter Labs' })).toHaveAttribute('href', 'https://darkmatterlabs.org/');
-    await expect(page.getByText(/Poke/)).toHaveCount(0);
+    await expect(page.getByText(/Poke|Welcome/)).toHaveCount(0);
     // the clock line is there, but hidden until the sun or moon is touched
     await expect(page.locator('[data-weather]')).toHaveText(/where you are/);
     await expect(page.locator('[data-weather]')).toHaveCSS('opacity', '0');
@@ -23,7 +23,7 @@ test.describe('Garden microscope', () => {
 
   test('scrolling zooms through all five depths, one in focus at a time', async ({ page }) => {
     await page.goto('/');
-    const headings = ['Gurden’s', 'What’s growing', 'The mycelium', 'The strata', 'Spores'];
+    const headings = ['Gurden’s', 'Fresh work', 'How I work', 'My story', 'Spores'];
     for (let i = 0; i < 5; i++) {
       await depth(page, i);
       await expect(page.locator(`#depth-${i}`)).toHaveCSS('opacity', '1', { timeout: 4000 });
@@ -50,7 +50,7 @@ test.describe('Garden microscope', () => {
 
   test('projects carry a project link, a write-up and how they relate; the rail jumps between depths', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('link', { name: '×10, what’s growing' }).click();
+    await page.getByRole('link', { name: '×10, fresh work' }).click();
     await expect(page.locator('#depth-1')).toHaveCSS('opacity', '1', { timeout: 5000 });
     for (const name of ['Dino', 'xCO', 'Trees as Infrastructure', 'CircuLaw', 'Medulla']) await expect(page.locator('#depth-1').getByText(name, { exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: 'CircuLaw project' })).toHaveAttribute('href', 'https://www.circulaw.nl/');

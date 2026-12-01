@@ -58,7 +58,7 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
 
       <section class="layer" id="depth-1" aria-labelledby="h-1">
         <div class="plate">
-          <h2 id="h-1">What’s growing</h2>
+          <h2 id="h-1">Fresh work</h2>
           <div class="vine">
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               {roots.map((d) => <path d={d} class="vine-root" />)}
@@ -86,7 +86,7 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
 
       <section class="layer" id="depth-2" aria-labelledby="h-2">
         <div class="plate">
-          <h2 id="h-2">The mycelium</h2>
+          <h2 id="h-2">How I work</h2>
           <p class="lede">{myceliumLede}</p>
           <div class="web">
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -112,7 +112,7 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
 
       <section class="layer" id="depth-3" aria-labelledby="h-3">
         <div class="plate">
-          <h2 id="h-3">The strata</h2>
+          <h2 id="h-3">My story</h2>
           <div class="strata">
             {origin.map((o, i) => (
               <details name="strata" open={i === 0} class={`band band--${i}`}>

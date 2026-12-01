@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
 import { peek, poke, skyAt, type Mood } from './index';
+import { follow } from './garden';
 
 const mood: Mood = { night: false, season: 'summer', hour: 12, px: -1, py: -1 };
 
@@ -19,6 +20,18 @@ describe('easter eggs', () => {
       const x = skyAt(1440, 900, { ...mood, hour })[0] / 1440;
       expect(x < 0.3 || x > 0.7).toBe(true);
     }
+  });
+  it('creatures feel the pointer gradually: no snap when it arrives, jumps or leaves', () => {
+    let t = 100;
+    const step = (px: number, py: number) => ({ ...follow((t += 1 / 60), px, py) });
+    step(-1, -1); // a frame with no pointer, so the clock is running
+    const first = step(200, 200);
+    expect(first.k).toBeLessThan(0.05); // arrives: barely felt in the first frame
+    for (let i = 0; i < 300; i++) step(200, 200);
+    const jumped = step(800, 200);
+    expect(jumped.x - 200).toBeLessThan(60); // the pointer jumps 600px: the felt one moves a little
+    const left = step(-1, -1);
+    expect(left.k).toBeGreaterThan(0.9); // leaves: the pull fades, it does not cut
   });
   it('tapping the compost heap turns it', () => {
     expect(poke(0, 390 * 0.28, 844 * 0.92 - 8, 390, 844, mood)).toBe('heap');

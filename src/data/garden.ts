@@ -1,7 +1,7 @@
 // Everything the garden says, one depth per export. Owner-editable.
 
 export const intro = {
-  text: 'Welcome to my garden. I work across mediums and disciplines, currently Civic Tech Lead at',
+  text: 'I work across mediums and disciplines, currently Civic Tech Lead at',
   link: { label: 'Dark Matter Labs', url: 'https://darkmatterlabs.org/' },
 };
 
@@ -89,8 +89,8 @@ export const contact = [
 
 export const depths = [
   { mag: '×1', name: 'the garden' },
-  { mag: '×10', name: 'what’s growing' },
-  { mag: '×100', name: 'the mycelium' },
-  { mag: '×1,000', name: 'the strata' },
+  { mag: '×10', name: 'fresh work' },
+  { mag: '×100', name: 'how I work' },
+  { mag: '×1,000', name: 'my story' },
   { mag: '×10,000', name: 'spores' },
 ];

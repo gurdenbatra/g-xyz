@@ -45,17 +45,30 @@ export function skyAt(w: number, h: number, mood: Mood): [number, number] {
   return [w * x, h * (w < h * 0.8 ? 0.57 - Math.sin(arc * Math.PI) * 0.08 : 0.3 - Math.sin(arc * Math.PI) * 0.22)];
 }
 
+// The pointer as the creatures feel it: eased, so they drift toward it and drift off again, never snap.
+const lure = { x: 0, y: 0, k: 0, t: 0 };
+/** Moves the felt pointer one frame toward the real one (px < 0 = no pointer). `k` is how much it is felt, 0…1. */
+export function follow(t: number, px: number, py: number) {
+  const dt = Math.min(0.1, Math.max(0, t - lure.t)), on = px >= 0, ease = 1 - Math.exp(-dt * 2);
+  lure.t = t;
+  if (on) { if (lure.k < 0.01) { lure.x = px; lure.y = py; } lure.x += (px - lure.x) * ease; lure.y += (py - lure.y) * ease; }
+  lure.k += ((on ? 1 : 0) - lure.k) * (1 - Math.exp(-dt * 1.2));
+  return lure;
+}
+
 export const garden: Painter = (c, w, h, t, pal, mood) => {
+  follow(t, mood.px, mood.py);
   const ground = h * GROUND;
   // On a phone that cannot keep up (mood.lite) the garden thins out: no far plants,
   // half the leaves, grass and pollen, plain washes for bushes. The eggs all stay.
   const lite = !!mood.lite;
   const u = h / 760; // one "garden pixel"
   const A = (a: number, fn: () => void) => alpha(c, a, fn);
-  // Flying things wander on noise and lean toward a finger or cursor.
+  // Flying things wander on noise and lean toward a finger or cursor: most when it is near, hardly at all across the garden.
   const fly = (i: number, speed: number, pull: number): [number, number] => {
     let x = (0.5 + noise2D(i * 9.1, t * speed) * 0.62) * w, y = (0.66 + noise2D(t * speed * 1.3, i * 5.3) * 0.24) * h; // below the words, among the plants
-    if (mood.px >= 0) { x += (mood.px - x) * pull; y += (mood.py - y) * pull; }
+    const near = (lure.k * pull) / (1 + (Math.hypot(lure.x - x, lure.y - y) / (0.3 * h)) ** 2);
+    x += (lure.x - x) * near; y += (lure.y - y) * near;
     return [x, y];
   };
   const petals = [POPPY, MALLOW, pal.ochre, pal.pollen];
