@@ -189,6 +189,9 @@ const person = {
           ))}
         </ol>
       </nav>
+      <!-- Scroll past the last depth and the lens bumps the glass slide. -->
+      <svg class="crack" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M52 47 L46 38 L49 31 L41 19 M46 38 L37 41 L30 37 M52 47 L61 44 L66 50 L77 47 L84 52 M61 44 L64 34 L71 29 M52 47 L50 58 L56 66 L53 76 M50 58 L42 63 L36 61" /></svg>
+      <p class="bonk" aria-hidden="true" data-bonk></p>
     </div>
   </main>
 
@@ -458,6 +461,20 @@ const person = {
   :global(html.zoom) .weather:global(.is-told) { opacity: 1; }
   :global(html.zoom) #depth-0 { align-items: start; padding-top: 8dvh; }
 
+  /* Past ×10,000 there is only glass: the lens bumps the slide, a hairline crack, a word from the instrument. */
+  .crack, .bonk { display: none; }
+  :global(html.zoom) .crack { display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; opacity: 0; transition: opacity var(--duration-slow) var(--easing); }
+  .crack path { fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  :global(html.zoom) .bonk { display: block; position: absolute; left: 50%; top: 60%; translate: -50% 0; z-index: 4; margin: 0; padding: var(--space-1) var(--space-3); font-family: 'NectoMono', monospace; font-size: var(--text-sm); background: var(--ground); border: 1px solid var(--ink); border-radius: 0.4em 0.9em 0.5em 0.8em; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity var(--duration-slow) var(--easing); }
+  .stage:global(.is-bonked) .crack, .stage:global(.is-bonked) .bonk { opacity: 1; transition-duration: 0s; }
+  .stage:global(.is-bonked) .crack path { animation: crack 260ms ease-out forwards; }
+  .stage:global(.is-bonked) .bonk { animation: rise var(--duration-slow) var(--spring); }
+  .stage:global(.is-bonked) #depth-4 .plate { animation: bonk 420ms var(--easing); }
+  .stage:global(.is-bonked.is-fading) :is(.crack, .bonk) { opacity: 0; transition-duration: 700ms; }
+  .stage:global(.is-fading) .crack path { stroke-dashoffset: 0; }
+  @keyframes crack { to { stroke-dashoffset: 0; } }
+  @keyframes bonk { 20% { translate: 0 6px; } 45% { translate: 0 -3px; } 70% { translate: 0 1.5px; } }
+
   /* The instrument: readout top-left, focus rail on the right. */
   /* The zoom readout: a hand lens and the power it is set to, so nobody has to guess what ×100 means. */
   :global(html.zoom) .hud { display: flex; align-items: center; gap: var(--space-2); position: absolute; left: var(--space-6); top: var(--space-4); margin: 0; z-index: 4; line-height: 1; }
@@ -657,6 +674,27 @@ const person = {
         marks.forEach((a, i) => (i === active ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
       }
     }
+
+    // Scrolling on past the spores: the lens bumps the slide. Each bump says something a little different.
+    const bonkNote = document.querySelector<HTMLElement>('[data-bonk]')!;
+    const BONKS = ['Bonk. That’s the glass slide.', 'Still glass. Nothing smaller in here.', 'The lens is fine. Thanks for asking.', 'Try the sun. It does something.', 'Okay, back to the top?'];
+    let bonks = 0, bonkedAt = -Infinity, touchY = 0;
+    const atBottom = () => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+    const bonk = () => {
+      const now = performance.now();
+      if (active !== 4 || !atBottom() || now - bonkedAt < 1600) return;
+      bonkedAt = now;
+      bonkNote.textContent = BONKS[bonks++ % BONKS.length];
+      mag.textContent = '×∞';
+      stage.classList.remove('is-bonked', 'is-fading'); void stage.offsetWidth; // restart the animations
+      stage.classList.add('is-bonked');
+      setTimeout(() => stage.classList.add('is-fading'), 1900);
+      setTimeout(() => { stage.classList.remove('is-bonked', 'is-fading'); mag.textContent = shownMag; }, 2700);
+    };
+    window.addEventListener('wheel', (e) => { if (e.deltaY > 0) bonk(); }, { passive: true });
+    window.addEventListener('touchstart', (e) => { touchY = e.touches[0].clientY; }, { passive: true });
+    window.addEventListener('touchmove', (e) => { if (touchY - e.touches[0].clientY > 30) bonk(); }, { passive: true });
+    window.addEventListener('keydown', (e) => { if (['ArrowDown', 'PageDown', 'End', ' '].includes(e.key)) bonk(); });
 
     // Easter eggs: taps that miss the words land on the garden. Tapping the sun
     // or moon turns day to night and back, and remembers the choice.

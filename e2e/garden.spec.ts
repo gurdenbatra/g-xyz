@@ -103,7 +103,7 @@ test.describe('Garden microscope', () => {
     await expect(page.getByText(/without getting lost on the way/)).toBeHidden();
     // an opened knot sprouts its skills into the network; the others stay folded
     await expect(page.getByText('prompt craft')).toBeVisible();
-    await expect(page.getByText('prototyping')).toBeHidden();
+    await expect(page.getByText('prototyping', { exact: true })).toBeHidden();
     await page.getByRole('button', { name: 'Code', exact: true }).click();
     await expect(page.getByText('full stack development')).toBeVisible();
     await expect(page.getByText('prompt craft')).toBeHidden();
@@ -114,8 +114,8 @@ test.describe('Garden microscope', () => {
     await expect(page.locator('#depth-3')).toHaveCSS('opacity', '1', { timeout: 4000 });
     await expect(page.getByText(/Tap a/)).toHaveCount(0); // no instructions: the plus marks and the greeting say it
     await page.getByText('Delhi', { exact: true }).click();
-    await expect(page.getByText(/Logo turtle, then C\+\+/)).toBeVisible();
-    await expect(page.getByText(/Medulla is the room/)).toBeHidden(); // one city open at a time
+    await expect(page.getByText(/my first C\+\+ program/)).toBeVisible();
+    await expect(page.getByText(/keeping the Medulla space thriving/)).toBeHidden(); // one city open at a time
   });
 
   test('the footer leads to the page that explains how the site is built', async ({ page }) => {
@@ -164,9 +164,22 @@ test.describe('Garden microscope', () => {
     await expect(page.locator('#depth-0')).toHaveCSS('opacity', '1', { timeout: 8000 });
   });
 
+  test('scrolling on past the spores bumps the lens into the glass slide', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(page.locator('#depth-4')).toHaveCSS('opacity', '1', { timeout: 4000 });
+    await page.mouse.move(200, 400);
+    await page.mouse.wheel(0, 300);
+    await expect(page.locator('.stage')).toHaveClass(/is-bonked/);
+    await expect(page.locator('[data-bonk]')).toHaveText(/glass slide/);
+    await expect(page.locator('[data-mag]')).toHaveText('×∞');
+    await expect(page.locator('.stage')).not.toHaveClass(/is-bonked/, { timeout: 5000 }); // and it heals
+    await expect(page.locator('[data-mag]')).toHaveText('×10,000');
+  });
+
   test('the shader behind the drawing compiles and runs without errors', async ({ page }) => {
     const errors: string[] = [];
-    page.on('console', (m) => { if (m.type() === 'error' || /WebGL|GLSL/i.test(m.text())) errors.push(m.text()); });
+    page.on('console', (m) => { if ((m.type() === 'error' || /WebGL|GLSL/i.test(m.text())) && !/GL Driver Message .*Performance/.test(m.text())) errors.push(m.text()); }); // driver performance notes are the test machine's, not ours
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('/');
     await expect(page.locator('canvas.lens')).toHaveAttribute('data-lens', 'on');

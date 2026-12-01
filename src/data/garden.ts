@@ -34,11 +34,11 @@ export const threads: [string, string][] = [
 
 export interface Stratum { place: string; years: string; what: string; story: string }
 export const origin: Stratum[] = [
-  { place: 'Berlin', years: '2023 to now', what: 'Dark Matter Labs, Medulla', story: 'Leading civic tech for the climate transition: trees, laws and LLMs. Medulla is the room where it all happens.' },
-  { place: 'Helsinki', years: '2015 to 2023', what: 'Aalto University, Fjord, Dark Matter Labs', story: 'New Media at Aalto put tech, design and art in one room. Then creative technologist at Fjord, until consultancy wore thin and I joined Dark Matter Labs as its first coder.' },
-  { place: 'San Francisco', years: '2013 to 2015', what: 'Redfin', story: 'My first full-time job, testing web and mobile apps at a startup. The tech and design teams spoke different languages. I left to learn the other one.' },
-  { place: 'Atlanta', years: '2009 to 2013', what: 'Georgia Tech, computer science', story: 'How a computer works, all the way down to assembly. A final-year class on data visualisation is where design got in.' },
-  { place: 'Delhi', years: 'where it starts', what: 'Born and raised', story: 'My dad brought home a computer and let me break it. I learned to fix it, then to move a Logo turtle, then C++.' },
+  { place: 'Berlin', years: '2023 to now', what: 'Dark Matter Labs, Medulla, nextLearning', story: 'Leading civic tech for the climate transition: trees, risk and LLMs. Opening up Dark Matter Labs’ work to wider audiences, and keeping the Medulla space thriving.' },
+  { place: 'Helsinki', years: '2015 to 2023', what: 'Aalto University, Fjord, Dark Matter Labs', story: 'New Media Design at Aalto and a Nordic sense of design made me the designer I am today. Fjord showed me how big industries work and go through digital transformation. Then I found Dark Matter Labs, and joined as it moved from think tank to prototyping.' },
+  { place: 'San Francisco', years: '2013 to 2015', what: 'Redfin, Microsoft', story: 'My first full-time job, at a startup that let me learn at every stage of the product. San Francisco also opened the door to so many events and people.' },
+  { place: 'Atlanta', years: '2009 to 2013', what: 'Georgia Tech', story: 'A wholesome bachelor’s education, and learning deeply how a computer actually works.' },
+  { place: 'Delhi', years: 'where it starts', what: 'Born and raised', story: 'Where everything began: I broke my first computer, learned to fix it, and wrote my first C++ program.' },
 ];
 
 // Older work, newest first. It lives on /archive (not linked from anywhere yet).
