@@ -1,0 +1,5 @@
+# Everyone is welcome in the garden, search engines and AI crawlers alike. (/compost is kept out of search by its own noindex tag.)
+User-agent: *
+Allow: /
+
+Sitemap: https://gurden.garden/sitemap.xml

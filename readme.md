@@ -19,6 +19,7 @@ The source of [gurden.garden](https://gurden.garden): a one-scroll portfolio whe
 | `src/lib/scene/` | The drawing. `pen.ts` holds the shared strokes, `garden.ts` the ×1 scene and its easter eggs (sun, heap and more), `depths.ts` the four layers below. On slow phones the garden draws less. |
 | `src/lib/lens.ts` | One fragment shader for the light: sun or moon glow, damp, sediment, static, eyepiece rim. |
 | `src/lib/plants.ts`, `noise.ts` | L-system plants and value noise. |
+| `src/pages/llms.txt.ts`, `public/robots.txt`, `public/sitemap.xml` | For search engines and AI assistants: a plain-text garden built from the same data, and where to find it. |
 | `src/styles/global.css` | Reset, tokens, day and night colours, fonts. |
 | `e2e/` | Playwright tests, including contrast and accessibility checks. |
 

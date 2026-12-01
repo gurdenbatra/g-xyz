@@ -56,12 +56,26 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
   const cell = (i * 5) % 16, j = (n: number) => Math.sin(i * 12.9898 + n * 78.233) * 0.5;
   return { ...s, x: ((cell % 4) + 0.5 + j(1) * 0.45) * 25, y: (Math.floor(cell / 4) + 0.5 + j(2) * 0.45) * 25, size: 2.4 + (j(3) + 0.5) * 1.1, dur: 9 + (j(4) + 0.5) * 9, dx: j(5) * 2.2, dy: j(6) * 2.2 };
 });
+// Who this is, for search engines and AI assistants: a schema.org Person.
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Gurden Batra',
+  url: 'https://gurden.garden/',
+  jobTitle: 'Civic Tech Lead',
+  worksFor: { '@type': 'Organization', name: 'Dark Matter Labs', url: 'https://darkmatterlabs.org/' },
+  homeLocation: { '@type': 'Place', name: 'Berlin, Germany' },
+  alumniOf: [{ '@type': 'CollegeOrUniversity', name: 'Aalto University' }, { '@type': 'CollegeOrUniversity', name: 'Georgia Institute of Technology' }],
+  knowsAbout: knots.flatMap((k) => k.grows),
+  sameAs: contact.filter((c) => c.url.startsWith('https://')).map((c) => c.url),
+};
 ---
 
 <Base
   title="Gurden’s Garden"
   description="Gurden Batra works across mediums and disciplines, currently Civic Tech Lead at Dark Matter Labs. Scroll to look closer: projects, how code and design meet, where he comes from, and the art on the side."
 >
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />
   <main id="garden">
     <div class="stage">
       <canvas class="lens" aria-hidden="true"></canvas>

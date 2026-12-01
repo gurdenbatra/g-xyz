@@ -234,3 +234,16 @@ test.describe('First visit', () => {
   });
 });
 
+
+test('search engines and AI assistants can find and read the garden', async ({ page, request }) => {
+  const llms = await (await request.get('/llms.txt')).text();
+  expect(llms).toMatch(/^# Gurden Batra/);
+  for (const name of ['Dino', 'xCO', 'Trees as Infrastructure', 'CircuLaw', 'Medulla']) expect(llms).toContain(`[${name}]`);
+  expect(await (await request.get('/robots.txt')).text()).toContain('Sitemap: https://gurden.garden/sitemap.xml');
+  expect(await (await request.get('/sitemap.xml')).text()).not.toContain('garden/compost</loc>');
+  await page.goto('/');
+  const person = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+  expect(person).toMatchObject({ '@type': 'Person', name: 'Gurden Batra', jobTitle: 'Civic Tech Lead' });
+  await page.goto('/compost');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+});
