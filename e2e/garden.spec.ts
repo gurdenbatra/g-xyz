@@ -59,6 +59,15 @@ test.describe('Garden microscope', () => {
     await expect(page.getByRole('link', { name: 'CircuLaw write-up' })).toHaveAttribute('href', /provocations\.darkmatterlabs\.org/);
     await expect(page.getByRole('link', { name: 'Dino project' })).toHaveAttribute('href', /ino-learning-system/);
     // each project says Gurden's part
+    // a project's name opens its three-slide story; a tap elsewhere puts it away
+    const dino = page.getByRole('button', { name: 'Dino' });
+    await dino.click();
+    await expect(dino).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('#story-0')).toBeVisible();
+    await expect(page.locator('#story-0 .slide.is-on')).toHaveText(/Documents die in folders/);
+    await expect(page.locator('#story-0 .slide.is-on')).toHaveText(/You talk to it/, { timeout: 7000 }); // it moves on by itself, unhurried
+    await page.mouse.click(5, 300);
+    await expect(page.locator('#story-0')).toBeHidden();
     await expect(page.locator('#depth-1 .role')).toHaveText(['strategic owner, coder, designer', 'tech and comms lead', 'tech and strategic lead', 'tech lead', 'tech and comms']);
     // relations are drawn on the vine, not written: a shoot with a bud, a twined strand, roots
     for (const part of ['.vine-shoot', '.vine-bud', '.vine-twine', '.vine-root']) expect(await page.locator(part).count(), part).toBeGreaterThan(0);

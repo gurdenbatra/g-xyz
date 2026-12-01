@@ -8,13 +8,42 @@ export const intro = {
 // Latest work only. The vine draws how they relate: `from` = a fresh shoot off that project,
 // `twin` = grown twined together with it, `ground` = the soil everything roots in.
 // `role` is Gurden's part, shown under the description.
-export interface Project { name: string; what: string; role: string; project: string; writeup?: string; from?: string; twin?: string; ground?: boolean }
+// `story` is a three-slide telling that plays on hover or tap: the need, the project, Gurden's part.
+// A slide may name an image in /public/stories (`img`, with `alt`); without one it is words only.
+// DRAFT words: from the projects' own pages (Trees: from Gurden's description and CV). Correct freely.
+export interface Slide { text: string; img?: string; alt?: string }
+export interface Project { name: string; what: string; role: string; story: Slide[]; project: string; writeup?: string; from?: string; twin?: string; ground?: boolean }
 export const projects: Project[] = [
-  { name: 'Dino', what: 'collaborative LLM learning and workflow system', role: 'strategic owner, coder, designer', project: 'https://dark-matter-labs.github.io/ino-learning-system/', writeup: 'https://civilizationaloptionality.substack.com/p/how-our-shape-of-collaboration-is', from: 'xCO' },
-  { name: 'xCO', what: 'civilisational cascaded risk analysis', role: 'tech and comms lead', project: 'https://optionality.darkmatterlabs.org/' },
-  { name: 'Trees as Infrastructure', what: 'revaluing nature as urban infrastructure', role: 'tech and strategic lead', project: 'https://treesasinfrastructure.com/', writeup: 'https://provocations.darkmatterlabs.org/trees-as-infrastructure-1dd94e1cfedf', twin: 'CircuLaw' },
-  { name: 'CircuLaw', what: 'legal registry to unlock circular economy', role: 'tech lead', project: 'https://www.circulaw.nl/', writeup: 'https://provocations.darkmatterlabs.org/circulaw-using-existing-laws-and-regulations-to-accelerate-the-transition-to-a-circular-economy-de4a9ef25bc2' },
-  { name: 'Medulla', what: 'community and space in Berlin', role: 'tech and comms', project: 'https://medulla.city/', ground: true },
+  { name: 'Dino', what: 'collaborative LLM learning and workflow system', role: 'strategic owner, coder, designer',
+    story: [
+      { text: 'Documents die in folders. Decisions live in chat. Every new person starts from zero.' },
+      { text: 'Dino gives each person and each team a wiki that an AI keeps in order. You talk to it. It does the filing.' },
+      { text: 'I own its strategy, and I design and code it. It is in daily use at Dark Matter Labs.' },
+    ], project: 'https://dark-matter-labs.github.io/ino-learning-system/', writeup: 'https://civilizationaloptionality.substack.com/p/how-our-shape-of-collaboration-is', from: 'xCO' },
+  { name: 'xCO', what: 'civilisational cascaded risk analysis', role: 'tech and comms lead',
+    story: [
+      { text: 'Shocks now cascade from one system into the next. The range of futures we can still reach is narrowing.' },
+      { text: 'xCO reads those cascading risks and builds options to meet them, with capital, local partners and shared learning.' },
+      { text: 'I lead its tech and its communications.' },
+    ], project: 'https://optionality.darkmatterlabs.org/' },
+  { name: 'Trees as Infrastructure', what: 'revaluing nature as urban infrastructure', role: 'tech and strategic lead',
+    story: [
+      { text: 'Cities lean on trees to cool streets and soak up storms, yet still budget for them as a cost.' },
+      { text: 'Trees as Infrastructure values urban nature like roads and pipes, with maps and impact models that show what a tree is worth.' },
+      { text: 'I lead its tech and strategy: product, service design and the map-based tools.' },
+    ], project: 'https://treesasinfrastructure.com/', writeup: 'https://provocations.darkmatterlabs.org/trees-as-infrastructure-1dd94e1cfedf', twin: 'CircuLaw' },
+  { name: 'CircuLaw', what: 'legal registry to unlock circular economy', role: 'tech lead',
+    story: [
+      { text: 'A circular economy needs rules. Most local governments cannot see which laws they could already use.' },
+      { text: 'CircuLaw is an open registry of legal instruments for Dutch governments, across five product chains from construction to plastics.' },
+      { text: 'I helped start it, coded and launched the open-source app, and lead its tech.' },
+    ], project: 'https://www.circulaw.nl/', writeup: 'https://provocations.darkmatterlabs.org/circulaw-using-existing-laws-and-regulations-to-accelerate-the-transition-to-a-circular-economy-de4a9ef25bc2' },
+  { name: 'Medulla', what: 'community and space in Berlin', role: 'tech and comms',
+    story: [
+      { text: 'Heat, disruption, crisis: problems no one can solve alone.' },
+      { text: 'Medulla is a collaborative space, learning node and community in Berlin, with talks, workshops and desks.' },
+      { text: 'I look after its tech and its communications.' },
+    ], project: 'https://medulla.city/', ground: true },
 ];
 
 // Two root systems, code and design, and what grows where they meet.

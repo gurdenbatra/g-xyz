@@ -103,11 +103,19 @@ const person = {
               {shoots.map((s) => <ellipse cx={s.bud.x} cy={s.bud.y} rx="2.2" ry="1.5" class="vine-bud" />)}
             </svg>
             <ul role="list">
-              {projects.map((p) => (
+              {projects.map((p, i) => (
                 <li>
-                  <span class="name">{p.name}</span>
+                  <span class="name"><button type="button" aria-expanded="false" aria-controls={`story-${i}`}>{p.name.split(' ').slice(0, -1).join(' ')} <span class="nw">{p.name.split(' ').at(-1)}<svg class="play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.800 10 6 3 10.200z" /></svg></span></button></span>
                   <span class="tags">{p.what}</span>
                   <span class="role">{p.role}</span>
+                  <div class="tale" id={`story-${i}`}>
+                    <div class="slides">
+                      {p.story.map((s, k) => (
+                        <p class:list={['slide', { 'is-on': k === 0 }]}>{s.img && <img src={`/stories/${s.img}`} alt={s.alt ?? ''} loading="lazy" decoding="async" />}{s.text}</p>
+                      ))}
+                    </div>
+                    <span class="beats" aria-hidden="true">{p.story.map((_, k) => <i class:list={{ 'is-on': k === 0 }}></i>)}</span>
+                  </div>
                   <span class="links">
                     <a href={p.project} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} project`}>project<span aria-hidden="true"> ↗︎</span></a>
                     {p.writeup && <a href={p.writeup} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} write-up`}>write-up<span aria-hidden="true"> ↗︎</span></a>}
@@ -255,8 +263,8 @@ const person = {
 
   /* ×10: a vine weaving down the screen, one project in each bend. */
   .vine { position: relative; }
-  .vine svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .vine path { fill: none; stroke: var(--c-moss); vector-effect: non-scaling-stroke; stroke-linecap: round; }
+  .vine > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .vine > svg path { fill: none; stroke: var(--c-moss); vector-effect: non-scaling-stroke; stroke-linecap: round; }
   .vine-stem { stroke-width: 3; }
   .vine-twig { stroke-width: 2; }
   .vine path.vine-shoot { stroke: var(--c-chartreuse); stroke-width: 3.5; } /* this year's growth */
@@ -267,6 +275,37 @@ const person = {
   .vine li { position: relative; width: 58%; display: flex; flex-direction: column; justify-content: center; padding: var(--space-2) 0; }
   .vine li:nth-child(even) { justify-self: end; text-align: right; align-items: flex-end; }
   .tags { font-size: 0.875rem; color: var(--ink-muted); line-height: 1.35; }
+  /* A project's name is a button: it opens a three-slide story of the project. */
+  .name button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; } /* looks exactly like the name it wraps */
+  .nw { white-space: nowrap; } /* the play mark never wraps onto a line of its own */
+  .play { display: inline-block; width: 0.5em; height: 0.5em; margin-left: 0.3em; vertical-align: 0.12em; fill: color-mix(in srgb, var(--c-ochre) 60%, var(--ground)); stroke: var(--ink); stroke-width: 1.2; stroke-linejoin: round; transition: scale var(--duration-slow) var(--spring); }
+  .vine li:hover .play, .name button[aria-expanded='true'] .play { scale: 1.35; }
+  /* Without the microscope the story is three plain lines under the project. */
+  .tale { font-size: var(--text-sm); line-height: 1.4; }
+  .slide { margin: var(--space-1) 0 0; }
+  .slide img { display: block; width: 100%; aspect-ratio: 8 / 5; object-fit: cover; border-radius: 0.3em 0.7em 0.4em 0.6em; margin-bottom: var(--space-2); }
+  .beats { display: none; }
+  /* With it: a paper card beside the vine, one slide at a time, at a reading pace. */
+  :global(html.zoom) .tale {
+    position: absolute; z-index: 3; top: calc(100% - var(--space-1)); left: 0; width: min(17rem, 78vw);
+    padding: var(--space-3) var(--space-4); background: var(--ground); color: var(--ink); text-align: left; text-shadow: none; font-size: var(--text-base); line-height: 1.35;
+    border: 1.5px solid var(--ink); border-radius: 0.4em 1.1em 0.9em 0.5em; box-shadow: 3px 3px 0 color-mix(in srgb, var(--c-ochre) 45%, transparent);
+    rotate: 1deg; transform-origin: 0 0; opacity: 0; scale: 0.7; visibility: hidden; pointer-events: none; /* taps and the pointer pass through to what is underneath */
+    transition: opacity var(--duration-base) var(--easing), scale var(--duration-slow) var(--spring), visibility 0s linear var(--duration-slow);
+  }
+  :global(html.zoom) .vine li:nth-child(even) .tale { left: auto; right: 0; rotate: -1deg; transform-origin: 100% 0; }
+  :global(html.zoom) .vine li:nth-last-child(-n + 2) .tale { top: auto; bottom: calc(100% - var(--space-1)); transform-origin: 0 100%; } /* low on the screen: it opens upward */
+  :global(html.zoom) .vine li:nth-last-child(-n + 2):nth-child(even) .tale { transform-origin: 100% 100%; }
+  :global(html.zoom) .vine li:has(button[aria-expanded='true']) .tale { opacity: 1; scale: 1; visibility: visible; transition-delay: 0s; }
+  /* All slides share one cell, so the card keeps the height of its longest slide and never jumps. */
+  :global(html.zoom) .slides { display: grid; }
+  :global(html.zoom) .slide { grid-area: 1 / 1; margin: 0; opacity: 0; translate: 0 0.3rem; transition: opacity var(--duration-slow) var(--easing), translate var(--duration-slow) var(--easing); }
+  :global(html.zoom) .slide:global(.is-on) { opacity: 1; translate: 0 0; transition-delay: 120ms; }
+  :global(html.zoom) .beats { display: flex; gap: 4px; margin-top: var(--space-3); }
+  .beats i { flex: 1; height: 2px; border-radius: 1px; background: var(--ink-faint); overflow: hidden; }
+  .beats i::after { content: ''; display: block; height: 100%; background: var(--ink); scale: 0 1; transform-origin: 0 50%; }
+  :global(html.zoom) .vine li:has(button[aria-expanded='true']) .beats i:global(.is-on)::after { animation: beat var(--beat, 4.5s) linear forwards; }
+  @keyframes beat { to { scale: 1 1; } }
   /* Gurden's part in it, typed, under the description. */
   .role { font-family: 'NectoMono', monospace; font-size: 0.75rem; letter-spacing: 0.02em; line-height: 1.3; color: var(--ink); margin-top: 0.15rem; }
   .links { display: flex; gap: var(--space-4); }
@@ -509,6 +548,7 @@ const person = {
     #depth-1 .plate { width: min(100%, 46rem); }
     #depth-2 .plate { width: min(100%, 50rem); }
     :global(html.js) .web { height: min(56dvh, 32rem); }
+    :global(html.zoom) .tale { width: 21rem; font-size: var(--text-md); }
     /* My story and Spores take the same larger share of the screen. */
     #depth-3 .plate { width: min(100%, 44rem); }
     .band .name { font-size: 1.875rem; }
@@ -577,6 +617,35 @@ const person = {
     lines.forEach((l) => l.classList.toggle('is-on', l.dataset.of === id || (!!l.dataset.ends && (id === 'whole' || l.dataset.ends.split(' ').includes(id)))));
   }
   knots.forEach((li) => li.querySelector('button')!.addEventListener('click', () => pick(li.dataset.knot!)));
+
+  // Project stories: three slides at a reading pace. Hovering a project plays its story; a tap or
+  // Enter on the name pins it open, and a tap anywhere else puts it away.
+  const BEAT = 4500; // ms per slide: slow enough to read twice
+  const tales = [...document.querySelectorAll<HTMLLIElement>('.vine li')].map((li) => ({ li, btn: li.querySelector<HTMLButtonElement>('.name button')!, slides: [...li.querySelectorAll('.slide')], beats: [...li.querySelectorAll('.beats i')], timer: 0, pinned: false }));
+  const show = (t: (typeof tales)[number], k: number) => { t.slides.forEach((s, i) => s.classList.toggle('is-on', i === k)); t.beats.forEach((b, i) => b.classList.toggle('is-on', i === k)); };
+  const playTale = (t: (typeof tales)[number], on: boolean) => {
+    clearInterval(t.timer);
+    t.btn.setAttribute('aria-expanded', String(on));
+    show(t, 0);
+    if (!on) { t.pinned = false; return; }
+    let k = 0;
+    t.timer = window.setInterval(() => show(t, (k = (k + 1) % t.slides.length)), BEAT);
+  };
+  root.style.setProperty('--beat', `${BEAT}ms`);
+  const canHover = window.matchMedia('(hover: hover)').matches;
+  tales.forEach((t) => {
+    if (canHover) {
+      t.li.addEventListener('mouseenter', () => { tales.forEach((o) => o !== t && playTale(o, false)); if (t.btn.getAttribute('aria-expanded') !== 'true') playTale(t, true); });
+      t.li.addEventListener('mouseleave', () => { if (!t.pinned) playTale(t, false); });
+    }
+    t.btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const pin = !t.pinned;
+      tales.forEach((o) => playTale(o, false));
+      if (pin) { playTale(t, true); t.pinned = true; }
+    });
+  });
+  document.addEventListener('click', () => tales.forEach((t) => t.btn.getAttribute('aria-expanded') === 'true' && playTale(t, false)));
   pick('meet');
 
   // The email line copies the address instead of opening a mail app; if the

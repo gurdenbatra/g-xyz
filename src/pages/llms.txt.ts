@@ -11,7 +11,7 @@ export const GET: APIRoute = () => {
     `> ${intro.text} ${intro.link.label} (${intro.link.url}). Based in Berlin. This is the plain-text version of https://gurden.garden.`,
     '',
     '## Fresh work',
-    ...projects.map((p) => `- [${p.name}](${p.project}): ${p.what}.${p.writeup ? ` Write-up: ${p.writeup}` : ''}`),
+    ...projects.map((p) => `- [${p.name}](${p.project}): ${p.what}. Role: ${p.role}. ${p.story.map((s) => s.text).join(' ')}${p.writeup ? ` Write-up: ${p.writeup}` : ''}`),
     '',
     '## How I work',
     ...knots.map((k) => `- ${k.name}: ${k.note} Skills: ${k.grows.join(', ')}.`),
