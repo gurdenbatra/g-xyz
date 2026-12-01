@@ -9,6 +9,8 @@ const depth = (page: import('@playwright/test').Page, i: number) =>
 
 test.describe('Garden microscope', () => {
   test.use({ viewport: { width: 390, height: 844 } }); // mobile first
+  // The opening plays once a visit; these tests start as a returning visitor so nothing is mid-animation.
+  test.beforeEach(async ({ page }) => { await page.addInitScript(() => sessionStorage.setItem('gg-seen', '1')); });
 
   test('welcomes with the title, a one-line intro and a line from the visitor’s own clock', async ({ page }) => {
     await page.goto('/');
@@ -199,3 +201,19 @@ test.describe('Garden microscope', () => {
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 });
+
+test.describe('First visit', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('the garden opens once: letters wave in, then it settles, and a reload skips it', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveClass(/opening/);
+    await expect(page.locator('.l').first()).toHaveCSS('animation-name', 'wave');
+    await page.waitForTimeout(1800);
+    await expect(page.locator('.l').last()).toHaveCSS('opacity', '1');
+    await expect(page.locator('.hud')).toHaveText(/zoom\s*×1/i);
+    await page.reload();
+    await expect(page.locator('html')).not.toHaveClass(/opening/);
+  });
+});
+

@@ -83,16 +83,18 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
 
   // Sun by day, moon by night: colour printed off-register, outline inked on top.
   const [sx, sy] = skyAt(w, h, mood);
+  const grow = mood.grow ?? 1; // 0…1 while the garden comes up on arrival
+  const sun = (fn: () => void) => A(grow, fn);
   c.fillStyle = mood.night ? pal.pollen : pal.ochre;
-  A(0.4, () => dot(c, sx + 3 * u, sy + 2 * u, 24 * u));
+  sun(() => A(0.4, () => dot(c, sx + 3 * u, sy + 2 * u, 24 * u)));
   c.strokeStyle = pal.ink; c.lineWidth = 1.2;
-  A(0.7, () => {
+  sun(() => A(0.7, () => {
     ring(c, sx, sy, 24 * u);
     if (mood.night) { ring(c, sx + 9 * u, sy - 4 * u, 20 * u, 1.9, 4.5); return; }
     c.beginPath();
     for (let k = 0; k < 11; k++) { const a = (k / 11) * 6.283 + frame.boil * 0.05, r1 = 31 * u, r2 = (38 + (k % 2) * 6 + (mood.hover === 'sky' ? 7 : 0)) * u; c.moveTo(sx + Math.cos(a) * r1, sy + Math.sin(a) * r1); c.lineTo(sx + Math.cos(a) * r2, sy + Math.sin(a) * r2); }
     c.stroke();
-  });
+  }));
 
   // On the air, typed: petals in spring, pollen in summer, leaves in autumn, snow in winter.
   const air = ({ spring: ["'", MALLOW], summer: ['.', pal.ochre], autumn: [',', pal.soil], winter: ['*', pal.ink] } as Record<string, string[]>)[mood.season] ?? ['.', pal.ochre];
@@ -119,6 +121,8 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
       dot(c, bx + (s.x2 + wind * s.growth * s.growth) * k + (front ? 1.2 : 0), ground + s.y2 * k + (front ? 0.8 : 0), (s.tip === 'bloom' ? 3.4 : 2) * k + 0.6);
     }
   };
+  // On arrival everything that grows rises out of the ground together.
+  c.save(); c.translate(0, ground); c.scale(1, Math.max(0.001, grow)); c.translate(0, -ground);
   if (!lite) A(0.5, () => PLANTS.forEach((p) => p.front || plant(p, false)));
 
   // Bushes: washes of green with a scribbled outline. Some hide someone.
@@ -166,6 +170,8 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
   c.stroke();
   c.fillStyle = pal.moss;
   for (const tf of TUFTS) c.fillText(tf.g, tf.x * w, ground + 1);
+
+  c.restore();
 
   // The ground itself is type: a horizon line, then soil set in characters.
   c.drawImage(sheet(`soil${mood.night}`, w, Math.ceil(h - ground) + 2, (sc) => {
@@ -246,6 +252,7 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
   for (let k = 0; k < steam; k++) { const a = (t * 0.35 + k / steam) % 1; A((1 - a) * 0.7, () => c.fillText('~', hx + ((k % 3) - 1) * 12 * u * (1 + Math.floor(k / 3) * 0.7) + Math.sin(t * 2 + k) * 3, ground - (38 + a * (26 + Math.floor(k / 3) * 18)) * u)); }
 
   // In the air: bees and butterflies by day, fireflies and moths by night, one dragonfly.
+  const ga = c.globalAlpha; c.globalAlpha = ga * grow * grow; // they arrive once there is something to visit
   for (let i = 0; i < 6; i++) {
     const [x, y] = fly(i, 0.13, 0.22);
     if (mood.night) { c.fillStyle = pal.pollen; A(0.5 + 0.5 * Math.sin(t * 2 + i * 2.1), () => dot(c, x, y, 2.6 * u + 1)); continue; }
@@ -263,6 +270,7 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
   const [dx, dy] = fly(40, 0.3, 0.05);
   c.strokeStyle = pal.indigo; c.lineWidth = 2; c.beginPath(); c.moveTo(dx - 10 * u, dy); c.lineTo(dx + 10 * u, dy); c.stroke();
   c.fillStyle = pal.ink; A(0.25, () => { oval(c, dx + 3 * u, dy - 5 * u, 9 * u, 2.5 * u, -0.5); oval(c, dx + 3 * u, dy + 5 * u, 9 * u, 2.5 * u, 0.5); });
+  c.globalAlpha = ga;
 };
 
 /** The pokeable thing under (x, y) in the garden, if any. Touches nothing. */

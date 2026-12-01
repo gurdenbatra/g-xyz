@@ -19,6 +19,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         var el = document.documentElement;
         el.classList.add('js');
         el.setAttribute('data-daytime', d);
+        // The garden's opening plays once a visit, on the home page, when motion is welcome.
+        try { if (location.pathname === '/' && !matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('gg-seen')) { el.classList.add('opening'); sessionStorage.setItem('gg-seen', '1'); } } catch (e) {}
         el.setAttribute('data-season', ['winter', 'spring', 'summer', 'autumn'][Math.floor(((m + 1) % 12) / 3)]);
       })();
     </script>

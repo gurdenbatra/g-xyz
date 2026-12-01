@@ -4,7 +4,7 @@
 import { noise2D } from '../noise';
 
 export interface Palette { ink: string; soil: string; moss: string; ochre: string; pollen: string; indigo: string }
-export interface Mood { night: boolean; season: string; hour: number; px: number; py: number; hover?: string; lite?: boolean }
+export interface Mood { night: boolean; season: string; hour: number; px: number; py: number; hover?: string; lite?: boolean; grow?: number }
 export type Ctx = CanvasRenderingContext2D;
 export type Painter = (c: Ctx, w: number, h: number, t: number, pal: Palette, mood: Mood) => void;
 
