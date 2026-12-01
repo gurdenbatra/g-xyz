@@ -58,15 +58,6 @@ test.describe('Garden microscope', () => {
     await expect(page.getByRole('link', { name: 'CircuLaw project' })).toHaveAttribute('href', 'https://www.circulaw.nl/');
     await expect(page.getByRole('link', { name: 'CircuLaw write-up' })).toHaveAttribute('href', /provocations\.darkmatterlabs\.org/);
     await expect(page.getByRole('link', { name: 'Dino project' })).toHaveAttribute('href', /ino-learning-system/);
-    // each project says Gurden's part, and its name opens a plant tag with more; a tap elsewhere puts it away
-    await expect(page.locator('#depth-1 .role').nth(3)).toHaveText('tech lead');
-    const name = page.getByRole('button', { name: 'CircuLaw' });
-    await name.click();
-    await expect(name).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.locator('#tag-3')).toBeVisible();
-    await expect(page.locator('#tag-3')).toContainText('My part:');
-    await page.mouse.click(5, 200);
-    await expect(page.locator('#tag-3')).toBeHidden();
     // relations are drawn on the vine, not written: a shoot with a bud, a twined strand, roots
     for (const part of ['.vine-shoot', '.vine-bud', '.vine-twine', '.vine-root']) expect(await page.locator(part).count(), part).toBeGreaterThan(0);
     await expect(page.getByText(/grows out of|same seasons|ground it all/)).toHaveCount(0);

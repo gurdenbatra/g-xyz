@@ -7,25 +7,13 @@ export const intro = {
 
 // Latest work only. The vine draws how they relate: `from` = a fresh shoot off that project,
 // `twin` = grown twined together with it, `ground` = the soil everything roots in.
-// `role` is the short line under each name; `about` and `part` are the plant tag that opens on tap or hover.
-export interface Project { name: string; what: string; role: string; about: string; part: string; project: string; writeup?: string; from?: string; twin?: string; ground?: boolean }
+export interface Project { name: string; what: string; project: string; writeup?: string; from?: string; twin?: string; ground?: boolean }
 export const projects: Project[] = [
-  // DRAFT (Dino, xCO, Medulla): written from conversation, not the CV. Correct role, about and part.
-  { name: 'Dino', what: 'collaborative LLM learning and workflow system', role: 'started it; design and code',
-    about: 'A shared space where Dark Matter Labs learns to work with LLMs: prompts, workflows and notes the whole team builds on together.',
-    part: 'I started it, and I design and build it. It grew out of the xCO work.', project: 'https://dark-matter-labs.github.io/ino-learning-system/', writeup: 'https://civilizationaloptionality.substack.com/p/how-our-shape-of-collaboration-is', from: 'xCO' },
-  { name: 'xCO', what: 'civilisational cascaded risk analysis and capital allocation', role: 'tech and strategy',
-    about: 'A way to see how civilisational risks cascade into each other, and where capital could go to meet them early.',
-    part: 'I shape the tools and the thinking behind them with the xCO team.', project: 'https://optionality.darkmatterlabs.org/' },
-  { name: 'Trees as Infrastructure', what: 'revaluing nature as urban infrastructure', role: 'design technologist',
-    about: 'Counts city trees as infrastructure, so they can be valued and funded like roads and pipes.',
-    part: 'Product strategy, service design, and map-based apps on location data and impact models.', project: 'https://treesasinfrastructure.com/', writeup: 'https://provocations.darkmatterlabs.org/trees-as-infrastructure-1dd94e1cfedf', twin: 'CircuLaw' },
-  { name: 'CircuLaw', what: 'legal registry to unlock circular economy', role: 'tech lead',
-    about: 'An open registry of the laws Dutch governments already have that can speed up a circular economy.',
-    part: 'I helped start it, coded and launched the open-source Next.js app, and now lead its tech and a growing team.', project: 'https://www.circulaw.nl/', writeup: 'https://provocations.darkmatterlabs.org/circulaw-using-existing-laws-and-regulations-to-accelerate-the-transition-to-a-circular-economy-de4a9ef25bc2' },
-  { name: 'Medulla', what: 'community and space in Berlin', role: 'web, tech and hosting',
-    about: 'Dark Matter Labs’ home in Berlin: a space and a community where the other projects meet people.',
-    part: 'The website, the tech underneath, and a hand in running the place.', project: 'https://medulla.city/', ground: true },
+  { name: 'Dino', what: 'collaborative LLM learning and workflow system', project: 'https://dark-matter-labs.github.io/ino-learning-system/', writeup: 'https://civilizationaloptionality.substack.com/p/how-our-shape-of-collaboration-is', from: 'xCO' },
+  { name: 'xCO', what: 'civilisational cascaded risk analysis and capital allocation', project: 'https://optionality.darkmatterlabs.org/' },
+  { name: 'Trees as Infrastructure', what: 'revaluing nature as urban infrastructure', project: 'https://treesasinfrastructure.com/', writeup: 'https://provocations.darkmatterlabs.org/trees-as-infrastructure-1dd94e1cfedf', twin: 'CircuLaw' },
+  { name: 'CircuLaw', what: 'legal registry to unlock circular economy', project: 'https://www.circulaw.nl/', writeup: 'https://provocations.darkmatterlabs.org/circulaw-using-existing-laws-and-regulations-to-accelerate-the-transition-to-a-circular-economy-de4a9ef25bc2' },
+  { name: 'Medulla', what: 'community and space in Berlin', project: 'https://medulla.city/', ground: true },
 ];
 
 // Two root systems, code and design, and what grows where they meet.
