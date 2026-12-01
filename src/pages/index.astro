@@ -30,24 +30,24 @@ const roots = projects.some((p) => p.ground) ? [-62, -44, -27, -12, 5].map((dx, 
 const SLOTS = [{ x: 26, y: 27 }, { x: 74, y: 27 }, { x: 26, y: 62 }, { x: 74, y: 62 }, { x: 50, y: 10 }];
 const knot = (id: string) => knots.find((k) => k.id === id)!;
 
-// Strata: a soil profile, one horizon per city. Living things are inked (roots),
-// mineral things are typed (stones, bedrock), each as a small tile repeated under the words.
+// Strata: a soil profile, one layer per city. Each layer shows its texture only in a strip
+// along its lower edge, where no words sit: roots are inked, stones and bedrock are typed.
 const svg = (w: number, h: number, body: string) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'>${body}</svg>`)}")`;
 const seeded = (n: number) => () => ((n = (n * 16807) % 2147483647) - 1) / 2147483646;
-const rootTile = (r: () => number, n: number, deep: number, ink: string, a: number) => svg(150, 110, Array.from({ length: n }, () => {
+const STRIP = 16;
+const rootTile = (r: () => number, n: number, ink: string, a: number) => svg(150, STRIP, Array.from({ length: n }, () => {
   let x = r() * 150, y = 0, d = `M${x.toFixed(1)} 0`;
-  const len = 4 + Math.floor(r() * deep);
-  for (let k = 0; k < len; k++) { x += (r() - 0.5) * 12; y += 6 + r() * 7; d += ` L${x.toFixed(1)} ${y.toFixed(1)}`; }
+  for (let k = 0; k < 3; k++) { x += (r() - 0.5) * 8; y += 3 + r() * 3; d += ` L${x.toFixed(1)} ${y.toFixed(1)}`; }
   return `<path d='${d}' fill='none' stroke='${ink}' stroke-opacity='${a}' stroke-width='1' stroke-linecap='round'/>`;
 }).join(''));
-const typedTile = (r: () => number, chars: string, n: number, ink: string, a: number) => svg(140, 90, Array.from({ length: n }, () =>
-  `<text x='${(r() * 140).toFixed(0)}' y='${(8 + r() * 82).toFixed(0)}' font-family='monospace' font-size='${(9 + r() * 6).toFixed(0)}' fill='${ink}' fill-opacity='${a}'>${chars[Math.floor(r() * chars.length)]}</text>`).join(''));
-const HORIZONS = [
-  { hz: 'O', name: 'organic', tex: 'none' },
-  { hz: 'A', name: 'topsoil', tex: rootTile(seeded(7), 9, 9, '#f1e8d0', 0.22) },
-  { hz: 'B', name: 'subsoil', tex: rootTile(seeded(11), 4, 5, '#3a2a1c', 0.3) },
-  { hz: 'C', name: 'substratum', tex: typedTile(seeded(5), 'oO0o.', 10, '#7a5a35', 0.26) },
-  { hz: 'R', name: 'bedrock', tex: typedTile(seeded(3), '#%@&', 34, '#3e3d3a', 0.36) },
+const typedTile = (r: () => number, chars: string, n: number, ink: string, a: number) => svg(140, STRIP, Array.from({ length: n }, () =>
+  `<text x='${(r() * 140).toFixed(0)}' y='${(9 + r() * 4).toFixed(0)}' font-family='monospace' font-size='${(8 + r() * 4).toFixed(0)}' fill='${ink}' fill-opacity='${a}'>${chars[Math.floor(r() * chars.length)]}</text>`).join(''));
+const TEXTURES = [
+  'none',
+  rootTile(seeded(7), 12, '#f1e8d0', 0.45),
+  rootTile(seeded(11), 7, '#3a2a1c', 0.45),
+  typedTile(seeded(5), 'oO0o.', 12, '#7a5a35', 0.55),
+  typedTile(seeded(3), '#%@&', 22, '#3e3d3a', 0.5),
 ];
 
 // Spores: every art piece is an unlabelled grain adrift in the dish. A jittered
@@ -157,8 +157,8 @@ const person = {
           <p class="lede tip" data-tip>Tap a layer to dig in.</p>
           <div class="strata">
             {origin.map((o, i) => (
-              <details name="strata" open={i === 0} class={`band band--${i}`} style={`--tex:${HORIZONS[i].tex}`}>
-                <summary><span class="hz" title={`${HORIZONS[i].hz} horizon, ${HORIZONS[i].name}`}>{HORIZONS[i].hz}</span><span class="name">{o.place}</span><span class="years">{o.years}</span><span class="dig" aria-hidden="true"></span></summary>
+              <details name="strata" open={i === 0} class={`band band--${i}`} style={`--tex:${TEXTURES[i]}`}>
+                <summary><span class="name">{o.place}</span><span class="years">{o.years}</span><span class="dig" aria-hidden="true"></span></summary>
                 <div class="soil"><p class="what">{o.what}</p><p class="story">{o.story}</p></div>
               </details>
             ))}
@@ -347,7 +347,7 @@ const person = {
   :global(html.js) .sprouts li::before { content: ''; width: 0.42em; height: 0.42em; border-radius: 50%; background: var(--c-moss); flex: none; }
   @keyframes sprout { from { opacity: 0; scale: 0.4; } }
   :global(html.js) .web { height: min(46dvh, 22rem); margin-bottom: 6.5rem; }
-  :global(html.js) .web > svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  :global(html.js) .web > svg { opacity: 0.5; display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .web line { stroke: var(--c-soil); stroke-width: 1.5; stroke-dasharray: 2 5; vector-effect: non-scaling-stroke; stroke-linecap: round; transition: stroke var(--duration-slow) var(--easing), stroke-width var(--duration-slow) var(--easing); }
   .web line:global(.is-on) { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: none; }
   :global(html.js) .web li > button { position: absolute; z-index: 1; flex-direction: column; gap: var(--space-1); translate: -50% calc(-0.525rem - var(--space-2)); }
@@ -357,12 +357,12 @@ const person = {
 
   /* ×1,000: soil laid down in bands, oldest at the bottom. Fixed colours: earth
      doesn't change with the theme, and each pairing clears WCAG AA. */
-  .band { color: #1a1a1a; padding: 0 var(--space-4); margin-top: -6px; background-image: var(--tex); background-repeat: repeat; }
+  .band { position: relative; color: #1a1a1a; padding: 0 var(--space-4) 14px; margin-top: -6px; }
+  /* The texture lives in the strip along the bottom edge, below the words, so text always sits on plain colour. */
+  .band::after { content: ''; position: absolute; left: 0; right: 0; bottom: 6px; height: 16px; background: var(--tex) repeat-x; pointer-events: none; }
   .band summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: var(--space-3); padding: var(--space-3) 0; }
   .band summary::-webkit-details-marker { display: none; }
   .band .name { margin-right: auto; }
-  /* The horizon letter a soil scientist would write in the margin: O, A, B, C, R. */
-  .hz { font-family: 'NectoMono', monospace; font-size: 0.75rem; width: 1.1em; opacity: 0.8; }
   /* A drawn plus that folds into a minus: says "this opens" without a word. */
   .dig { position: relative; width: 0.8rem; height: 0.8rem; align-self: center; flex: none; }
   .dig::before, .dig::after { content: ''; position: absolute; left: 0; right: 0; top: calc(50% - 0.75px); height: 1.5px; background: currentColor; border-radius: 1px; transition: rotate var(--duration-slow) var(--spring); }
@@ -471,6 +471,8 @@ const person = {
   /* Words sit on drawn things: a paper halo keeps them readable, like labels on a map. */
   :global(html.zoom) :is(.plate, .hud) { text-shadow: 0 0 2px var(--ground), 0 0 5px var(--ground), 0 0 9px var(--ground); }
   :global(html.zoom) .band { text-shadow: none; }
+  /* Over the network the words need more paper around them than elsewhere: the threads must never cut a letter. */
+  :global(html.zoom) #depth-2 :is(.lede, .tip, .label, .sprouts, .note) { text-shadow: 0 0 2px var(--ground), 0 0 4px var(--ground), 0 0 7px var(--ground), 0 0 11px var(--ground), 0 0 16px var(--ground); }
   /* On the vine the descriptions sit over leaves: full ink, or the grey dissolves into the drawing on a phone. */
   :global(html.zoom) .tags { color: var(--ink); }
   :global(html.zoom) .hint { display: block; }

@@ -120,8 +120,7 @@ test.describe('Garden microscope', () => {
     await expect(page.locator('.web line[data-ends].is-on')).toHaveCount(await page.locator('.web line[data-ends]').count());
     await depth(page, 3);
     await expect(page.locator('#depth-3')).toHaveCSS('opacity', '1', { timeout: 4000 });
-    // a soil profile: horizon letters O to R, and a tip that leaves once a layer is dug into
-    await expect(page.locator('#depth-3 .hz')).toHaveText(['O', 'A', 'B', 'C', 'R']);
+    // a soil profile with a tip that leaves once a layer is dug into
     await expect(page.getByText('Tap a layer to dig in.')).toHaveCSS('opacity', '1');
     await page.getByText('Delhi', { exact: true }).click();
     await expect(page.getByText('Tap a layer to dig in.')).toHaveCSS('opacity', '0');

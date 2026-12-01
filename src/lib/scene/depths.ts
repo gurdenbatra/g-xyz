@@ -47,7 +47,7 @@ const HYPHAE = Array.from({ length: 34 }, () => {
 export const mycelium: Painter = (c, w, h, t, pal) => {
   c.lineCap = c.lineJoin = 'round';
   c.strokeStyle = pal.soil; c.lineWidth = 1.1;
-  alpha(c, 0.42, () => {
+  alpha(c, 0.24, () => { // faint: the words sit on top of this
     c.beginPath();
     for (const hy of HYPHAE) hy.pts.forEach(([x, y], i) => { const wob = noise2D(x * 6 + t * 0.1, y * 6) * 0.006; i ? c.lineTo((x + wob) * w, (y + wob) * h) : c.moveTo(x * w, y * h); });
     c.stroke();
@@ -62,7 +62,7 @@ export const mycelium: Painter = (c, w, h, t, pal) => {
     const x = (x1 + (x2 - x1) * (f - i)) * w, y = (y1 + (y2 - y1) * (f - i)) * h;
     const lit = ra < 2.2 && Math.abs(Math.hypot(x - ripple.x, y - ripple.y) - rr) < 40;
     c.fillStyle = lit ? pal.ink : pal.moss;
-    c.fillText(lit ? '*' : '+', x, y);
+    alpha(c, lit ? 1 : 0.55, () => c.fillText(lit ? '*' : '+', x, y));
     const [ex, ey] = hy.pts[hy.pts.length - 1];
     alpha(c, 0.5, () => c.fillText('o', ex * w, ey * h));
   }
