@@ -58,6 +58,10 @@ test.describe('Garden microscope', () => {
     await expect(page.getByRole('link', { name: 'CircuLaw project' })).toHaveAttribute('href', 'https://www.circulaw.nl/');
     await expect(page.getByRole('link', { name: 'CircuLaw write-up' })).toHaveAttribute('href', /provocations\.darkmatterlabs\.org/);
     await expect(page.getByRole('link', { name: 'Dino project' })).toHaveAttribute('href', /ino-learning-system/);
+    // each project says Gurden's part; four carry a preview clip that loads nothing until hovered
+    await expect(page.locator('#depth-1 .role')).toHaveText(['strategic owner, coder, designer', 'tech and comms lead', 'tech and strategic lead', 'tech lead', 'tech and comms']);
+    await expect(page.locator('video.peek')).toHaveCount(4);
+    await expect(page.locator('video.peek').first()).toHaveAttribute('preload', 'none');
     // relations are drawn on the vine, not written: a shoot with a bud, a twined strand, roots
     for (const part of ['.vine-shoot', '.vine-bud', '.vine-twine', '.vine-root']) expect(await page.locator(part).count(), part).toBeGreaterThan(0);
     await expect(page.getByText(/grows out of|same seasons|ground it all/)).toHaveCount(0);
@@ -173,19 +177,19 @@ test.describe('Garden microscope', () => {
     expect(errors).toEqual([]);
   });
 
-  test('older work lives on the compost page, which nothing links to for now', async ({ page }) => {
-    await page.goto('/compost');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('The compost heap');
+  test('older work lives on the archive page, which nothing links to for now', async ({ page }) => {
+    await page.goto('/archive');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Archive');
     await expect(page.getByRole('link', { name: 'Many-to-Many' })).toHaveAttribute('href', 'https://manytomany.systems/');
     expect(await page.getByRole('listitem').count()).toBeGreaterThanOrEqual(9);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     // unlinked for now: nothing on the home page leads here, not even the heap in the garden
     await page.goto('/');
-    await expect(page.locator('a[href="/compost"]')).toHaveCount(0);
+    await expect(page.locator('a[href="/archive"]')).toHaveCount(0);
     await page.waitForTimeout(400);
     await page.mouse.click(390 * 0.28, 844 * 0.92 - 8);
     await expect(page.locator('html')).toHaveAttribute('data-egg', 'heap'); // it gets turned, it does not navigate
-    await expect(page).not.toHaveURL(/compost/);
+    await expect(page).not.toHaveURL(/archive/);
   });
 
   test('reduced motion gets the same content as a plain page', async ({ page }) => {
@@ -227,10 +231,10 @@ test('search engines and AI assistants can find and read the garden', async ({ p
   expect(llms).toMatch(/^# Gurden Batra/);
   for (const name of ['Dino', 'xCO', 'Trees as Infrastructure', 'CircuLaw', 'Medulla']) expect(llms).toContain(`[${name}]`);
   expect(await (await request.get('/robots.txt')).text()).toContain('Sitemap: https://gurden.garden/sitemap.xml');
-  expect(await (await request.get('/sitemap.xml')).text()).not.toContain('garden/compost</loc>');
+  expect(await (await request.get('/sitemap.xml')).text()).not.toContain('garden/archive</loc>');
   await page.goto('/');
   const person = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
   expect(person).toMatchObject({ '@type': 'Person', name: 'Gurden Batra', jobTitle: 'Civic Tech Lead' });
-  await page.goto('/compost');
+  await page.goto('/archive');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
 });

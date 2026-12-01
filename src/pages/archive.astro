@@ -1,21 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
-import { compost } from '../data/garden';
+import { archive } from '../data/garden';
 ---
 
-<Base noindex title="The compost heap · Gurden’s Garden" description="Older projects by Gurden Batra: websites, tools and platforms that have finished growing and now feed the newer work.">
+<Base noindex title="Archive · Gurden’s Garden" description="Older projects by Gurden Batra: websites, tools and platforms, some finished and some still running.">
   <main>
     <p><a href="/">Back to the garden</a></p>
-    <pre aria-hidden="true">{`        ~    ~
-      ~   ~    ~
-       .:;%#;:.
-    .:;%#@%#@#%;:.
-  .,:;#%@#%@@#%#@;:,.
- ~^"'~-_~^"'~-_~^"'~-_~`}</pre>
-    <h1>The compost heap</h1>
-    <p class="lede">Older work. Finished growing, still warm, feeding what comes next.</p>
+    <h1>Archive</h1>
+    <p class="lede">Older work, newest first. Some of it finished, some of it still running.</p>
     <ol role="list">
-      {compost.map((c) => (
+      {archive.map((c) => (
         <li>
           <span class="year">{c.year}</span>
           <div>
@@ -30,8 +24,7 @@ import { compost } from '../data/garden';
 
 <style>
   main { max-width: 36rem; margin: 0 auto; padding: var(--space-12) var(--space-6) var(--space-24); line-height: 1.5; }
-  pre { font-family: 'NectoMono', monospace; font-size: var(--text-sm); line-height: 1.15; color: var(--c-soil); margin: var(--space-8) 0 var(--space-3); overflow: hidden; }
-  h1 { font-family: 'MaziusDisplay', serif; font-weight: 700; font-size: clamp(2.2rem, 9vw, 3.5rem); line-height: 1; margin: 0 0 var(--space-3); }
+  h1 { font-family: 'MaziusDisplay', serif; font-weight: 700; font-size: clamp(2.2rem, 9vw, 3.5rem); line-height: 1; margin: var(--space-8) 0 var(--space-3); }
   .lede { color: var(--ink-muted); margin: 0 0 var(--space-8); }
   ol { list-style: none; margin: 0; padding: 0; }
   li { display: grid; grid-template-columns: 3.2rem 1fr; gap: var(--space-3); align-items: baseline; padding: var(--space-3) 0; border-top: 1px dashed var(--ink-faint); animation: rise var(--duration-slow) var(--easing) both; }

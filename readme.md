@@ -4,7 +4,7 @@ The source of [gurden.garden](https://gurden.garden): a one-scroll portfolio whe
 
 ## Stack
 
-- [Astro](https://astro.build) builds four static pages: the garden, `/built-with`, `/compost` (older work, not linked from anywhere yet) and a 404. Nothing from Astro runs in the browser.
+- [Astro](https://astro.build) builds four static pages: the garden, `/built-with`, `/archive` (older work, not linked from anywhere yet) and a 404. Nothing from Astro runs in the browser.
 - The browser gets plain HTML, one inlined stylesheet and one small script: hand-written canvas and WebGL, no libraries.
 - Netlify builds and serves `main` (see `netlify.toml` for the security headers).
 
@@ -14,7 +14,7 @@ The source of [gurden.garden](https://gurden.garden): a one-scroll portfolio whe
 | --- | --- |
 | `src/data/garden.ts` | Every word on the site. Edit copy here. |
 | `src/pages/index.astro` | The garden: markup, styles and the scroll loop. |
-| `src/pages/built-with.astro`, `compost.astro`, `404.astro` | The other pages. |
+| `src/pages/built-with.astro`, `archive.astro`, `404.astro` | The other pages. |
 | `src/lib/zoom.ts` | Scroll position to focus, scale and opacity. |
 | `src/lib/scene/` | The drawing. `pen.ts` holds the shared strokes, `garden.ts` the ×1 scene and its easter eggs (sun, heap and more), `depths.ts` the four layers below. On slow phones the garden draws less. |
 | `src/lib/lens.ts` | One fragment shader for the light: sun or moon glow, damp, sediment, static, eyepiece rim. |

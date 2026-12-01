@@ -236,7 +236,7 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
   });
 
   // The compost heap: typed, because it is turning back into soil. It steams. It stands in
-  // front of the plants with a paper edge to stay readable. (/compost exists but is unlinked for now.)
+  // front of the plants with a paper edge to stay readable. (Older work lives on /archive, unlinked for now.)
   // Tap it and it gets turned: the heap shudders, scraps fly, steam billows, and a worm looks out.
   const turned = t - eggs.heap, hx = HEAP * w + (turned < 1 ? Math.sin(turned * 40) * 4 * Math.exp(-turned * 4) : 0);
   c.font = `bold ${Math.round(12 * u + 4)}px ${MONO}`;

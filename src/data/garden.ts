@@ -7,13 +7,14 @@ export const intro = {
 
 // Latest work only. The vine draws how they relate: `from` = a fresh shoot off that project,
 // `twin` = grown twined together with it, `ground` = the soil everything roots in.
-export interface Project { name: string; what: string; project: string; writeup?: string; from?: string; twin?: string; ground?: boolean }
+// `role` is Gurden's part, shown under the description; `clip` is a short silent preview in /previews, played on hover.
+export interface Project { name: string; what: string; role: string; clip?: string; project: string; writeup?: string; from?: string; twin?: string; ground?: boolean }
 export const projects: Project[] = [
-  { name: 'Dino', what: 'collaborative LLM learning and workflow system', project: 'https://dark-matter-labs.github.io/ino-learning-system/', writeup: 'https://civilizationaloptionality.substack.com/p/how-our-shape-of-collaboration-is', from: 'xCO' },
-  { name: 'xCO', what: 'civilisational cascaded risk analysis and capital allocation', project: 'https://optionality.darkmatterlabs.org/' },
-  { name: 'Trees as Infrastructure', what: 'revaluing nature as urban infrastructure', project: 'https://treesasinfrastructure.com/', writeup: 'https://provocations.darkmatterlabs.org/trees-as-infrastructure-1dd94e1cfedf', twin: 'CircuLaw' },
-  { name: 'CircuLaw', what: 'legal registry to unlock circular economy', project: 'https://www.circulaw.nl/', writeup: 'https://provocations.darkmatterlabs.org/circulaw-using-existing-laws-and-regulations-to-accelerate-the-transition-to-a-circular-economy-de4a9ef25bc2' },
-  { name: 'Medulla', what: 'community and space in Berlin', project: 'https://medulla.city/', ground: true },
+  { name: 'Dino', what: 'collaborative LLM learning and workflow system', role: 'strategic owner, coder, designer', clip: 'dino', project: 'https://dark-matter-labs.github.io/ino-learning-system/', writeup: 'https://civilizationaloptionality.substack.com/p/how-our-shape-of-collaboration-is', from: 'xCO' },
+  { name: 'xCO', what: 'civilisational cascaded risk analysis', role: 'tech and comms lead', clip: 'xco', project: 'https://optionality.darkmatterlabs.org/' },
+  { name: 'Trees as Infrastructure', what: 'revaluing nature as urban infrastructure', role: 'tech and strategic lead', project: 'https://treesasinfrastructure.com/', writeup: 'https://provocations.darkmatterlabs.org/trees-as-infrastructure-1dd94e1cfedf', twin: 'CircuLaw' },
+  { name: 'CircuLaw', what: 'legal registry to unlock circular economy', role: 'tech lead', clip: 'circulaw', project: 'https://www.circulaw.nl/', writeup: 'https://provocations.darkmatterlabs.org/circulaw-using-existing-laws-and-regulations-to-accelerate-the-transition-to-a-circular-economy-de4a9ef25bc2' },
+  { name: 'Medulla', what: 'community and space in Berlin', role: 'tech and comms', clip: 'medulla', project: 'https://medulla.city/', ground: true },
 ];
 
 // Two root systems, code and design, and what grows where they meet.
@@ -41,9 +42,9 @@ export const origin: Stratum[] = [
   { place: 'Delhi', years: 'where it starts', what: 'Born and raised', story: 'My dad brought home a computer and let me break it. I learned to fix it, then to move a Logo turtle, then C++.' },
 ];
 
-// Older work, newest first. It lives on /compost, reached from the heap in the garden.
-export interface Compost { name: string; year: number; what: string; url?: string }
-export const compost: Compost[] = [
+// Older work, newest first. It lives on /archive (not linked from anywhere yet).
+export interface Archived { name: string; year: number; what: string; url?: string }
+export const archive: Archived[] = [
   { name: 'RiskSense', year: 2026, what: 'Citizen-led tools that make compound, cascading risks legible before they become crises.', url: 'https://risk.darkmatterlabs.org/' },
   { name: 'Many-to-Many', year: 2025, what: 'A field guide and platform for multi-partner collaborations that need new models of value, ownership and power.', url: 'https://manytomany.systems/' },
   { name: 'Planetary Compendium', year: 2025, what: 'Case studies on planetary governance, built with the Berggruen Institute.', url: 'https://governtheplanet.org/' },
