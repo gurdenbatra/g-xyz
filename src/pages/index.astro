@@ -108,6 +108,7 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
         <div class="plate">
           <h2 id="h-2">How I work</h2>
           <p class="lede">{myceliumLede}</p>
+          <p class="lede tip" data-tip>Tap a node to see what grows from it.</p>
           <div class="web">
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               {threads.map(([a, b]) => (
@@ -118,7 +119,12 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
             <ul role="list">
               {knots.map((k, i) => (
                 <li class:list={{ 'is-on': i === 2 }} data-knot={k.id}>
-                  <button type="button" style={`left:${k.x}%;top:${k.y}%`} aria-pressed={i === 2 ? 'true' : 'false'}>{k.name}</button>
+                  <button type="button" class:list={{ fruit: k.id === 'whole' }} style={`left:${k.x}%;top:${k.y}%;--i:${i}`} aria-pressed={i === 2 ? 'true' : 'false'}>
+                    {k.id === 'whole'
+                      ? <svg class="cap" viewBox="0 0 40 40" aria-hidden="true"><path class="cap-top" d="M4 21C5 10 13 5 20.5 5S36 10 36.5 21C30 23.5 11 23.5 4 21z" /><path class="cap-stem" d="M16.5 22.5c.4 5 -.2 9.5 -1.5 13.5h11c-1.4 -4 -1.9 -8.5 -1.5 -13.5" /><circle cx="13" cy="13" r="2.2" /><circle cx="22" cy="10" r="1.6" /><circle cx="28" cy="15" r="2" /></svg>
+                      : <span class="blob" aria-hidden="true"></span>}
+                    <span class="label">{k.name}</span>
+                  </button>
                   <p class="note">{k.note}</p>
                   <ul class="sprouts" role="list" aria-label={`${k.name}: skills`}>
                     {k.grows.map((g, i) => <li style={`left:${SLOTS[i].x}%;top:${SLOTS[i].y}%;--i:${i}`}>{g}</li>)}
@@ -249,17 +255,44 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
   .links a { font-size: var(--text-sm); padding: var(--space-2) 0; min-height: 24px; }
   /* ×100: knots joined by threads. Tap one and its threads light up. */
   .web { position: relative; }
-  .web svg { display: none; }
+  .web > svg { display: none; }
   .web ul { list-style: none; margin: 0; padding: 0; }
+  /* Knots are hand-inked nodes with their name beside them, not capsules: a living thing, so drawn. */
   .web button {
     font: inherit; font-family: 'MaziusDisplay', serif; font-weight: 700; font-size: var(--text-base); line-height: 1.1;
-    color: var(--ink); background: var(--ground); border: 1.5px solid var(--ink); border-radius: 1.2em 0.9em 1.3em 0.8em;
-    padding: var(--space-2) var(--space-3); cursor: pointer; white-space: nowrap;
-    transition: background-color var(--duration-base) var(--easing), color var(--duration-base) var(--easing), scale var(--duration-slow) var(--spring);
+    color: var(--ink); background: none; border: 0; padding: var(--space-2) var(--space-1); cursor: pointer; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: var(--space-2);
   }
-  .web button:hover { scale: 1.06; }
-  .web button:active { scale: 0.96; transition-duration: var(--duration-fast); }
-  .web li.is-on button { background: var(--ink); color: var(--ground); }
+  .blob {
+    flex: none; width: 1.05rem; height: 1.05rem; border: 1.6px solid var(--ink); border-radius: 58% 42% 55% 45% / 46% 56% 44% 54%;
+    background: color-mix(in srgb, var(--c-ochre) 60%, var(--ground)); box-shadow: 2px 1.5px 0 color-mix(in srgb, var(--c-ochre) 45%, transparent);
+    transition: background-color var(--duration-base) var(--easing), scale var(--duration-slow) var(--spring);
+  }
+  .label { text-decoration: underline 1.5px transparent; text-underline-offset: 4px; transition: text-decoration-color var(--duration-base) var(--easing); }
+  .web button:hover .blob { scale: 1.3; }
+  .web button:hover .label { text-decoration-color: var(--c-moss); }
+  .web button:active .blob { scale: 0.9; transition-duration: var(--duration-fast); }
+  .web li.is-on .blob { background: var(--ink); scale: 1.35; }
+  .web li.is-on .label { text-decoration-color: var(--ink); }
+  /* The full picture is what the network fruits: a mushroom, bigger than any knot. */
+  .cap { flex: none; width: 2.4rem; height: 2.4rem; overflow: visible; stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; transition: scale var(--duration-slow) var(--spring); transform-origin: 50% 90%; }
+  .cap-top { fill: color-mix(in srgb, var(--c-soil) 55%, var(--ground)); }
+  .cap-stem { fill: var(--ground); }
+  .cap circle { fill: var(--ground); stroke-width: 1.2; }
+  .web button.fruit .label { font-size: var(--text-md); }
+  .web button.fruit:hover .cap { scale: 1.12; rotate: -4deg; }
+  .web li.is-on .cap { scale: 1.18; }
+  .web li.is-on .cap-top { fill: var(--c-soil); }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Alive at rest: every node breathes, a little out of step with the others. */
+    .blob { animation: breathe 3.4s ease-in-out calc(var(--i, 0) * -0.7s) infinite; }
+    /* The first time the network comes into focus, the nodes light up one after another. */
+    .web:global(.greet) .blob { animation: greet 700ms var(--easing) calc(var(--i, 0) * 140ms + 150ms) both, breathe 3.4s ease-in-out calc(var(--i, 0) * -0.7s) infinite; }
+    .web:global(.greet) .cap { animation: greet-cap 900ms var(--spring) 850ms both; }
+  }
+  @keyframes breathe { 50% { translate: 0 -1.5px; box-shadow: 3px 3px 0 color-mix(in srgb, var(--c-ochre) 45%, transparent); } }
+  @keyframes greet { 40% { background: var(--ink); scale: 1.5; } }
+  @keyframes greet-cap { 40% { scale: 1.25; rotate: -6deg; } }
   .note { margin: var(--space-1) 0 var(--space-2); line-height: 1.4; }
   /* Skills: a plain run of words without JS; with it, they sprout in the pockets of the web. */
   .sprouts { list-style: none; margin: 0 0 var(--space-4); padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-family: 'NectoMono', monospace; font-size: var(--text-sm); color: var(--ink-muted); }
@@ -268,16 +301,19 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
   :global(html.js) .sprouts { display: none; margin: 0; }
   :global(html.js) .web li:global(.is-on) .sprouts { display: block; }
   :global(html.js) .sprouts li {
-    position: absolute; translate: -50% -50%; white-space: nowrap; line-height: 1.2; text-shadow: none;
-    padding: 0.2em 0.6em; background: var(--ground); border: 1px dashed var(--c-moss); border-radius: 1em 0.8em 1.1em 0.7em;
+    /* A skill is a typed word at a thread's tip, a spore-dot beside it: no chip around it. */
+    position: absolute; translate: -50% -50%; white-space: nowrap; line-height: 1.2; color: var(--ink);
+    display: flex; align-items: center; gap: 0.35em;
     animation: sprout var(--duration-slow) var(--spring) calc(var(--i) * 60ms + 120ms) both;
   }
+  :global(html.js) .sprouts li::before { content: ''; width: 0.42em; height: 0.42em; border-radius: 50%; background: var(--c-moss); flex: none; }
   @keyframes sprout { from { opacity: 0; scale: 0.4; } }
   :global(html.js) .web { height: min(46dvh, 22rem); margin-bottom: 6.5rem; }
-  :global(html.js) .web svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  :global(html.js) .web > svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .web line { stroke: var(--c-soil); stroke-width: 1.5; stroke-dasharray: 2 5; vector-effect: non-scaling-stroke; stroke-linecap: round; transition: stroke var(--duration-slow) var(--easing), stroke-width var(--duration-slow) var(--easing); }
   .web line:global(.is-on) { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: none; }
-  :global(html.js) .web li > button { position: absolute; translate: -50% -50%; z-index: 1; }
+  :global(html.js) .web li > button { position: absolute; z-index: 1; flex-direction: column; gap: var(--space-1); translate: -50% calc(-0.525rem - var(--space-2)); }
+  :global(html.js) .web li > button.fruit { flex-direction: row-reverse; gap: var(--space-2); translate: calc(-100% + 1.2rem + var(--space-1)) -50%; }
   :global(html.js) .web li > .note { display: none; position: absolute; left: 0; right: 0; top: 100%; margin: var(--space-4) 0 0; font-size: var(--text-base); }
   :global(html.js) .web li:global(.is-on) > .note { display: block; animation: rise var(--duration-slow) var(--easing); }
 
@@ -396,7 +432,7 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
   :global(html.zoom) .layer + .layer { opacity: 0; } /* until the first frame runs, only the garden shows */
   /* Words sit on drawn things: a paper halo keeps them readable, like labels on a map. */
   :global(html.zoom) :is(.plate, .hud) { text-shadow: 0 0 2px var(--ground), 0 0 5px var(--ground), 0 0 9px var(--ground); }
-  :global(html.zoom) :is(.band, .web button) { text-shadow: none; }
+  :global(html.zoom) .band { text-shadow: none; }
   /* On the vine the descriptions sit over leaves: full ink, or the grey dissolves into the drawing on a phone. */
   :global(html.zoom) .tags { color: var(--ink); }
   :global(html.zoom) .hint { display: block; }
@@ -482,9 +518,13 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
       li.classList.toggle('is-on', on);
       li.querySelector('button')!.setAttribute('aria-pressed', String(on));
     });
-    lines.forEach((l) => l.classList.toggle('is-on', l.dataset.of === id || !!l.dataset.ends?.split(' ').includes(id)));
+    // The full picture lights the whole network; any other knot lights its own threads.
+    lines.forEach((l) => l.classList.toggle('is-on', l.dataset.of === id || (!!l.dataset.ends && (id === 'whole' || l.dataset.ends.split(' ').includes(id)))));
   }
-  knots.forEach((li) => li.querySelector('button')!.addEventListener('click', () => pick(li.dataset.knot!)));
+  knots.forEach((li) => li.querySelector('button')!.addEventListener('click', () => {
+    pick(li.dataset.knot!);
+    document.querySelector('#depth-2 [data-tip]')?.classList.add('is-done');
+  }));
   pick('meet');
 
   // The email line copies the address instead of opening a mail app; if the
@@ -506,7 +546,7 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
 
   // The strata's tip has done its job once a layer has been dug into.
   document.querySelector('.strata')?.addEventListener('click', (e) => {
-    if ((e.target as Element).closest('summary')) document.querySelector('[data-tip]')?.classList.add('is-done');
+    if ((e.target as Element).closest('summary')) document.querySelector('#depth-3 [data-tip]')?.classList.add('is-done');
   });
 
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -583,6 +623,7 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
       if (near !== active) {
         active = near;
         layers.forEach((el, i) => (el.inert = i !== active)); // only the depth in focus is reachable
+        if (active === 2) document.querySelector('.web')?.classList.add('greet'); // the nodes say hello, once
         marks.forEach((a, i) => (i === active ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
       }
     }
