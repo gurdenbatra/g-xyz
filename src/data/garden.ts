@@ -83,7 +83,7 @@ export const art: { kind: string; items: Spore[] }[] = [
 
 export const contact = [
   { label: 'gurden@darkmatterlabs.org', url: 'mailto:gurden@darkmatterlabs.org' },
-  { label: 'LinkedIn', url: 'https://www.linkedin.com/in/gurdenbatra' },
+  { label: 'LinkedIn', url: 'https://www.linkedin.com/in/gurden-batra/' },
   { label: 'GitHub', url: 'https://github.com/gurdenbatra' },
 ];
 
