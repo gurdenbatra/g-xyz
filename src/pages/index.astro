@@ -122,7 +122,6 @@ const person = {
         <div class="plate">
           <h2 id="h-2">How I work</h2>
           <p class="lede">{myceliumLede}</p>
-          <p class="lede tip" data-tip>Tap a node to see what grows from it.</p>
           <div class="web">
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               {threads.map(([a, b]) => (
@@ -153,7 +152,6 @@ const person = {
       <section class="layer" id="depth-3" aria-labelledby="h-3">
         <div class="plate">
           <h2 id="h-3">My story</h2>
-          <p class="lede tip" data-tip>Tap a layer to dig in.</p>
           <div class="strata">
             {origin.map((o, i) => (
               <details name="strata" open={i === 0} class={`band band--${i}`} style={`--tex:${TEXTURES[i]}`}>
@@ -344,8 +342,6 @@ const person = {
   .dig::before, .dig::after { content: ''; position: absolute; left: 0; right: 0; top: calc(50% - 0.75px); height: 1.5px; background: currentColor; border-radius: 1px; transition: rotate var(--duration-slow) var(--spring); }
   .dig::after { rotate: 90deg; }
   .band[open] .dig::after { rotate: 0deg; }
-  .tip { font-family: 'NectoMono', monospace; font-size: var(--text-sm); transition: opacity var(--duration-slow) var(--easing); }
-  .tip:global(.is-done) { opacity: 0; }
   .years { font-size: var(--text-sm); }
   .what { margin: 0; font-size: var(--text-sm); }
   .story { margin: var(--space-1) 0 0; padding-bottom: var(--space-4); line-height: 1.4; }
@@ -448,7 +444,7 @@ const person = {
   :global(html.zoom) :is(.plate, .hud) { text-shadow: 0 0 2px var(--ground), 0 0 5px var(--ground), 0 0 9px var(--ground); }
   :global(html.zoom) .band { text-shadow: none; }
   /* Over the network the words need more paper around them than elsewhere: the threads must never cut a letter. */
-  :global(html.zoom) #depth-2 :is(.lede, .tip, .label, .sprouts, .note) { text-shadow: 0 0 2px var(--ground), 0 0 4px var(--ground), 0 0 7px var(--ground), 0 0 11px var(--ground), 0 0 16px var(--ground); }
+  :global(html.zoom) #depth-2 :is(.lede, .label, .sprouts, .note) { text-shadow: 0 0 2px var(--ground), 0 0 4px var(--ground), 0 0 7px var(--ground), 0 0 11px var(--ground), 0 0 16px var(--ground); }
   /* On the vine the descriptions sit over leaves: full ink, or the grey dissolves into the drawing on a phone. */
   :global(html.zoom) .tags { color: var(--ink); }
   :global(html.zoom) .hint { display: block; }
@@ -537,10 +533,7 @@ const person = {
     // The full picture lights the whole network; any other knot lights its own threads.
     lines.forEach((l) => l.classList.toggle('is-on', l.dataset.of === id || (!!l.dataset.ends && (id === 'whole' || l.dataset.ends.split(' ').includes(id)))));
   }
-  knots.forEach((li) => li.querySelector('button')!.addEventListener('click', () => {
-    pick(li.dataset.knot!);
-    document.querySelector('#depth-2 [data-tip]')?.classList.add('is-done');
-  }));
+  knots.forEach((li) => li.querySelector('button')!.addEventListener('click', () => pick(li.dataset.knot!)));
   pick('meet');
 
   // The email line copies the address instead of opening a mail app; if the
@@ -558,11 +551,6 @@ const person = {
     } catch {
       window.location.href = link.href;
     }
-  });
-
-  // The strata's tip has done its job once a layer has been dug into.
-  document.querySelector('.strata')?.addEventListener('click', (e) => {
-    if ((e.target as Element).closest('summary')) document.querySelector('#depth-3 [data-tip]')?.classList.add('is-done');
   });
 
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
