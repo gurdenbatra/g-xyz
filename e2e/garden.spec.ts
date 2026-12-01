@@ -107,7 +107,11 @@ test.describe('Garden microscope', () => {
     await expect(page.getByText('prompt craft')).toBeHidden();
     await depth(page, 3);
     await expect(page.locator('#depth-3')).toHaveCSS('opacity', '1', { timeout: 4000 });
+    // a soil profile: horizon letters O to R, and a tip that leaves once a layer is dug into
+    await expect(page.locator('#depth-3 .hz')).toHaveText(['O', 'A', 'B', 'C', 'R']);
+    await expect(page.getByText('Tap a layer to dig in.')).toHaveCSS('opacity', '1');
     await page.getByText('Delhi', { exact: true }).click();
+    await expect(page.getByText('Tap a layer to dig in.')).toHaveCSS('opacity', '0');
     await expect(page.getByText(/Logo turtle, then C\+\+/)).toBeVisible();
     await expect(page.getByText(/Medulla is the room/)).toBeHidden(); // one city open at a time
   });

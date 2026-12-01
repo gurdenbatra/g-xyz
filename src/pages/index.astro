@@ -30,6 +30,26 @@ const roots = projects.some((p) => p.ground) ? [-62, -44, -27, -12, 5].map((dx, 
 const SLOTS = [{ x: 26, y: 27 }, { x: 74, y: 27 }, { x: 26, y: 62 }, { x: 74, y: 62 }, { x: 50, y: 10 }];
 const knot = (id: string) => knots.find((k) => k.id === id)!;
 
+// Strata: a soil profile, one horizon per city. Living things are inked (roots),
+// mineral things are typed (stones, bedrock), each as a small tile repeated under the words.
+const svg = (w: number, h: number, body: string) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'>${body}</svg>`)}")`;
+const seeded = (n: number) => () => ((n = (n * 16807) % 2147483647) - 1) / 2147483646;
+const rootTile = (r: () => number, n: number, deep: number, ink: string, a: number) => svg(150, 110, Array.from({ length: n }, () => {
+  let x = r() * 150, y = 0, d = `M${x.toFixed(1)} 0`;
+  const len = 4 + Math.floor(r() * deep);
+  for (let k = 0; k < len; k++) { x += (r() - 0.5) * 12; y += 6 + r() * 7; d += ` L${x.toFixed(1)} ${y.toFixed(1)}`; }
+  return `<path d='${d}' fill='none' stroke='${ink}' stroke-opacity='${a}' stroke-width='1' stroke-linecap='round'/>`;
+}).join(''));
+const typedTile = (r: () => number, chars: string, n: number, ink: string, a: number) => svg(140, 90, Array.from({ length: n }, () =>
+  `<text x='${(r() * 140).toFixed(0)}' y='${(8 + r() * 82).toFixed(0)}' font-family='monospace' font-size='${(9 + r() * 6).toFixed(0)}' fill='${ink}' fill-opacity='${a}'>${chars[Math.floor(r() * chars.length)]}</text>`).join(''));
+const HORIZONS = [
+  { hz: 'O', name: 'organic', tex: 'none' },
+  { hz: 'A', name: 'topsoil', tex: rootTile(seeded(7), 9, 9, '#f1e8d0', 0.22) },
+  { hz: 'B', name: 'subsoil', tex: rootTile(seeded(11), 4, 5, '#3a2a1c', 0.3) },
+  { hz: 'C', name: 'substratum', tex: typedTile(seeded(5), 'oO0o.', 10, '#7a5a35', 0.26) },
+  { hz: 'R', name: 'bedrock', tex: typedTile(seeded(3), '#%@&', 34, '#3e3d3a', 0.36) },
+];
+
 // Spores: every art piece is an unlabelled grain adrift in the dish. A jittered
 // 4×4 grid keeps them apart; (i * 5) % 16 visits the cells in a scattered order.
 const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k }))).map((s, i) => {
@@ -113,10 +133,11 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
       <section class="layer" id="depth-3" aria-labelledby="h-3">
         <div class="plate">
           <h2 id="h-3">My story</h2>
+          <p class="lede tip" data-tip>Tap a layer to dig in.</p>
           <div class="strata">
             {origin.map((o, i) => (
-              <details name="strata" open={i === 0} class={`band band--${i}`}>
-                <summary><span class="name">{o.place}</span><span class="years">{o.years}</span></summary>
+              <details name="strata" open={i === 0} class={`band band--${i}`} style={`--tex:${HORIZONS[i].tex}`}>
+                <summary><span class="hz" title={`${HORIZONS[i].hz} horizon, ${HORIZONS[i].name}`}>{HORIZONS[i].hz}</span><span class="name">{o.place}</span><span class="years">{o.years}</span><span class="dig" aria-hidden="true"></span></summary>
                 <div class="soil"><p class="what">{o.what}</p><p class="story">{o.story}</p></div>
               </details>
             ))}
@@ -262,9 +283,19 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
 
   /* ×1,000: soil laid down in bands, oldest at the bottom. Fixed colours: earth
      doesn't change with the theme, and each pairing clears WCAG AA. */
-  .band { color: #1a1a1a; padding: 0 var(--space-4); margin-top: -6px; }
-  .band summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); padding: var(--space-3) 0; }
+  .band { color: #1a1a1a; padding: 0 var(--space-4); margin-top: -6px; background-image: var(--tex); background-repeat: repeat; }
+  .band summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: var(--space-3); padding: var(--space-3) 0; }
   .band summary::-webkit-details-marker { display: none; }
+  .band .name { margin-right: auto; }
+  /* The horizon letter a soil scientist would write in the margin: O, A, B, C, R. */
+  .hz { font-family: 'NectoMono', monospace; font-size: 0.75rem; width: 1.1em; opacity: 0.8; }
+  /* A drawn plus that folds into a minus: says "this opens" without a word. */
+  .dig { position: relative; width: 0.8rem; height: 0.8rem; align-self: center; flex: none; }
+  .dig::before, .dig::after { content: ''; position: absolute; left: 0; right: 0; top: calc(50% - 0.75px); height: 1.5px; background: currentColor; border-radius: 1px; transition: rotate var(--duration-slow) var(--spring); }
+  .dig::after { rotate: 90deg; }
+  .band[open] .dig::after { rotate: 0deg; }
+  .tip { font-family: 'NectoMono', monospace; font-size: var(--text-sm); transition: opacity var(--duration-slow) var(--easing); }
+  .tip:global(.is-done) { opacity: 0; }
   .years { font-size: var(--text-sm); }
   .what { margin: 0; font-size: var(--text-sm); }
   .story { margin: var(--space-1) 0 0; padding-bottom: var(--space-4); line-height: 1.4; }
@@ -283,11 +314,15 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
   .band { transition: translate var(--duration-slow) var(--spring); }
   .band:not([open]):hover { translate: 0 -3px; }
   .band:not([open]) summary:hover .name { letter-spacing: 0.02em; }
-  .band--0 { background: color-mix(in srgb, #f1e8d0 84%, #8a4f2e); border-radius: 46% 54% 0 0 / 12px 9px 0 0; margin-top: 0; }
-  .band--1 { background: color-mix(in srgb, #f1e8d0 66%, #8a4f2e); border-radius: 30% 70% 0 0 / 9px 13px 0 0; margin-inline: -4px 6px; }
-  .band--2 { background: color-mix(in srgb, #f1e8d0 48%, #8a4f2e); border-radius: 62% 38% 0 0 / 13px 8px 0 0; margin-inline: 5px -5px; }
-  .band--3 { background: color-mix(in srgb, #8a4f2e 85%, #1a1a1a); color: #f1e8d0; border-radius: 40% 60% 0 0 / 8px 12px 0 0; margin-inline: -6px 3px; }
-  .band--4 { background: color-mix(in srgb, #8a4f2e 62%, #1a1a1a); color: #f1e8d0; border-radius: 55% 45% 6px 6px / 12px 10px 6px 6px; margin-inline: 2px -3px; }
+  /* Coloured after a real soil profile: dark humus and topsoil, red-brown subsoil, pale substratum, grey bedrock. */
+  .band--0 { background-color: #2e2219; color: #f1e8d0; border-radius: 46% 54% 0 0 / 12px 9px 0 0; margin-top: 0; }
+  .band--1 { background-color: #5b4532; color: #f1e8d0; border-radius: 30% 70% 0 0 / 9px 13px 0 0; margin-inline: -4px 6px; }
+  .band--2 { background-color: #c08d66; border-radius: 62% 38% 0 0 / 13px 8px 0 0; margin-inline: 5px -5px; }
+  .band--3 { background-color: #e4d1a8; border-radius: 40% 60% 0 0 / 8px 12px 0 0; margin-inline: -6px 3px; }
+  .band--4 { background-color: #94918a; border-radius: 55% 45% 6px 6px / 12px 10px 6px 6px; margin-inline: 2px -3px; }
+  /* Grass on top of the profile, inked like everything alive. */
+  .strata { position: relative; padding-top: 0.9rem; }
+  .strata::before { content: ''; position: absolute; left: 3%; right: 3%; top: 0; height: 18px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='18'%3E%3Cpath d='M1.5 18q-1.1 -4.6 -3.6 -9.1M5.8 18q-1.2 -4.2 -3.9 -8.4M10.1 18q0.8 -7.6 2.7 -15.3M16.0 18q0.1 -4.5 0.3 -9.0M19.8 18q-1.1 -4.3 -3.5 -8.6M23.2 18q0.9 -7.7 3.0 -15.3M29.4 18q-0.8 -7.1 -2.8 -14.2M33.3 18q0.6 -6.3 2.1 -12.6M39.6 18q-1.1 -7.5 -3.7 -14.9M44.8 18q0.0 -6.5 0.1 -13.0M48.1 18q-1.1 -5.6 -3.7 -11.3M54.8 18q0.1 -7.4 0.4 -14.8M58.7 18q0.2 -7.6 0.7 -15.2M65.2 18q0.0 -7.3 0.1 -14.6M69.5 18q-0.2 -6.2 -0.6 -12.4M72.8 18q0.8 -4.9 2.8 -9.7M75.4 18q0.3 -3.7 1.1 -7.4M79.2 18q-0.1 -5.9 -0.3 -11.8M83.3 18q-0.8 -8.0 -2.7 -16.0M87.6 18q0.4 -4.4 1.2 -8.8M91.4 18q0.7 -5.1 2.2 -10.2M95.3 18q1.1 -6.0 3.6 -12.0M98.3 18q-0.7 -3.8 -2.4 -7.6M104.2 18q-0.7 -6.3 -2.4 -12.5M108.2 18q-0.1 -4.3 -0.4 -8.6M110.9 18q1.1 -6.6 3.6 -13.3M117.7 18q1.2 -6.8 4.1 -13.6M120.3 18q1.3 -4.8 4.2 -9.6M126.2 18q1.2 -5.3 4.0 -10.7M131.5 18q-0.6 -7.2 -1.9 -14.4M134.9 18q-1.0 -5.5 -3.3 -11.0M139.1 18q-0.5 -7.8 -1.5 -15.7M141.7 18q-0.9 -3.7 -3.0 -7.4M147.7 18q-0.6 -5.1 -1.9 -10.3M150.6 18q-0.2 -7.9 -0.7 -15.8M154.1 18q-1.2 -3.8 -4.0 -7.5M157.3 18q-0.9 -6.5 -3.2 -13.1' fill='none' stroke='%235A7A4A' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x bottom / 160px 18px; }
 
   /* ×10,000: plain page = a list of titles; microscope = unlabelled grains adrift. */
   .alias { font-family: 'NectoMono', monospace; font-size: var(--text-sm); letter-spacing: 0.12em; color: var(--ink-muted); margin: 0 0 var(--space-3); }
@@ -467,6 +502,11 @@ const grains = art.flatMap((g, k) => g.items.map((s) => ({ ...s, kind: g.kind, k
     } catch {
       window.location.href = link.href;
     }
+  });
+
+  // The strata's tip has done its job once a layer has been dug into.
+  document.querySelector('.strata')?.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('summary')) document.querySelector('[data-tip]')?.classList.add('is-done');
   });
 
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
