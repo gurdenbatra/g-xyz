@@ -738,7 +738,7 @@ const person = {
       // It is judged only after a 2.5 s warm-up, since every load starts with slow frames while fonts and
       // scripts settle, and only when most of a 1.5 s stretch is slow: one hiccup never thins the garden.
       if (!mood.lite && active === 0 && now > warm) {
-        seenT += dt; if (dt > 0.025) slowT += dt;
+        seenT += dt; if (dt > 0.045) slowT += dt; // under ~22 fps: a 30 fps cap (iPhone Low Power Mode) is not slow
         if (seenT > 1.5) { if (slowT / seenT > 0.8) { mood.lite = true; root.dataset.lite = ''; } slowT = seenT = 0; }
       }
       last = now;

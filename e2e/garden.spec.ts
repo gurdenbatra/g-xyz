@@ -206,6 +206,16 @@ test.describe('Garden microscope', () => {
     await expect(page.locator('html')).not.toHaveAttribute('data-lite', '');
   });
 
+  test('a phone capped at 30 fps (Low Power Mode) keeps the full garden', async ({ page }) => {
+    await page.addInitScript(() => { // steady 33 ms frames, as iOS Low Power Mode gives
+      const raf = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = (cb) => raf(() => raf(cb)); // every other 60 Hz frame
+    });
+    await page.goto('/');
+    await page.waitForTimeout(5500);
+    await expect(page.locator('html')).not.toHaveAttribute('data-lite', '');
+  });
+
   test('the shader behind the drawing compiles and runs without errors', async ({ page }) => {
     const errors: string[] = [];
     page.on('console', (m) => { if ((m.type() === 'error' || /WebGL|GLSL/i.test(m.text())) && !/GL Driver Message .*Performance/.test(m.text())) errors.push(m.text()); }); // driver performance notes are the test machine's, not ours
