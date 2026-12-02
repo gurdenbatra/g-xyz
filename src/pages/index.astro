@@ -302,7 +302,7 @@ const person = {
   :global(html.zoom) .slide { grid-area: 1 / 1; margin: 0; opacity: 0; translate: 0 0.3rem; transition: opacity var(--duration-slow) var(--easing), translate var(--duration-slow) var(--easing); }
   :global(html.zoom) .slide:global(.is-on) { opacity: 1; translate: 0 0; transition-delay: 120ms; }
   /* A slide with no picture, in a story that has pictures, becomes a title card: larger words, centred in the space. */
-  :global(html.zoom) .slides:has(img) .slide:not(:has(img)) { align-self: center; font-family: 'MaziusDisplay', serif; font-weight: 700; font-size: var(--text-md); line-height: 1.2; }
+  :global(html.zoom) .slides:has(img) .slide:not(:has(img)) { align-self: center; padding-inline: var(--space-1); font-family: 'MaziusDisplay', serif; font-weight: 700; font-size: clamp(1.3rem, 5.6vw, 1.6rem); line-height: 1.18; }
   .slide img:not([src]) { visibility: hidden; } /* holds its place until the story is first opened */
   :global(html.zoom) .beats { display: flex; gap: 4px; margin-top: var(--space-3); }
   .beats i { flex: 1; height: 2px; border-radius: 1px; background: var(--ink-faint); overflow: hidden; }
@@ -416,6 +416,9 @@ const person = {
   .band--2 { background-color: #d2a37c; border-radius: 62% 38% 0 0 / 13px 8px 0 0; margin-inline: 5px -5px; }
   .band--3 { background-color: #e4d1a8; border-radius: 40% 60% 0 0 / 8px 12px 0 0; margin-inline: -6px 3px; }
   .band--4 { background-color: #b7b4ad; border-radius: 55% 45% 6px 6px / 12px 10px 6px 6px; margin-inline: 2px -3px; }
+  /* At night the pale sand and rock would outshine the present, at the top: a shade deeper, still over 7:1 with their ink. */
+  :global(html[data-daytime='night']) .band--3 { background-color: #c4ae84; }
+  :global(html[data-daytime='night']) .band--4 { background-color: #aaa7a0; }
   /* Grass on top of the profile, inked like everything alive. */
   .strata { position: relative; padding-top: 0.9rem; }
   .strata::before { content: ''; position: absolute; left: 3%; right: 3%; top: 0; height: 18px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='18'%3E%3Cpath d='M1.5 18q-1.1 -4.6 -3.6 -9.1M5.8 18q-1.2 -4.2 -3.9 -8.4M10.1 18q0.8 -7.6 2.7 -15.3M16.0 18q0.1 -4.5 0.3 -9.0M19.8 18q-1.1 -4.3 -3.5 -8.6M23.2 18q0.9 -7.7 3.0 -15.3M29.4 18q-0.8 -7.1 -2.8 -14.2M33.3 18q0.6 -6.3 2.1 -12.6M39.6 18q-1.1 -7.5 -3.7 -14.9M44.8 18q0.0 -6.5 0.1 -13.0M48.1 18q-1.1 -5.6 -3.7 -11.3M54.8 18q0.1 -7.4 0.4 -14.8M58.7 18q0.2 -7.6 0.7 -15.2M65.2 18q0.0 -7.3 0.1 -14.6M69.5 18q-0.2 -6.2 -0.6 -12.4M72.8 18q0.8 -4.9 2.8 -9.7M75.4 18q0.3 -3.7 1.1 -7.4M79.2 18q-0.1 -5.9 -0.3 -11.8M83.3 18q-0.8 -8.0 -2.7 -16.0M87.6 18q0.4 -4.4 1.2 -8.8M91.4 18q0.7 -5.1 2.2 -10.2M95.3 18q1.1 -6.0 3.6 -12.0M98.3 18q-0.7 -3.8 -2.4 -7.6M104.2 18q-0.7 -6.3 -2.4 -12.5M108.2 18q-0.1 -4.3 -0.4 -8.6M110.9 18q1.1 -6.6 3.6 -13.3M117.7 18q1.2 -6.8 4.1 -13.6M120.3 18q1.3 -4.8 4.2 -9.6M126.2 18q1.2 -5.3 4.0 -10.7M131.5 18q-0.6 -7.2 -1.9 -14.4M134.9 18q-1.0 -5.5 -3.3 -11.0M139.1 18q-0.5 -7.8 -1.5 -15.7M141.7 18q-0.9 -3.7 -3.0 -7.4M147.7 18q-0.6 -5.1 -1.9 -10.3M150.6 18q-0.2 -7.9 -0.7 -15.8M154.1 18q-1.2 -3.8 -4.0 -7.5M157.3 18q-0.9 -6.5 -3.2 -13.1' fill='none' stroke='%235A7A4A' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x bottom / 160px 18px; }
@@ -562,6 +565,10 @@ const person = {
   @media (max-height: 700px), (max-width: 480px) { /* every phone, whatever its toolbars leave */
     :global(html.js) .sprouts li { font-size: 0.6875rem; max-width: 6.8rem; }
     /* On a phone the story opens in the middle of the screen, wherever its project sits. (The layer is transformed, so "fixed" means fixed to the stage.) */
+    /* With a story open on a phone, everything else on the vine steps back (and stops taking taps), so the card reads alone. */
+    @media (hover: none) { /* touch only: with a mouse, hovering opens stories, and the names must stay clickable */
+      :global(html.zoom) #depth-1 .vine:has(button[aria-expanded='true']) > svg, :global(html.zoom) #depth-1 .vine:has(button[aria-expanded='true']) li > :not(.tale) { opacity: 0.15; pointer-events: none; transition: opacity var(--duration-base) var(--easing); }
+    }
     :global(html.zoom) #depth-1 .tale { position: fixed; inset: auto; left: 50%; top: 50%; right: auto; bottom: auto; width: min(21rem, 88vw); translate: -50% -50%; rotate: 0deg; transform-origin: 50% 50%; }
     .vine li { width: 74%; } /* wider columns: fewer wrapped lines, so all five projects fit */
     .role { font-size: 0.6875rem; margin-top: 0; }
@@ -709,7 +716,7 @@ const person = {
     let pal = readPalette();
 
     let dark = mood.night ? 1 : 0; // eased, so the shader's light turns over with the page's colours
-    let slow = 0; // seconds the garden has spent under ~40fps
+    let slowT = 0, seenT = 0, warm = performance.now() + 2500; // slow-frame time, frame time watched, and when watching may start
     let w = 0, h = 0, raw = 0, active = -1, last = performance.now(), shownP = -1, shownMag = '';
     const span = () => (main.offsetHeight - window.innerHeight) / (DEPTHS - 1);
     const target = () => window.scrollY / span();
@@ -722,13 +729,18 @@ const person = {
       shownP = -1;
     }
 
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { warm = performance.now() + 1000; slowT = seenT = 0; } }); // coming back to the tab is a hiccup too
     function frame(now: number) {
       requestAnimationFrame(frame);
       if (document.hidden) return;
       const dt = Math.min(0.1, (now - last) / 1000);
-      // A phone that cannot draw the full garden gets a thinner one, for good: after half a
-      // second of slow frames in the garden it switches and never switches back (no flicker).
-      if (!mood.lite && active === 0) { slow = dt > 0.025 ? slow + dt : 0; if (slow > 0.5) { mood.lite = true; root.dataset.lite = ''; } }
+      // A phone that cannot draw the full garden gets a thinner one, for good (no flicker back).
+      // It is judged only after a 2.5 s warm-up, since every load starts with slow frames while fonts and
+      // scripts settle, and only when most of a 1.5 s stretch is slow: one hiccup never thins the garden.
+      if (!mood.lite && active === 0 && now > warm) {
+        seenT += dt; if (dt > 0.025) slowT += dt;
+        if (seenT > 1.5) { if (slowT / seenT > 0.8) { mood.lite = true; root.dataset.lite = ''; } slowT = seenT = 0; }
+      }
       last = now;
       raw += (target() - raw) * (1 - Math.exp(-dt * 9)); // time-based ease: same feel at 60 and 120Hz
       if (Math.abs(target() - raw) < 0.0005) raw = target();

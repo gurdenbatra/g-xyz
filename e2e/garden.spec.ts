@@ -199,6 +199,13 @@ test.describe('Garden microscope', () => {
     await expect(page.locator('[data-mag]')).toHaveText('×10,000');
   });
 
+  test('a refresh keeps the full garden: start-up frames do not count as a slow phone', async ({ page }) => {
+    await page.goto('/');
+    await page.reload(); // the reported bug: slow first frames after a refresh thinned the garden for good
+    await page.waitForTimeout(4500);
+    await expect(page.locator('html')).not.toHaveAttribute('data-lite', '');
+  });
+
   test('the shader behind the drawing compiles and runs without errors', async ({ page }) => {
     const errors: string[] = [];
     page.on('console', (m) => { if ((m.type() === 'error' || /WebGL|GLSL/i.test(m.text())) && !/GL Driver Message .*Performance/.test(m.text())) errors.push(m.text()); }); // driver performance notes are the test machine's, not ours
