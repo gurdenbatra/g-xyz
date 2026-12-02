@@ -49,10 +49,10 @@ export const projects: Project[] = [
 // Two root systems, code and design, and what grows where they meet.
 // Each knot is one short part of the story; the threads show what feeds what.
 // `grows` are the skills that sprout when a knot is opened, one per pocket of the web (at most six; long ones wrap).
-export interface Knot { id: string; name: string; x: number; y: number; note: string; grows: string[] }
+export interface Knot { id: string; name: string; x: number; y: number; note?: string; grows: string[] }
 export const knots: Knot[] = [
-  { id: 'code', name: 'Code', x: 17, y: 10, note: 'It started with a family computer I was allowed to break, and a Logo turtle. Then computer science at Georgia Tech and shipping web and mobile apps in San Francisco.', grows: ['full stack development', 'modern web frameworks', 'data analysis and viz', 'automation scripts', 'mobile apps'] },
-  { id: 'design', name: 'Design', x: 80, y: 10, note: 'I left tech to learn it properly: a brand studio in Delhi, New Media at Aalto, service design at Fjord. Research, narrative, visuals, sound and video.', grows: ['service design', 'design research', 'brand, visuals', 'sound, video', 'narrative'] },
+  { id: 'code', name: 'Code', x: 17, y: 10, grows: ['full stack development', 'modern web frameworks', 'data analysis and viz', 'automation scripts', 'mobile apps'] },
+  { id: 'design', name: 'Design', x: 80, y: 10, grows: ['service design', 'design research', 'brand, visuals', 'sound, video', 'narrative'] },
   { id: 'meet', name: 'Where they meet', x: 50, y: 44, note: 'An idea can go from a sketch to something people use without getting lost on the way.', grows: ['prototyping', 'creative tech', 'design systems', 'product strategy'] },
   { id: 'ai', name: 'AI in the loop', x: 27, y: 71, note: 'I keep up with the newest AI tools and workflows and build with them every day. The stack matters less now. Knowing what is worth building matters more.', grows: ['LLM systems', 'prompt craft', 'AI workflows', 'agent harness', 'agents'] },
   { id: 'whole', name: 'The full picture', x: 70, y: 96, note: 'At Dark Matter Labs I was the first coder in. Six years on I carry projects from the grant application to production: strategy, budgets, team and delivery.', grows: ['tech strategy', 'interaction design', 'financial planning', 'partnerships', 'new media', 'project lead and management'] },

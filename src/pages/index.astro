@@ -146,7 +146,7 @@ const person = {
                       : <span class="blob" aria-hidden="true"></span>}
                     <span class="label">{k.name}</span>
                   </button>
-                  <p class="note">{k.note}</p>
+                  {k.note && <p class="note">{k.note}</p>}
                   <ul class="sprouts" role="list" aria-label={`${k.name}: skills`}>
                     {k.grows.map((g, i) => <li style={`left:${SLOTS[i].x}%;top:${SLOTS[i].y}%;--i:${i}`}>{g}</li>)}
                   </ul>

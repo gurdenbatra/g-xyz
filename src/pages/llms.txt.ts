@@ -14,7 +14,7 @@ export const GET: APIRoute = () => {
     ...projects.map((p) => `- [${p.name}](${p.project}): ${p.what}. Role: ${p.role}. ${p.story.map((s) => s.text).join(' ')}${p.writeup ? ` Write-up: ${p.writeup}` : ''}`),
     '',
     '## How I work',
-    ...knots.map((k) => `- ${k.name}: ${k.note} Skills: ${k.grows.join(', ')}.`),
+    ...knots.map((k) => `- ${k.name}:${k.note ? ` ${k.note}` : ''} Skills: ${k.grows.join(', ')}.`),
     '',
     '## My story',
     ...origin.map((o) => `- ${o.place} (${o.years}): ${o.what}. ${o.story}`),
