@@ -66,6 +66,11 @@ test.describe('Garden microscope', () => {
     await expect(page.locator('#story-0')).toBeVisible();
     await expect(page.locator('#story-0 .slide.is-on')).toHaveText(/Documents die in folders/);
     await expect(page.locator('#story-0 .slide.is-on')).toHaveText(/You talk to it/, { timeout: 7000 }); // it moves on by itself, unhurried
+    await page.locator('#story-0').click(); // a fast reader taps the card to move on
+    await expect(page.locator('#story-0 .slide.is-on')).toHaveText(/I own its strategy/);
+    await expect(dino).toHaveAttribute('aria-expanded', 'true'); // tapping the card does not close it
+    await dino.press('ArrowLeft');
+    await expect(page.locator('#story-0 .slide.is-on')).toHaveText(/You talk to it/);
     await page.mouse.click(5, 300);
     await expect(page.locator('#story-0')).toBeHidden();
     await expect(page.locator('#depth-1 .role')).toHaveText(['strategic owner, coder, designer', 'tech and comms lead', 'tech and strategic lead', 'tech lead', 'tech and comms']);
@@ -121,9 +126,17 @@ test.describe('Garden microscope', () => {
     await expect(page.locator('.web line[data-ends].is-on')).toHaveCount(await page.locator('.web line[data-ends]').count());
     await depth(page, 3);
     await expect(page.locator('#depth-3')).toHaveCSS('opacity', '1', { timeout: 4000 });
-    await expect(page.getByText(/Tap a/)).toHaveCount(0); // no instructions: the plus marks and the greeting say it
+    await expect(page.getByText(/Tap a/)).toHaveCount(0);
+    // every soil layer clears AAA contrast (7:1), not just AA
+    const ratios = await page.locator('.band').evaluateAll((bands) => bands.map((b) => {
+      const rgb = (c: string) => c.match(/\d+/g)!.slice(0, 3).map(Number);
+      const lum = (c: number[]) => c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+      const cs = getComputedStyle(b), [x, y] = [lum(rgb(cs.color)), lum(rgb(cs.backgroundColor))].sort((m, n) => n - m);
+      return (x + 0.05) / (y + 0.05);
+    }));
+    for (const r of ratios) expect(r).toBeGreaterThanOrEqual(7); // no instructions: the plus marks and the greeting say it
     await page.getByText('Delhi', { exact: true }).click();
-    await expect(page.getByText(/my first C\+\+ program/)).toBeVisible();
+    await expect(page.getByText(/my first program in C\+\+/)).toBeVisible();
     await expect(page.getByText(/keeping the Medulla space thriving/)).toBeHidden(); // one city open at a time
   });
 
