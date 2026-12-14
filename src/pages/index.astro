@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { intro, projects, knots, threads, origin, alias, art, contact, depths } from '../data/garden';
+import { thread, pathD } from '../lib/weave';
 
 // The vine in "what's growing": it weaves down the screen and each project
 // sits in one of its bends. Coordinates are % of the list box.
@@ -132,8 +133,12 @@ const person = {
           <h2 id="h-2">How I work</h2>
           <div class="web">
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              {threads.map(([a, b]) => (
-                <line x1={knot(a).x} y1={knot(a).y} x2={knot(b).x} y2={knot(b).y} data-ends={`${a} ${b}`} />
+              {threads.map(([a, b], k) => (
+                <>
+                  <path class="thread" d={pathD(thread(knot(a), knot(b), k, 0))} data-ends={`${a} ${b}`} data-k={k} />
+                  <path class="twine" d={pathD(thread(knot(a), knot(b), k, 0, true))} data-ends={`${a} ${b}`} data-k={k} />
+                  {[0, 1].map((dir) => <line class="pulse" x1={knot(a).x} y1={knot(a).y} x2={knot(a).x} y2={knot(a).y} data-ends={`${a} ${b}`} data-k={k} data-dir={dir} />)}
+                </>
               ))}
               {knots.flatMap((k) => k.grows.map((_, i) => <line class="hypha" x1={k.x} y1={k.y} x2={SLOTS[i].x} y2={SLOTS[i].y} data-of={k.id} style={`--i:${i}`} />))}
             </svg>
@@ -369,9 +374,17 @@ const person = {
   :global(html.js) .sprouts li::before { content: ''; width: 0.42em; height: 0.42em; border-radius: 50%; background: var(--c-moss); flex: none; }
   @keyframes sprout { from { opacity: 0; scale: 0.4; } }
   :global(html.js) .web { height: min(46dvh, 22rem); margin-bottom: 6.5rem; }
-  :global(html.js) .web > svg { opacity: 0.5; display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .web line { stroke: var(--c-soil); stroke-width: 1.5; stroke-dasharray: 2 5; vector-effect: non-scaling-stroke; stroke-linecap: round; transition: stroke var(--duration-slow) var(--easing), stroke-width var(--duration-slow) var(--easing); }
-  .web line:global(.is-on) { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: none; }
+  :global(html.js) .web > svg { opacity: 0.8; display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .web :is(line, path) { fill: none; stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linecap: round; transition: stroke var(--duration-slow) var(--easing), stroke-width var(--duration-slow) var(--easing), opacity var(--duration-slow) var(--easing); }
+  /* Threads are hyphae, not wires: a soft cord bowed to one side, a finer strand twined round it. Lit, they turn green, never hard ink. */
+  .web .thread { stroke: var(--c-soil); stroke-width: 1.3; opacity: 0.7; }
+  .web .twine { stroke: var(--c-moss); stroke-width: 0.8; opacity: 0.55; }
+  .web .thread:global(.is-on) { stroke: var(--c-moss); stroke-width: 2; opacity: 1; }
+  .web .twine:global(.is-on) { stroke: var(--c-ochre); stroke-width: 1.2; opacity: 1; }
+  /* Signals running along every thread, both ways: each a dot (a zero-length line with a round cap). */
+  .web .pulse { display: none; stroke: var(--c-moss); stroke-width: 4; transition: none; }
+  :global(html.zoom) .web .pulse { display: inline; }
+  .web .pulse:global(.is-on) { stroke: var(--c-ochre); stroke-width: 5; }
   :global(html.js) .web li > button { position: absolute; z-index: 1; flex-direction: column; gap: var(--space-1); translate: -50% calc(-0.525rem - var(--space-2)); }
   /* The middle and the bottom knots keep their names beside them, leaving room for the skills and the note. */
   :global(html.js) .web li > button.fruit { flex-direction: row; gap: var(--space-2); translate: calc(-1.2rem - var(--space-1)) -50%; }
@@ -604,6 +617,7 @@ const person = {
 
 <script>
   import { DEPTHS, focus, layerState, magnification } from '../lib/zoom';
+  import { at, drift, pathD, thread, type Pt } from '../lib/weave';
   import { paint, peek, poke, reticle, skyAt, type Palette, type Mood } from '../lib/scene';
   import { createLens } from '../lib/lens';
 
@@ -623,7 +637,7 @@ const person = {
 
   // Mycelium: tapping a knot shows its note and lights the threads that touch it.
   const knots = [...document.querySelectorAll<HTMLElement>('[data-knot]')];
-  const lines = [...document.querySelectorAll<SVGLineElement>('.web line')];
+  const lines = [...document.querySelectorAll<SVGElement>('.web [data-ends], .web .hypha')];
   function pick(id: string) {
     knots.forEach((li) => {
       const on = li.dataset.knot === id;
@@ -771,6 +785,7 @@ const person = {
         paint(i, ctx, w, h, t, pal, mood);
         ctx.restore();
       });
+      if (layerState(p, 2).opacity) weave(t);
       reticle(ctx, w, h, raw, pal);
 
       const m = '×' + magnification(p).toLocaleString('en');
@@ -782,6 +797,28 @@ const person = {
         if (active === 2) document.querySelector('.web')?.classList.add('greet'); // the nodes say hello, once
         marks.forEach((a, i) => (i === active ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
       }
+    }
+
+    // How I work is alive while it can be seen: the knots wander, the threads sway, signals run along them both ways.
+    const web = {
+      knots: knots.map((li, i) => { const b = li.querySelector<HTMLElement>('button')!; return { id: li.dataset.knot!, b, i, home: { x: parseFloat(b.style.left), y: parseFloat(b.style.top) } }; }),
+      strands: [...document.querySelectorAll<SVGPathElement>('.web path[data-ends]')],
+      pulses: [...document.querySelectorAll<SVGLineElement>('.web .pulse')],
+      hyphae: [...document.querySelectorAll<SVGLineElement>('.web .hypha')],
+    };
+    const ends = (el: SVGElement, pos: Map<string, Pt>) => el.dataset.ends!.split(' ').map((id) => pos.get(id)!) as [Pt, Pt];
+    const put = (el: SVGElement, xy: Record<string, number>) => Object.entries(xy).forEach(([k, v]) => el.setAttribute(k, v.toFixed(2)));
+    function weave(t: number) {
+      const pos = new Map(web.knots.map((k) => [k.id, drift(k.home, k.i, t)]));
+      web.knots.forEach((k) => { const q = pos.get(k.id)!; k.b.style.left = `${q.x}%`; k.b.style.top = `${q.y}%`; });
+      web.strands.forEach((s) => s.setAttribute('d', pathD(thread(...ends(s, pos), +s.dataset.k!, t, s.classList.contains('twine')))));
+      web.pulses.forEach((l) => {
+        const k = +l.dataset.k!, dir = +l.dataset.dir!, run = (t * (0.07 + (k % 3) * 0.02) + k * 0.37 + dir * 0.5) % 1, u = dir ? 1 - run : run;
+        const q = at(thread(...ends(l, pos), k, t), u);
+        put(l, { x1: q.x, y1: q.y, x2: q.x, y2: q.y });
+        l.style.opacity = String(Math.sin(u * Math.PI)); // a signal fades in leaving one knot and out arriving at the next
+      });
+      web.hyphae.forEach((l) => { const q = pos.get(l.dataset.of!)!; put(l, { x1: q.x, y1: q.y }); });
     }
 
     // Scrolling on past the spores: the lens bumps the slide. Each bump says something a little different.

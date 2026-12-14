@@ -52,13 +52,14 @@ export const projects: Project[] = [
 // `grows` are the skills that sprout when a knot is opened, one per pocket of the web (at most six; long ones wrap).
 export interface Knot { id: string; name: string; x: number; y: number; note?: string; grows: string[] }
 export const knots: Knot[] = [
-  { id: 'code', name: 'Code', x: 16, y: 7, grows: ['full stack development', 'modern web frameworks', 'data analysis and viz', 'automation scripts', 'mobile apps', 'maintaining live tools'] },
-  { id: 'design', name: 'Design', x: 84, y: 12, grows: ['service design', 'interviews and research', 'facilitating workshops', 'speculative and critical design', 'visuals, sound, video', 'narrative'] },
-  { id: 'meet', name: 'Where they meet', x: 50, y: 47, note: 'Where the work grows. I carry a project from the first idea into the world, then keep tending it: testing at each step, growing what works, composting what has had its time.', grows: ['rapid prototyping', 'testing and validating', 'art and creative tech', 'interaction design', 'design systems', 'project lead'] },
-  { id: 'strategy', name: 'Strategy', x: 20, y: 93, grows: ['tech and product strategy', 'systems thinking', 'data justice', 'financial planning', 'partnerships', 'talks and panels'] },
-  { id: 'ai', name: 'AI in the loop', x: 81, y: 89, note: 'AI runs through all three. I keep up with the newest tools and build with them every day. The stack matters less now. Knowing what is worth building matters more.', grows: ['LLM systems', 'agentic workflows', 'agent harness', 'prompt craft'] },
+  { id: 'code', name: 'Code', x: 15, y: 9, grows: ['full stack development', 'modern web frameworks', 'data analysis and viz', 'automation scripts', 'mobile apps', 'maintaining live tools'] },
+  { id: 'design', name: 'Design', x: 80, y: 5, grows: ['service design', 'interviews and research', 'facilitating workshops', 'speculative and critical design', 'visuals, sound, video', 'narrative'] },
+  { id: 'meet', name: 'Where they meet', x: 48, y: 47, note: 'Where the work grows. I carry a project from the first idea into the world, then keep tending it: testing at each step, growing what works, composting what has had its time.', grows: ['rapid prototyping', 'testing and validating', 'art and creative tech', 'interaction design', 'design systems', 'project lead'] },
+  { id: 'strategy', name: 'Strategy', x: 22, y: 92, grows: ['tech and product strategy', 'systems thinking', 'data justice', 'financial planning', 'partnerships', 'talks and panels'] },
+  { id: 'ai', name: 'AI in the loop', x: 84, y: 83, note: 'AI runs through all three. I keep up with the newest tools and build with them every day. The stack matters less now. Knowing what is worth building matters more.', grows: ['LLM systems', 'agentic workflows', 'agent harness', 'prompt craft'] },
 ];
 // The loop: the three roots and AI joined in a ring. Every one of them also feeds the middle.
+// On the page each thread is drawn as a living hypha (src/lib/weave.ts), not a straight wire.
 export const threads: [string, string][] = [
   ['code', 'design'], ['design', 'ai'], ['ai', 'strategy'], ['strategy', 'code'],
   ['code', 'meet'], ['design', 'meet'], ['strategy', 'meet'], ['ai', 'meet'],
