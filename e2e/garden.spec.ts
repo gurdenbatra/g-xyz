@@ -111,18 +111,20 @@ test.describe('Garden microscope', () => {
     await page.goto('/');
     await depth(page, 2);
     await expect(page.locator('#depth-2')).toHaveCSS('opacity', '1', { timeout: 4000 });
-    await expect(page.getByText(/without getting lost on the way/)).toBeVisible();
+    await expect(page.getByText(/keep tending it/)).toBeVisible();
     await page.getByRole('button', { name: 'AI in the loop' }).click();
-    await expect(page.getByText(/newest AI tools/)).toBeVisible();
-    await expect(page.getByText(/without getting lost on the way/)).toBeHidden();
+    await expect(page.getByText(/newest tools/)).toBeVisible();
+    await expect(page.getByText(/keep tending it/)).toBeHidden();
     // an opened knot sprouts its skills into the network; the others stay folded
     await expect(page.getByText('prompt craft')).toBeVisible();
-    await expect(page.getByText('prototyping', { exact: true })).toBeHidden();
+    await expect(page.getByText('rapid prototyping')).toBeHidden();
+    // AI runs round the loop: the four outer threads light, and its own thread to the middle
+    await expect(page.locator('.web line[data-ends].is-on')).toHaveCount(5);
     await page.getByRole('button', { name: 'Code', exact: true }).click();
     await expect(page.getByText('full stack development')).toBeVisible();
     await expect(page.getByText('prompt craft')).toBeHidden();
-    // the full picture lights the whole network
-    await page.getByRole('button', { name: 'The full picture' }).click();
+    // where they meet lights the whole network
+    await page.getByRole('button', { name: 'Where they meet' }).click();
     await expect(page.locator('.web line[data-ends].is-on')).toHaveCount(await page.locator('.web line[data-ends]').count());
     await depth(page, 3);
     await expect(page.locator('#depth-3')).toHaveCSS('opacity', '1', { timeout: 4000 });

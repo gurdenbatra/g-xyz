@@ -27,7 +27,7 @@ const twines = projects.flatMap((p, i) => (at(p.twin) < 0 ? [] : [stretch(bend(i
 const roots = projects.some((p) => p.ground) ? [-62, -44, -27, -12, 5].map((dx, k) => `M ${last.x} 98 q ${dx * 0.35} ${5 + (k % 2) * 2}, ${dx} ${3 + (k % 3) * 2}`) : [];
 
 // Mycelium: the free pockets between the knots, where an opened knot's skills sprout.
-const SLOTS = [{ x: 24, y: 27 }, { x: 76, y: 27 }, { x: 21, y: 59 }, { x: 76, y: 64 }, { x: 50, y: 10 }, { x: 88, y: 77 }];
+const SLOTS = [{ x: 24, y: 27 }, { x: 76, y: 27 }, { x: 21, y: 59 }, { x: 76, y: 64 }, { x: 50, y: 10 }, { x: 50, y: 77 }];
 const knot = (id: string) => knots.find((k) => k.id === id)!;
 
 // Strata: a soil profile, one layer per city. Each layer shows its texture only in a strip
@@ -73,7 +73,7 @@ const person = {
 
 <Base
   title="Gurden’s Garden"
-  description="Gurden Batra works across mediums and disciplines, currently Civic Tech Lead at Dark Matter Labs. Scroll to look closer: projects, how code and design meet, where he comes from, and the art on the side."
+  description="Gurden Batra works across mediums and disciplines, currently Civic Tech Lead at Dark Matter Labs. Scroll to look closer: projects, how code, design and strategy meet, where he comes from, and the art on the side."
 >
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />
   <main id="garden">
@@ -139,9 +139,9 @@ const person = {
             </svg>
             <ul role="list">
               {knots.map((k, i) => (
-                <li class:list={{ 'is-on': i === 2 }} data-knot={k.id}>
-                  <button type="button" class:list={{ fruit: k.id === 'whole', side: k.id === 'meet' }} style={`left:${k.x}%;top:${k.y}%;--i:${i}`} aria-pressed={i === 2 ? 'true' : 'false'}>
-                    {k.id === 'whole'
+                <li class:list={{ 'is-on': k.id === 'meet' }} data-knot={k.id}>
+                  <button type="button" class:list={{ fruit: k.id === 'meet', low: k.y > 80, end: k.y > 80 && k.x > 50 }} style={`left:${k.x}%;top:${k.y}%;--i:${i}`} aria-pressed={k.id === 'meet' ? 'true' : 'false'}>
+                    {k.id === 'meet'
                       ? <svg class="cap" viewBox="0 0 40 40" aria-hidden="true"><path class="cap-top" d="M4 21C5 10 13 5 20.5 5S36 10 36.5 21C30 23.5 11 23.5 4 21z" /><path class="cap-stem" d="M16.5 22.5c.4 5 -.2 9.5 -1.5 13.5h11c-1.4 -4 -1.9 -8.5 -1.5 -13.5" /><circle cx="13" cy="13" r="2.2" /><circle cx="22" cy="10" r="1.6" /><circle cx="28" cy="15" r="2" /></svg>
                       : <span class="blob" aria-hidden="true"></span>}
                     <span class="label">{k.name}</span>
@@ -334,7 +334,7 @@ const person = {
   .web button:active .blob { scale: 0.9; transition-duration: var(--duration-fast); }
   .web li.is-on .blob { background: var(--ink); scale: 1.35; }
   .web li.is-on .label { text-decoration-color: var(--ink); }
-  /* The full picture is what the network fruits: a mushroom, bigger than any knot. */
+  /* Where they meet is what the network fruits: a mushroom, bigger than any knot. */
   .cap { flex: none; width: 2.4rem; height: 2.4rem; overflow: visible; stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; transition: scale var(--duration-slow) var(--spring); transform-origin: 50% 90%; }
   .cap-top { fill: color-mix(in srgb, var(--c-soil) 55%, var(--ground)); }
   .cap-stem { fill: var(--ground); }
@@ -373,9 +373,10 @@ const person = {
   .web line { stroke: var(--c-soil); stroke-width: 1.5; stroke-dasharray: 2 5; vector-effect: non-scaling-stroke; stroke-linecap: round; transition: stroke var(--duration-slow) var(--easing), stroke-width var(--duration-slow) var(--easing); }
   .web line:global(.is-on) { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: none; }
   :global(html.js) .web li > button { position: absolute; z-index: 1; flex-direction: column; gap: var(--space-1); translate: -50% calc(-0.525rem - var(--space-2)); }
-  /* The middle knot keeps its name beside it, leaving the space below for the skills that sprout there. */
-  :global(html.js) .web li > button.side { flex-direction: row; gap: var(--space-2); translate: calc(-0.525rem - var(--space-1)) -50%; }
-  :global(html.js) .web li > button.fruit { flex-direction: row-reverse; gap: var(--space-2); translate: calc(-100% + 1.2rem + var(--space-1)) -50%; }
+  /* The middle and the bottom knots keep their names beside them, leaving room for the skills and the note. */
+  :global(html.js) .web li > button.fruit { flex-direction: row; gap: var(--space-2); translate: calc(-1.2rem - var(--space-1)) -50%; }
+  :global(html.js) .web li > button.low { flex-direction: row; gap: var(--space-2); translate: calc(-0.525rem - var(--space-1)) -50%; }
+  :global(html.js) .web li > button.low.end { flex-direction: row-reverse; translate: calc(-100% + 0.525rem + var(--space-1)) -50%; }
   :global(html.js) .web li > .note { display: none; position: absolute; left: 0; right: 0; top: 100%; margin: var(--space-4) 0 0; font-size: var(--text-base); }
   :global(html.js) .web li:global(.is-on) > .note { display: block; animation: rise var(--duration-slow) var(--easing); }
 
@@ -579,6 +580,8 @@ const person = {
     .vine li { padding: 0; }
     .links a { padding: var(--space-1) 0; }
     :global(html.js) .web { height: 40dvh; }
+    /* Too narrow for two names side by side at the bottom: each sits above its knot. */
+    :global(html.js) .web li > :is(button.low, button.low.end) { flex-direction: column-reverse; gap: var(--space-1); translate: -50% calc(-100% + 0.525rem + var(--space-2)); }
     .name { font-size: 1.2rem; }
     :global(html.js) .web li > .note { font-size: 0.9375rem; line-height: 1.35; }
   }
@@ -627,8 +630,8 @@ const person = {
       li.classList.toggle('is-on', on);
       li.querySelector('button')!.setAttribute('aria-pressed', String(on));
     });
-    // The full picture lights the whole network; any other knot lights its own threads.
-    lines.forEach((l) => l.classList.toggle('is-on', l.dataset.of === id || (!!l.dataset.ends && (id === 'whole' || l.dataset.ends.split(' ').includes(id)))));
+    // The middle lights the whole network, AI lights the loop it runs round, any other knot lights its own threads.
+    lines.forEach((l) => { const ends = l.dataset.ends?.split(' '); l.classList.toggle('is-on', l.dataset.of === id || (!!ends && (id === 'meet' || ends.includes(id) || (id === 'ai' && !ends.includes('meet'))))); });
   }
   knots.forEach((li) => li.querySelector('button')!.addEventListener('click', () => pick(li.dataset.knot!)));
 

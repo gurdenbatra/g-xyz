@@ -31,8 +31,17 @@ const BUSHES = Array.from({ length: 6 }, () => ({
   berries: Array.from({ length: 8 }, () => [(r0() - 0.5) * 1.3, -0.1 - r0()]),
 }));
 const FLOWERS = Array.from({ length: 18 }, () => ({ x: r0(), h: 0.04 + r0() * 0.19, petals: 5 + Math.floor(r0() * 4), col: Math.floor(r0() * 4), r: 0.6 + r0() * 0.8, clock: r0() > 0.72, ph: r0() * 9 }));
-const SHROOMS = Array.from({ length: 8 }, () => ({ x: r0(), s: 0.6 + r0() * 0.9, red: r0() > 0.5 }));
+// Mushrooms of many kinds; `kind` picks the species (see `shroom` in the painter).
+const SHROOMS = Array.from({ length: 10 }, (_, i) => ({ x: r0(), s: 0.6 + r0() * 0.9, kind: i % 8 }));
+/** A mushroom's size in pixels, shared by the painter and the tap test. */
+const shroomSize = (m: (typeof SHROOMS)[number], u: number) => m.s * u * 14 + 4;
 const TUFTS = Array.from({ length: 16 }, () => ({ x: r0(), g: ['\\|/', '\\\\|', '|//', '\\|', '"'][Math.floor(r0() * 5)] }));
+// Two coast redwoods stand at the edges, far back, so they never crowd the words.
+const REDWOODS = [{ x: 0.045, top: 0.05, ph: 1.3 }, { x: 0.955, top: 0.11, ph: 4.2 }];
+const BARK = '#9A4F35';
+// Cushions of moss on open ground (the redwoods get their own at the foot).
+const MOSS = Array.from({ length: 5 }, () => ({ x: r0(), r: 0.7 + r0() * 0.7 }));
+const CACTUS = 0.6 + r0() * 0.22;
 
 const GROUND = 0.92;
 const HEAP = 0.28; // where the compost heap sits along the ground
@@ -86,6 +95,59 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
   const [sx, sy] = skyAt(w, h, mood);
   const grow = mood.grow ?? 1; // 0…1 while the garden comes up on arrival
   const sun = (fn: () => void) => A(grow, fn);
+  // Cushions of moss: a wash of green, scribbled loops, and typed sparkle.
+  const moss = (x: number, r: number) => {
+    c.fillStyle = pal.moss;
+    A(0.45, () => { for (let k = 0; k < 5; k++) dot(c, x + (k - 2) * r * 0.55, ground - r * 0.2 - (k % 2) * r * 0.2, r * (0.42 + (k % 3) * 0.1)); });
+    c.strokeStyle = pal.moss; c.lineWidth = 1;
+    if (!lite) A(0.8, () => { for (let k = 0; k < 3; k++) ring(c, x + (k - 1) * r * 0.8, ground - r * 0.3, r * 0.4, 3.3, 6.2); });
+    c.fillStyle = pal.pollen;
+    A(0.8, () => { for (let k = 0; k < 5; k++) c.fillText(".,'`:"[k], x + (k - 2) * r * 0.5, ground - r * (0.35 + (k % 2) * 0.35)); });
+  };
+
+  // The redwoods: a tall red trunk, drooping tiers of green, bracket fungi on the bark, moss at the foot.
+  c.save(); c.translate(0, ground); c.scale(1, Math.max(0.001, grow)); c.translate(0, -ground);
+  for (const rw of REDWOODS) {
+    const slim = Math.min(1, (w / h) * 1.4); // on a tall, narrow phone the crowns stay clear of the words
+    const bx = rw.x * w, top = rw.top * h, H = ground - top, tw = Math.max(10, 24 * u * slim), sway = noise2D(rw.ph, t * 0.15) * 6 * u;
+    const at = (q: number) => bx + sway * q * q; // trunk centre at height q (0 the ground, 1 the top)
+    const half = (q: number) => tw * 0.5 * (1 - q) + 1.5;
+    c.fillStyle = BARK;
+    A(0.55, () => {
+      c.beginPath(); c.moveTo(bx - tw * 0.95, ground); c.quadraticCurveTo(bx - half(0.04), ground - 6 * u, bx - half(0.06), ground - H * 0.06);
+      c.lineTo(at(1) - 1.5, top); c.lineTo(at(1) + 1.5, top); c.lineTo(bx + half(0.06), ground - H * 0.06); c.quadraticCurveTo(bx + half(0.04), ground - 6 * u, bx + tw * 0.95, ground); c.fill();
+    });
+    c.strokeStyle = pal.ink; c.lineWidth = 0.9;
+    A(0.45, () => { // the trunk's edges and its furrows, inked
+      c.beginPath();
+      for (const f of [-0.95, -0.3, 0.35, 0.95]) for (let i = 0; i <= 12; i++) {
+        const q = (i / 12) * (Math.abs(f) > 0.9 ? 0.98 : 0.7), x = at(q) + f * half(q) + noise2D(f * 3 + rw.ph, i * 0.7 + frame.boil * 0.9) * 1.4, y = ground - q * H;
+        if (i) c.lineTo(x, y); else c.moveTo(x, y);
+      }
+      c.stroke();
+    });
+    const tiers = 10;
+    for (let k = 0; k < tiers; k++) {
+      const q = 1 - ((k + 0.4) / tiers) * 0.62, y = ground - q * H, reach = (7 + k * 5) * u * slim;
+      for (const g of [-1, 1]) {
+        const cx = at(q) + g * reach * 0.55, cy = y + 4 * u;
+        c.fillStyle = pal.moss; A(0.34, () => oval(c, cx + 2, cy + 1.5, reach * 0.6, (4.5 + k * 0.6) * u, g * 0.25));
+        if (lite) continue;
+        c.strokeStyle = pal.moss; c.lineWidth = 1.1;
+        A(0.6, () => { c.beginPath(); c.moveTo(at(q), y - 2 * u); c.quadraticCurveTo(at(q) + g * reach * 0.5, y - 4 * u, at(q) + g * reach, y + 5 * u); c.stroke(); ring(c, cx, cy, (3.5 + k * 0.6) * u, 0.3, 2.9); });
+      }
+    }
+    for (const [q, g] of [[0.15, 1], [0.23, 1], [0.19, -1]]) { // bracket fungi: shelves on the bark
+      const x = at(q) + g * (half(q) + 4 * u), y = ground - q * H;
+      c.fillStyle = pal.ochre; c.beginPath(); c.ellipse(x, y, 6 * u + 1, 2.6 * u + 1, 0, Math.PI, 0); c.fill();
+      c.strokeStyle = pal.ink; c.lineWidth = 0.9; A(0.6, () => c.stroke());
+    }
+    c.fillStyle = pal.moss; // moss climbs the shady side of the trunk, typed
+    A(0.8, () => { for (let k = 0; k < 6; k++) c.fillText(",.:;'"[k % 5], at(k * 0.025) - half(k * 0.025) * 0.6, ground - 6 * u - k * H * 0.025); });
+    moss(bx, 16 * u + 4);
+  }
+  c.restore();
+
   c.fillStyle = mood.night ? pal.pollen : pal.ochre;
   sun(() => A(0.4, () => dot(c, sx + 3 * u, sy + 2 * u, 24 * u)));
   c.strokeStyle = pal.ink; c.lineWidth = 1.2;
@@ -103,10 +165,10 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
   A(0.7, () => { for (let i = 0; i < DRIFT.length; i += lite ? 2 : 1) { const d = DRIFT[i]; c.fillText(air[0], (d.x + noise2D(d.ph, t * 0.1) * 0.06) * w, ((d.y + t * 0.012 * d.s) % 1) * ground); } });
 
   // Far birds are just the letter v (day only).
-  if (!mood.night) {
-    c.fillStyle = pal.ink;
-    A(0.6, () => { for (let i = 0; i < 4; i++) c.fillText(Math.sin(t * 6 + i) > 0 ? 'v' : '~', (((t * 0.025 + i * 0.29) % 1.3) - 0.15) * w, h * (0.07 + (i % 3) * 0.04) + Math.sin(t + i) * 6); });
-  }
+  // At night far bats take their place, typed too, flitting the way bats do.
+  c.fillStyle = pal.ink;
+  if (!mood.night) A(0.6, () => { for (let i = 0; i < 4; i++) c.fillText(Math.sin(t * 6 + i) > 0 ? 'v' : '~', (((t * 0.025 + i * 0.29) % 1.3) - 0.15) * w, h * (0.07 + (i % 3) * 0.04) + Math.sin(t + i) * 6); });
+  else A(0.6, () => { for (let i = 0; i < 4; i++) c.fillText(Math.sin(t * 15 + i * 2) > 0 ? '^v^' : '-v-', (0.5 + noise2D(i * 4.3, t * 0.2) * 0.75) * w, h * (0.1 + i * 0.045) + noise2D(t * 0.7, i * 2.9) * h * 0.05); });
 
   const plant = (p: (typeof PLANTS)[number], front: boolean) => {
     const k = (p.k * h) / p.tall, bx = p.x * w, wind = noise2D(p.x * 3 + t * 0.25, 1.7) * 14 + p.lean * 40;
@@ -138,6 +200,22 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
     c.fillStyle = [POPPY, pal.indigo, pal.ochre][b.fruit];
     b.berries.forEach(([dx, dy]) => dot(c, bx + dx * R + sway * -dy, ground + dy * R * 1.3, (b.fruit === 2 ? 4 : 2.6) * u + 0.5));
   });
+
+  // A cactus: a column and two arms, inked round a paper inside, green printed off-register, spines typed.
+  {
+    const x = CACTUS * w, H = 64 * u + 10, R = 8 * u + 2;
+    const arms: [number, number][][] = [[[x, ground + 2], [x, ground - H]], [[x, ground - H * 0.36], [x - R * 2.1, ground - H * 0.36], [x - R * 2.1, ground - H * 0.74]], [[x, ground - H * 0.5], [x + R * 2, ground - H * 0.5], [x + R * 2, ground - H * 0.88]]];
+    const limbs = (wd: number, dx = 0, dy = 0) => arms.forEach((a, k) => { c.lineWidth = (k ? R * 1.4 : R * 2) + wd; c.beginPath(); a.forEach(([px, py], i) => (i ? c.lineTo(px + dx, py + dy) : c.moveTo(px + dx, py + dy))); c.stroke(); });
+    c.strokeStyle = pal.ink; A(0.8, () => limbs(2.4));
+    c.strokeStyle = mood.night ? '#0D0F10' : '#F1E8D0'; limbs(0);
+    c.strokeStyle = pal.moss; A(0.6, () => limbs(-1, 1.5, 1));
+    c.strokeStyle = pal.ink; c.lineWidth = 0.8;
+    A(0.4, () => { c.beginPath(); for (const f of [-0.4, 0.4]) { c.moveTo(x + f * R, ground - 3); c.lineTo(x + f * R + noise2D(f, frame.boil) * 0.8, ground - H + R * 0.5); } c.stroke(); });
+    const font = c.font; c.font = `${Math.round(7 * u + 4)}px ${MONO}`; c.fillStyle = pal.ink;
+    A(0.6, () => { for (let k = 0; k < 7; k++) { const y = ground - H * (0.1 + k * 0.12); c.fillText(k % 2 ? '-' : "'", x - R - 3, y); c.fillText(k % 2 ? "'" : '-', x + R + 3, y); } });
+    c.font = font;
+    if (mood.season === 'spring' || mood.season === 'summer') bloom(x, ground - H - R * 0.4, 3.5 * u + 1.5, 6, 0, 0.3);
+  }
 
   A(0.9, () => PLANTS.forEach((p) => p.front && plant(p, true)));
 
@@ -185,15 +263,49 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
     }
   }), 0, ground - 2, w, Math.ceil(h - ground) + 2);
 
-  // Mushrooms: tap one and it puffs.
-  for (const m of SHROOMS) {
-    const x = m.x * w, s = m.s * u * 9 + 3;
-    c.fillStyle = CREAM; c.fillRect(x - s * 0.18, ground - s * 0.9, s * 0.36, s * 0.95);
-    c.fillStyle = m.red ? POPPY : pal.soil;
-    c.beginPath(); c.ellipse(x + 1, ground - s * 0.9 + 1, s * 0.75, s * 0.55, 0, Math.PI, 0); c.fill();
-    c.strokeStyle = pal.ink; c.lineWidth = 1; A(0.7, () => ring(c, x, ground - s * 0.9, s * 0.72, Math.PI, 6.4));
-    if (m.red) { c.fillStyle = CREAM; dot(c, x - s * 0.3, ground - s * 1.1, s * 0.09); dot(c, x + s * 0.2, ground - s * 1.2, s * 0.08); }
-  }
+  for (const m of MOSS) moss(m.x * w, (15 * u + 4) * m.r);
+
+  // Mushrooms of many kinds. Tap one and it puffs.
+  const G = ground;
+  const inkArc = (x: number, cy: number, rx: number, ry: number, from = Math.PI, to = 0) => { c.strokeStyle = pal.ink; c.lineWidth = 1; A(0.7, () => { c.beginPath(); c.ellipse(x + noise2D(x, frame.boil) * 0.8, cy, rx, ry, 0, from, to); c.stroke(); }); };
+  const stalk = (x: number, s: number, wd: number, ht: number) => { c.fillStyle = CREAM; c.fillRect(x - (s * wd) / 2, G - s * ht, s * wd, s * ht + s * 0.05); };
+  const cap = (x: number, cy: number, rx: number, ry: number, col: string) => { c.fillStyle = col; c.beginPath(); c.ellipse(x + 1, cy + 1, rx, ry, 0, Math.PI, 0); c.fill(); inkArc(x, cy, rx, ry); };
+  const shroom = (kind: number, x: number, s: number) => {
+    if (kind === 0) { // fly agaric
+      stalk(x, s, 0.36, 0.95); cap(x, G - s * 0.9, s * 0.75, s * 0.55, POPPY);
+      c.fillStyle = CREAM; dot(c, x - s * 0.3, G - s * 1.1, s * 0.09); dot(c, x + s * 0.2, G - s * 1.2, s * 0.08); dot(c, x + s * 0.45, G - s * 1, s * 0.07);
+    } else if (kind === 1) { // porcini: a fat bulb and a brown bun
+      c.fillStyle = CREAM; oval(c, x, G - s * 0.32, s * 0.34, s * 0.36); cap(x, G - s * 0.62, s * 0.72, s * 0.5, pal.soil);
+    } else if (kind === 2) { // chanterelle: a golden funnel with a wavy rim
+      const rim = G - s * 1;
+      c.fillStyle = pal.ochre; c.beginPath(); c.moveTo(x - s * 0.12, G); c.lineTo(x - s * 0.65, rim); c.quadraticCurveTo(x - s * 0.3, rim - s * 0.22, x, rim); c.quadraticCurveTo(x + s * 0.3, rim + s * 0.15, x + s * 0.65, rim - s * 0.05); c.lineTo(x + s * 0.12, G); c.fill();
+      c.strokeStyle = pal.ink; c.lineWidth = 1; A(0.65, () => { c.stroke(); c.beginPath(); for (const f of [-0.3, 0, 0.3]) { c.moveTo(x + f * s * 0.3, G - s * 0.15); c.lineTo(x + f * s * 1.6, rim + s * 0.05); } c.stroke(); });
+    } else if (kind === 3) { // shaggy inkcap: a tall pale bell, its edge turning to ink
+      stalk(x, s, 0.2, 1.1); c.fillStyle = CREAM; oval(c, x + 1, G - s * 1.35 + 1, s * 0.32, s * 0.62);
+      c.fillStyle = pal.ink; A(0.75, () => { c.beginPath(); c.ellipse(x, G - s * 1.35, s * 0.32, s * 0.62, 0, 0.12 * Math.PI, 0.88 * Math.PI); c.fill(); });
+      inkArc(x, G - s * 1.35, s * 0.32, s * 0.62, 0, 6.3);
+      c.strokeStyle = pal.ink; A(0.5, () => { c.beginPath(); for (let k = 0; k < 4; k++) { const yy = G - s * (1.55 + (k % 2) * 0.25), xx = x + (k - 1.5) * s * 0.14; c.moveTo(xx, yy); c.lineTo(xx + 1.5, yy + 2.5); } c.stroke(); });
+    } else if (kind === 4) { // parasol: tall and thin, a ring on the stem, a wide flat cap
+      stalk(x, s, 0.14, 1.75); c.strokeStyle = pal.ink; c.lineWidth = 1; A(0.6, () => { c.beginPath(); c.moveTo(x - s * 0.16, G - s * 1.3); c.lineTo(x + s * 0.16, G - s * 1.27); c.stroke(); });
+      cap(x, G - s * 1.72, s * 1, s * 0.32, CREAM); c.fillStyle = pal.soil; dot(c, x, G - s * 1.95, s * 0.13);
+      for (const f of [-0.6, -0.3, 0.3, 0.6]) dot(c, x + f * s, G - s * (1.78 + (0.6 - Math.abs(f)) * 0.25), s * 0.05);
+    } else if (kind === 5) { // morel: a honeycombed cone
+      stalk(x, s, 0.3, 0.55);
+      c.fillStyle = pal.ochre; c.beginPath(); c.moveTo(x - s * 0.36, G - s * 0.5); c.quadraticCurveTo(x - s * 0.42, G - s * 1.35, x, G - s * 1.55); c.quadraticCurveTo(x + s * 0.42, G - s * 1.35, x + s * 0.36, G - s * 0.5); c.fill();
+      c.strokeStyle = pal.ink; c.lineWidth = 0.8; A(0.7, () => { c.stroke(); for (const [dx, dy] of [[-0.15, 0.7], [0.15, 0.75], [0, 0.95], [-0.15, 1.15], [0.13, 1.15], [0, 1.35]]) ring(c, x + dx * s, G - dy * s, s * 0.09); });
+    } else if (kind === 6) { // a cluster of bonnets: tiny bells on hair-thin stems, and at night they glow
+      for (const [dx, ht] of [[-0.4, 0.9], [0, 1.3], [0.35, 0.7]]) {
+        const tx = x + dx * s + Math.sin(dx * 9) * 2, ty = G - ht * s;
+        c.strokeStyle = pal.ink; c.lineWidth = 0.8; A(0.7, () => { c.beginPath(); c.moveTo(x + dx * s * 0.4, G); c.quadraticCurveTo(x + dx * s * 0.6, G - ht * s * 0.5, tx, ty); c.stroke(); });
+        if (mood.night) { c.fillStyle = pal.pollen; A(0.18 + 0.12 * Math.sin(t * 1.4 + dx * 7), () => dot(c, tx, ty - s * 0.1, s * 0.5)); }
+        cap(tx, ty, s * 0.2, s * 0.24, mood.night ? pal.pollen : pal.soil);
+      }
+    } else { // puffball
+      c.fillStyle = CREAM; dot(c, x, G - s * 0.42, s * 0.48); inkArc(x, G - s * 0.42, s * 0.48, s * 0.46, 0, 6.3);
+      c.fillStyle = pal.soil; for (const [dx, dy] of [[-0.15, 0.6], [0.12, 0.7], [0.05, 0.45]]) dot(c, x + dx * s, G - dy * s, s * 0.05);
+    }
+  };
+  for (const m of SHROOMS) shroom(m.kind, m.x * w, shroomSize(m, u));
   c.fillStyle = pal.soil;
   for (const p of eggs.puffs) { const a = t - p.t; if (a < 1.6) A(1 - a / 1.6, () => { for (let k = 0; k < 12; k++) c.fillText('.', p.x + Math.cos(k * 1.9) * a * 26 * u, p.y - a * (18 + k * 4) * u); }); }
 
@@ -222,6 +334,18 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
     c.beginPath(); c.moveTo(-5, h * 0.02); c.quadraticCurveTo(w * 0.16, h * 0.13 + Math.sin(t * 0.5) * 4, w * 0.34, h * 0.045); c.stroke();
     for (let i = 1; i < 9; i++) { const q = i / 9, x = 2 * q * (1 - q) * w * 0.16 + q * q * w * 0.34, y = (1 - q) * (1 - q) * h * 0.02 + 2 * q * (1 - q) * h * 0.13 + q * q * h * 0.045; oval(c, x, y + 6 * u, 6 * u + 2, 3 * u + 1, i % 2 ? 0.9 : 2.2); }
   });
+  // By day a bat sleeps upside down under the vine, wings folded, snoring in type.
+  if (!mood.night) {
+    const q = 0.63, bx = 2 * q * (1 - q) * w * 0.16 + q * q * w * 0.34, by = (1 - q) * (1 - q) * h * 0.02 + 2 * q * (1 - q) * h * 0.13 + q * q * h * 0.045 + Math.sin(t * 0.5) * 2;
+    c.strokeStyle = c.fillStyle = pal.ink; c.lineWidth = 1;
+    A(0.85, () => {
+      c.beginPath(); c.moveTo(bx, by); c.lineTo(bx, by + 4 * u); c.stroke();
+      oval(c, bx, by + 11 * u, 3.6 * u + 1, 7 * u + 1.5);
+      c.beginPath(); c.moveTo(bx - 3 * u, by + 16 * u); c.lineTo(bx - 2.5 * u, by + 21 * u); c.lineTo(bx - 0.5 * u, by + 17 * u); c.lineTo(bx + 0.5 * u, by + 17 * u); c.lineTo(bx + 2.5 * u, by + 21 * u); c.lineTo(bx + 3 * u, by + 16 * u); c.fill();
+    });
+    const z = (t * 0.4) % 1;
+    A((1 - z) * 0.7, () => c.fillText(z < 0.5 ? 'z' : 'Z', bx + (8 + z * 10) * u, by + (14 - z * 18) * u));
+  }
   const sa = t - eggs.spider, spx = w * 0.88, spy = h * (0.1 + 0.03 * Math.sin(t * 0.7) + (sa < 4 ? Math.abs(Math.sin(sa * 2.4)) * Math.exp(-sa * 0.9) * 0.3 : 0));
   c.strokeStyle = pal.ink; c.lineWidth = 0.7; c.fillStyle = pal.ink;
   A(0.75, () => { c.beginPath(); c.moveTo(spx, 0); c.lineTo(spx, spy); for (let k = 0; k < 8; k++) { const a = (k / 8) * 6.283; c.moveTo(spx, spy); c.lineTo(spx + Math.cos(a) * 7 * u, spy + Math.sin(a) * 5 * u); } c.stroke(); dot(c, spx, spy, 3 * u + 0.5); });
@@ -268,6 +392,21 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
     A(mood.night ? 0.55 : 0.9, () => { oval(c, x - s * open * 0.7, y - s * 0.3, s * open, s * 0.8, -0.4); oval(c, x + s * open * 0.7, y - s * 0.3, s * open, s * 0.8, 0.4); oval(c, x - s * open * 0.5, y + s * 0.5, s * open * 0.7, s * 0.5, 0.4); oval(c, x + s * open * 0.5, y + s * 0.5, s * open * 0.7, s * 0.5, -0.4); });
     c.fillStyle = pal.ink; oval(c, x, y, 1.2, s * 0.8);
   }
+  if (mood.night) { // a bat out hunting moths, close enough to see its scalloped wings
+    const [x, y0] = fly(60, 0.32, 0.1), y = y0 - h * 0.2, s = 12 * u + 4, f = Math.sin(t * 13);
+    c.fillStyle = pal.ink;
+    A(0.85, () => {
+      c.beginPath();
+      for (const g of [-1, 1]) {
+        const pts = [[1.4, -0.5 * f], [0.95, 0.2], [0.55, 0.05], [0.12, 0.3]];
+        c.moveTo(x, y); c.quadraticCurveTo(x + g * s * 0.6, y - s * 0.8 * f - s * 0.2, x + g * s * pts[0][0], y + s * pts[0][1]);
+        for (let k = 1; k < pts.length; k++) c.quadraticCurveTo(x + g * s * (pts[k - 1][0] + pts[k][0]) / 2, y + s * ((pts[k - 1][1] + pts[k][1]) / 2 - 0.22), x + g * s * pts[k][0], y + s * pts[k][1]);
+      }
+      c.fill();
+      oval(c, x, y + s * 0.1, s * 0.16, s * 0.3);
+      c.beginPath(); c.moveTo(x - s * 0.14, y - s * 0.1); c.lineTo(x - s * 0.1, y - s * 0.32); c.lineTo(x, y - s * 0.12); c.lineTo(x + s * 0.1, y - s * 0.32); c.lineTo(x + s * 0.14, y - s * 0.1); c.fill();
+    });
+  }
   const [dx, dy] = fly(40, 0.3, 0.05);
   c.strokeStyle = pal.indigo; c.lineWidth = 2; c.beginPath(); c.moveTo(dx - 10 * u, dy); c.lineTo(dx + 10 * u, dy); c.stroke();
   c.fillStyle = pal.ink; A(0.25, () => { oval(c, dx + 3 * u, dy - 5 * u, 9 * u, 2.5 * u, -0.5); oval(c, dx + 3 * u, dy + 5 * u, 9 * u, 2.5 * u, 0.5); });
@@ -285,7 +424,7 @@ export function peek(x: number, y: number, w: number, h: number, mood: Mood): { 
     const f = FLOWERS[i];
     if (f.clock && near(f.x * w, ground - f.h * h, 26) && t - (eggs.blown.get(i) ?? -99) > 14) return { egg: 'dandelion', i };
   }
-  for (let i = 0; i < SHROOMS.length; i++) if (near(SHROOMS[i].x * w, ground - SHROOMS[i].s * u * 9, 22)) return { egg: 'mushroom', i };
+  for (let i = 0; i < SHROOMS.length; i++) if (near(SHROOMS[i].x * w, ground - shroomSize(SHROOMS[i], u) * 0.9, 24)) return { egg: 'mushroom', i };
   for (let i = 0; i < BUSHES.length; i++) {
     const R = BUSHES[i].r * h;
     if (Math.abs(x - BUSHES[i].x * w) < R * 1.3 && y > ground - R * 1.9 && y < ground + 8) return { egg: 'bush', i };
@@ -306,7 +445,7 @@ export function pokeGarden(x: number, y: number, w: number, h: number, mood: Moo
   if (egg === 'spider') eggs.spider = t;
   if (egg === 'heap') eggs.heap = t;
   if (egg === 'dandelion') eggs.blown.set(i, t);
-  if (egg === 'mushroom') eggs.puffs = [...eggs.puffs.slice(-5), { x: SHROOMS[i].x * w, y: ground - SHROOMS[i].s * u * 12, t }];
+  if (egg === 'mushroom') eggs.puffs = [...eggs.puffs.slice(-5), { x: SHROOMS[i].x * w, y: ground - shroomSize(SHROOMS[i], u) * 1.3, t }];
   if (egg === 'bush') {
     const cast = mood.night ? NIGHT_HIDERS : HIDERS;
     eggs.rustle.set(i, { t, face: cast[Math.floor(t * 7 + i) % cast.length] });

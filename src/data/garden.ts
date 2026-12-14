@@ -46,19 +46,22 @@ export const projects: Project[] = [
     ], project: 'https://medulla.city/', ground: true },
 ];
 
-// Two root systems, code and design, and what grows where they meet.
+// Three root systems, code, design and strategy, with AI running round the loop that joins them.
+// Where they meet, in the middle, the network fruits: the work itself, a mushroom.
 // Each knot is one short part of the story; the threads show what feeds what.
 // `grows` are the skills that sprout when a knot is opened, one per pocket of the web (at most six; long ones wrap).
 export interface Knot { id: string; name: string; x: number; y: number; note?: string; grows: string[] }
 export const knots: Knot[] = [
-  { id: 'code', name: 'Code', x: 17, y: 10, grows: ['full stack development', 'modern web frameworks', 'data analysis and viz', 'automation scripts', 'mobile apps'] },
-  { id: 'design', name: 'Design', x: 80, y: 10, grows: ['service design', 'design research', 'brand, visuals', 'sound, video', 'narrative'] },
-  { id: 'meet', name: 'Where they meet', x: 50, y: 44, note: 'An idea can go from a sketch to something people use without getting lost on the way.', grows: ['prototyping', 'creative tech', 'design systems', 'product strategy'] },
-  { id: 'ai', name: 'AI in the loop', x: 27, y: 71, note: 'I keep up with the newest AI tools and workflows and build with them every day. The stack matters less now. Knowing what is worth building matters more.', grows: ['LLM systems', 'prompt craft', 'AI workflows', 'agent harness', 'agents'] },
-  { id: 'whole', name: 'The full picture', x: 70, y: 96, note: 'At Dark Matter Labs I was the first coder in. Six years on I carry projects from the grant application to production: strategy, budgets, team and delivery.', grows: ['tech strategy', 'interaction design', 'financial planning', 'partnerships', 'new media', 'project lead and management'] },
+  { id: 'code', name: 'Code', x: 16, y: 7, grows: ['full stack development', 'modern web frameworks', 'data analysis and viz', 'automation scripts', 'mobile apps', 'maintaining live tools'] },
+  { id: 'design', name: 'Design', x: 84, y: 12, grows: ['service design', 'interviews and research', 'facilitating workshops', 'speculative and critical design', 'visuals, sound, video', 'narrative'] },
+  { id: 'meet', name: 'Where they meet', x: 50, y: 47, note: 'Where the work grows. I carry a project from the first idea into the world, then keep tending it: testing at each step, growing what works, composting what has had its time.', grows: ['rapid prototyping', 'testing and validating', 'art and creative tech', 'interaction design', 'design systems', 'project lead'] },
+  { id: 'strategy', name: 'Strategy', x: 20, y: 93, grows: ['tech and product strategy', 'systems thinking', 'data justice', 'financial planning', 'partnerships', 'talks and panels'] },
+  { id: 'ai', name: 'AI in the loop', x: 81, y: 89, note: 'AI runs through all three. I keep up with the newest tools and build with them every day. The stack matters less now. Knowing what is worth building matters more.', grows: ['LLM systems', 'agentic workflows', 'agent harness', 'prompt craft'] },
 ];
+// The loop: the three roots and AI joined in a ring. Every one of them also feeds the middle.
 export const threads: [string, string][] = [
-  ['code', 'meet'], ['design', 'meet'], ['meet', 'ai'], ['meet', 'whole'], ['code', 'ai'], ['design', 'whole'],
+  ['code', 'design'], ['design', 'ai'], ['ai', 'strategy'], ['strategy', 'code'],
+  ['code', 'meet'], ['design', 'meet'], ['strategy', 'meet'], ['ai', 'meet'],
 ];
 
 export interface Stratum { place: string; years: string; what: string; story: string }
