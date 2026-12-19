@@ -52,20 +52,16 @@ export const stem: Painter = (c, w, h, t, pal, mood) => {
 
 // ── ×100 · a slime mould under the words: it feeds at the knots and wears veins between them ──
 // The rules are in ../slime (after Sebastian Lague's Slime Simulation). Here it is only fed and drawn:
-// the trail as a faint wash, every agent as a pencil stipple, a few of them carrying a typed signal.
+// every agent as a faint pencil stipple, a few of them carrying a typed signal. Faint, because the words sit on top.
 const TICK = 1 / 30, r2 = rng(33);
-let mould: Slime | undefined, due = 0, plate: HTMLCanvasElement | undefined, ink: ImageData | undefined;
+let mould: Slime | undefined, due = 0;
 
 export const mycelium: Painter = (c, w, h, t, pal, mood) => {
   const cell = Math.max(4, w / 360), gw = Math.ceil(w / cell), gh = Math.ceil(h / cell);
   const ra = t - ripple.t, rr = ra * 260;
   // A phone's address bar comes and goes and changes the height a little: the same mould carries on, stretched.
-  const fresh = !mould || !plate || !ink || mould.w !== gw || Math.abs(mould.h - gh) > gh * 0.15;
-  if (fresh) {
-    mould = seed(gw, gh, Math.round(gw * gh * (mood.lite ? 0.04 : 0.07)), r2);
-    plate = document.createElement('canvas'); plate.width = gw; plate.height = gh;
-    ink = new ImageData(gw, gh);
-  }
+  const fresh = !mould || mould.w !== gw || Math.abs(mould.h - gh) > gh * 0.15;
+  if (fresh) mould = seed(gw, gh, Math.round(gw * gh * (mood.lite ? 0.03 : 0.045)), r2);
   const m = mould!, sx = w / m.w, sy = h / m.h;
   // It eats at the knots of How I work, and for a while wherever you last tapped.
   const food = [...(mood.food ?? []), ...(ra < 9 ? [ripple] : [])].map((p) => ({ x: p.x / sx, y: p.y / sy }));
@@ -73,22 +69,16 @@ export const mycelium: Painter = (c, w, h, t, pal, mood) => {
   if (t - due > 1 || t < due) due = t; // the tab was away: carry on from here
   for (let n = 0; n < 3 && due + TICK <= t; n++, due += TICK) step(m, food, r2);
 
-  const px = ink!.data, pc = plate!.getContext('2d')!;
-  for (let i = 0; i < m.trail.length; i++) px[i * 4 + 3] = Math.min(255, Math.max(0, (m.trail[i] - 0.35) * 80));
-  pc.globalCompositeOperation = 'source-over'; pc.putImageData(ink!, 0, 0);
-  pc.globalCompositeOperation = 'source-in'; pc.fillStyle = pal.soil; pc.fillRect(0, 0, m.w, m.h); // the wash takes the soil's colour
-  alpha(c, 0.2, () => c.drawImage(plate!, 0, 0, w, h)); // faint: the words sit on top of this
-
   // A tap sends a ring through the network; whatever it passes flares up.
   if (ra < 2.2) { c.strokeStyle = pal.ink; c.lineWidth = 1; alpha(c, (1 - ra / 2.2) * 0.6, () => ring(c, ripple.x, ripple.y, rr)); }
   const lit = (x: number, y: number) => ra < 2.2 && Math.abs(Math.hypot(x - ripple.x, y - ripple.y) - rr) < 40;
   c.fillStyle = pal.soil;
-  alpha(c, 0.45, () => { for (let i = 0; i < m.x.length; i++) c.fillRect(m.x[i] * sx, m.y[i] * sy, 1.3, 1.3); });
+  alpha(c, 0.3, () => { for (let i = 0; i < m.x.length; i++) c.fillRect(m.x[i] * sx, m.y[i] * sy, 1.2, 1.2); });
   c.font = `12px ${MONO}`; c.textAlign = 'center'; c.textBaseline = 'middle';
   for (let i = 0; i < m.x.length; i += 110) {
     const x = m.x[i] * sx, y = m.y[i] * sy, on = lit(x, y);
     c.fillStyle = on ? pal.ink : pal.moss;
-    alpha(c, on ? 1 : 0.55, () => c.fillText(on ? '*' : '+', x, y));
+    alpha(c, on ? 1 : 0.4, () => c.fillText(on ? '*' : '+', x, y));
   }
 };
 
