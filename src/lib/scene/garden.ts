@@ -11,13 +11,15 @@ const eggs = {
   puffs: [] as { x: number; y: number; t: number }[],      // mushroom spore puffs
   planted: [] as { x: number; y: number; t: number }[],
   spider: -99, heap: -99, trap: -99,
-  bee: -99, who: 0, // when a pollinator was last tapped, and which one
+  bee: -99, off: -99, who: 0,       // when a pollinator's view was switched on, and off, and whose it is
+  fed: new Map<number, number>(), // open flower (its place in the frame's list) → when the pollinator reached it
 };
-// Tap a bee (a moth, at night) and for a while the garden is drawn the way a pollinator sees it.
+// Tap a bee (a moth, at night) and the garden is drawn the way a pollinator sees it, until you tap it again.
 // (The idea is from Alexandra Daisy Ginsberg's Pollinator Pathmaker: a garden judged by its pollinators, not by us.)
-export const SIGHT = 14;
-/** How far into the pollinator's view we are, 0 to 1, `age` seconds after the tap: it comes on quickly and lets go slowly. */
-export const sight = (age: number) => Math.max(0, Math.min(1, age / 0.8, (SIGHT - age) / 1.5));
+export const IDLE = 30; // seconds without reaching a flower before the view lets go by itself
+/** How far into the pollinator's view we are, 0 to 1: `on` seconds after it was switched on, `off` seconds after
+ *  it was switched off (negative while it is still on). It comes on quickly and lets go slowly. */
+export const sight = (on: number, off = -1) => Math.max(0, Math.min(1, on / 0.8)) * (off < 0 ? 1 : Math.max(0, 1 - off / 1.5));
 let pollinators: number[][] = []; // where they were last drawn, so a tap can find one
 const UV = ['#6A4CCB', '#B7A4FF']; // ultraviolet has no colour for us: a violet stands in for it, by day and by night
 const HIDERS = ['(o.o)', '=^.^=', '(\\_/)', "('v')", '>.<', '~(00)~', '@..'];
@@ -92,6 +94,7 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
   const u = h / 760; // one "garden pixel"
   const A = (a: number, fn: () => void) => alpha(c, a, fn);
   const k: Kit = { c, pal, t, night, lite, season: mood.season };
+  const last = pollinators[eggs.who]; // where the tapped one was a frame ago: by now good enough to say which flower it is on
   pollinators = []; blooms.length = 0; // both are refilled as this frame is drawn
   const narrow = w < h * 0.8; // a phone held upright: every other plant and flower stays in the seed packet
   // The pencil: one grey, one weight, for everything alive.
@@ -344,21 +347,33 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
   // By night: fireflies that fall into step, moths (one circles the moon), and a bat out hunting them.
   // A pollinator's eye: all we drew falls back toward the paper, and each open flower shows what a bee picks out.
   // Bees see ultraviolet, blue and green, and no red. Petals throw ultraviolet back, the middle swallows it,
-  // and lines we cannot see run in to the nectar.
-  const seen = sight(t - eggs.bee);
+  // and lines we cannot see run in to the nectar. The one you tapped goes where you point: lead it to a flower
+  // and the flower is fed. Feed them all and each drops a seed.
+  const viewing = eggs.off < eggs.bee, seen = sight(t - eggs.bee, viewing ? -1 : t - eggs.off);
+  const led = () => (viewing && pollinators.length === eggs.who ? lure.k * 0.92 : 0); // asked just before one is drawn: is it the tapped one?
   if (seen > 0) {
     c.save(); c.globalCompositeOperation = 'source-atop'; c.globalAlpha = 0.72 * seen; c.fillStyle = pal.paper; c.fillRect(0, 0, w, h); c.restore();
-    const px = c.getTransform().a; // device pixels to one of ours
+    const px = c.getTransform().a, spots: number[][] = []; // device pixels to one of ours; where each flower is on screen
+    c.font = `${Math.round(11 * u + 3)}px ${MONO}`;
     blooms.forEach((b, i) => { // each under the transform it was drawn with, so a flower on a swaying plant keeps its target
+      const bx = (b.m.a * b.x + b.m.c * b.y + b.m.e) / px, by = (b.m.b * b.x + b.m.d * b.y + b.m.f) / px, r = (Math.hypot(b.m.a, b.m.b) * b.R * 2.3) / px;
+      spots.push([bx, by]);
+      if (viewing && last && !eggs.fed.has(i) && Math.hypot(last[0] - bx, last[1] - by) < r + 8 * u) eggs.fed.set(i, t);
+      const fed = eggs.fed.get(i), col = fed === undefined ? UV[+night] : pal.pollen;
       c.save(); c.setTransform(b.m); c.translate(b.x, b.y); c.scale(b.R, b.R);
-      c.globalAlpha = seen; c.strokeStyle = UV[+night]; c.lineWidth = (1.1 * px) / (Math.hypot(b.m.a, b.m.b) * b.R);
-      wash(c, 0, 0, 2.3, 2.3, UV[+night], 0.3, 0, 0);
+      c.globalAlpha = seen; c.strokeStyle = col; c.lineWidth = (1.1 * px) / (Math.hypot(b.m.a, b.m.b) * b.R);
+      wash(c, 0, 0, 2.3, 2.3, col, fed === undefined ? 0.3 : 0.55, 0, 0);
       c.beginPath(); c.arc(0, 0, 2.3 + Math.sin(t * 3 - i) * 0.12, 0, 6.3);
       for (let j = 0; j < 8; j++) { const a = j * 0.785 + i; c.moveTo(Math.cos(a) * 2, Math.sin(a) * 2); c.lineTo(Math.cos(a) * 0.9, Math.sin(a) * 0.9); }
       c.stroke();
       wash(c, 0, 0, 0.55, 0.55, night ? pal.paper : pal.ink, 0.85, 0, 0); // dark either way
       c.restore();
+      if (fed !== undefined && t - fed < 1.4) { c.fillStyle = pal.ink; A(seen * (1 - (t - fed) / 1.4), () => c.fillText('+', bx, by - r - (t - fed) * 26 * u)); }
     });
+    if (viewing && blooms.length && eggs.fed.size >= blooms.length) { // all fed: the view lets go, and a seed comes up beside each
+      eggs.off = t;
+      eggs.planted = [...eggs.planted, ...spots.map(([x], i) => ({ x: x + (i % 2 ? 1 : -1) * (16 + ((i * 7) % 14)) * u, y: ground - (50 + ((i * 37) % 70)) * u, t }))].slice(-30);
+    } else if (viewing && t - Math.max(eggs.bee, ...eggs.fed.values()) > IDLE) eggs.off = t; // left alone, it lets go by itself
   }
   const ga = c.globalAlpha; c.globalAlpha = ga * grow * grow; // they arrive once there is something to visit
   pencil();
@@ -370,7 +385,8 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
       wash(c, x, y, 7 * u, 7 * u, pal.pollen, on * 0.3, 0, 0); wash(c, x, y, 2.4 * u + 1, 2.4 * u + 1, pal.pollen, 0.25 + on * 0.75, 0, 0);
     });
   } else for (let i = 0; i < (lite || narrow ? 2 : 3); i++) {
-    const at = (at: number): [number, number] => { const [x, y] = fly(i, 0.13, 0.22, at); return [x + Math.cos(at * 2.4 + i * 2) * 11 * u, y + Math.sin(at * 2.4 + i * 2) * 9 * u]; }; // loop-the-loops
+    const lead = led();
+    const at = (at: number): [number, number] => { const [x, y] = fly(i, 0.13, 0.22, at); return [x + (lure.x - x) * lead + Math.cos(at * 2.4 + i * 2) * 11 * u, y + (lure.y - y) * lead + Math.sin(at * 2.4 + i * 2) * 9 * u]; }; // loop-the-loops
     const [x, y] = at(t), [ox, oy] = at(t - 0.1);
     if (!i) trail(at, 1.6);
     pollinators.push([x, y]);
@@ -379,14 +395,16 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
   for (let i = 0; i < (narrow ? 1 : 2); i++) {
     const [x, y] = fly(20 + i, 0.09, 0.12), open = Math.abs(Math.sin(t * 7 + i * 2)) * 0.9 + 0.1, s = 8 * u + 3;
     if (!night) { butterfly(k, x, y, s, open, [POPPY, MALLOW][i]); continue; }
-    const a = t * 0.9, mx = i ? x : sx + Math.cos(a) * 44 * u, my = i ? y : sy + Math.sin(a * 1.3) * 34 * u; // moths go to the light
+    const a = t * 0.9, lead = led(), hx = i ? x : sx + Math.cos(a) * 44 * u, hy = i ? y : sy + Math.sin(a * 1.3) * 34 * u; // moths go to the light
+    const mx = hx + (lure.x - hx) * lead, my = hy + (lure.y - hy) * lead;
     pollinators.push([mx, my]);
     moth(k, mx, my, s, open, i ? 0 : Math.sin(a) * 0.6);
   }
-  if (seen > 0 && pollinators.length) { // whoever was tapped says what it sees, in type
-    const [x, y] = pollinators[eggs.who % pollinators.length];
+  if (seen > 0 && pollinators.length) { // whoever was tapped says what it sees, then what to do, then how it is going
+    const [x, y] = pollinators[eggs.who % pollinators.length], n = eggs.fed.size;
+    const say = !viewing ? (n ? 'thank you' : '') : n ? `${n} of ${blooms.length}` : t - eggs.bee < 3 ? (night ? 'pale flowers, and scent' : 'ultraviolet, no red') : 'lead me to the flowers';
     c.fillStyle = pal.ink; c.font = `${Math.round(11 * u + 3)}px ${MONO}`;
-    const say = night ? 'pale flowers, and scent' : 'ultraviolet, no red', half = c.measureText(say).width / 2 + 14;
+    const half = c.measureText(say).width / 2 + 14;
     A(seen, () => c.fillText(say, Math.min(w - half, Math.max(half, x)), y + 24 * u + 8)); // under it: above would run into the words
   }
   if (night) { const [x, y0] = fly(60, 0.32, 0.1); bat(k, x, y0 - h * 0.2, 13 * u + 4, Math.sin(t * 13)); }
@@ -418,8 +436,9 @@ export function peek(x: number, y: number, w: number, h: number, mood: Mood): { 
 /** A tap in the garden: wake whatever is there, or plant a flower on open ground. */
 export function pokeGarden(x: number, y: number, w: number, h: number, mood: Mood): string | null {
   const t = frame.t, ground = h * GROUND, u = h / 760;
-  const hit = peek(x, y, w, h, mood);
+  const hit = peek(x, y, w, h, mood), viewing = eggs.off < eggs.bee;
   if (!hit) {
+    if (viewing) return 'lead'; // in the pollinator's view a tap is somewhere to fly, not a seed
     if (y <= h * 0.5 || y >= ground - 12) return null;
     eggs.planted = [...eggs.planted.slice(-29), { x, y, t }];
     if (mood.night) glow.clocks = glow.clocks.map((_, i) => (t * (i + 1) * 0.618) % 1); // startled: the fireflies lose the beat
@@ -427,7 +446,7 @@ export function pokeGarden(x: number, y: number, w: number, h: number, mood: Moo
   }
   const { egg, i } = hit;
   if (egg === 'spider') eggs.spider = t;
-  if (egg === 'bee') { eggs.bee = t; eggs.who = i; }
+  if (egg === 'bee') { if (viewing) eggs.off = t; else { eggs.bee = t; eggs.who = i; eggs.fed = new Map(); } } // tap again to leave
   if (egg === 'heap') eggs.heap = t;
   if (egg === 'flytrap') eggs.trap = t;
   if (egg === 'dandelion') eggs.blown.set(i, t);

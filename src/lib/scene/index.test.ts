@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
 import { peek, poke, skyAt, type Mood } from './index';
-import { follow, sight, SIGHT } from './garden';
+import { follow, sight } from './garden';
 import { meal, ROUND } from './flora';
 import { blink } from './fauna';
 
@@ -63,9 +63,9 @@ describe('easter eggs', () => {
 });
 
 describe('the garden keeps its own time', () => {
-  it('a pollinator\'s view comes on, holds, and lets go by itself', () => {
-    expect(sight(-1)).toBe(0); expect(sight(99 + 99)).toBe(0); // never tapped; tapped long ago
-    expect(sight(0.4)).toBeCloseTo(0.5); expect(sight(SIGHT / 2)).toBe(1); expect(sight(SIGHT)).toBe(0);
+  it('a pollinator\'s view comes on, holds until it is switched off, then lets go', () => {
+    expect(sight(-1)).toBe(0); expect(sight(0.4)).toBeCloseTo(0.5); expect(sight(600)).toBe(1); // it stays on until it is switched off
+    expect(sight(600, 0.75)).toBeCloseTo(0.5); expect(sight(600, 2)).toBe(0); expect(sight(99, 99)).toBe(0); // then lets go; never tapped
   });
   it('the flytrap eats now and then: some rounds the fly is gone, most rounds it gets away', () => {
     const rounds = Array.from({ length: 60 }, (_, r) => meal(r * ROUND + 15)); // mid-chew, if it was caught
