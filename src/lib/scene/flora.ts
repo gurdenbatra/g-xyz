@@ -3,7 +3,7 @@
 // veined leaves, tulip cups, loop-capped mushrooms, a prickly pear, a Venus flytrap.
 // Each drawing assumes the pencil is already in hand (strokeStyle and lineWidth set).
 import { noise2D } from '../noise';
-import { alpha, at, cloud, dot, leaf, loop, ring, sketch, ticks, tint, wash, POPPY, MALLOW, CREAM, type Ctx, type Kit } from './pen';
+import { alpha, at, cloud, dot, leaf, loop, ring, sketch, ticks, tint, wash, rng, POPPY, MALLOW, CREAM, type Ctx, type Kit } from './pen';
 
 const TAU = 6.283, BARK = '#9A4F35';
 /** Leaves turn in autumn. */
@@ -93,8 +93,13 @@ export function bush(k: Kit, x: number, ground: number, R: number, sway: number,
 
 /** A flower head at (x, y). Kinds: 0 a poppy cup, 1 a peony in layers, 2 a daisy, 3 an evening primrose.
  *  Closed, it is a nodding bud: the day flowers shut at night and the primrose shuts by day. */
+/** Every flower head open in this frame: the canvas transform it was drawn under, its middle and its size.
+ *  Filled as flowers are drawn, wherever they grow; the garden empties it at the start of each frame. */
+export const blooms: { m: DOMMatrix; x: number; y: number; R: number }[] = [];
+
 export function flower(k: Kit, kind: number, x: number, y: number, R: number, n = 6, ph = 0, open = true) {
   const { c, pal } = k, col = [POPPY, MALLOW, pal.ochre, pal.pollen][kind];
+  if (open) blooms.push({ m: c.getTransform(), x, y, R });
   if (!open) return at(c, x, y, R, () => { wash(c, 0, -0.5, 0.3, 0.7, col, 0.5, 0, 0.5); leaf(c, 0, 0.3, 0, -1.3, 0.2, -1); }, 0.5 + Math.sin(ph) * 0.3);
   at(c, x, y, R, () => {
     if (kind === 0) { // three points on a cup, like the tulips on the flytrap page
@@ -117,6 +122,21 @@ export function flower(k: Kit, kind: number, x: number, y: number, R: number, n 
       wash(c, 0, 0, 0.3, 0.3, kind === 3 ? pal.ochre : col, 0.85, 0, 0.3); ring(c, 0, 0, 0.3);
     }
   }, Math.sin(ph) * 0.25);
+}
+
+/** A flower that grows nowhere else: how many petals, how long, how wide and what colour all come from `seed`.
+ *  (After LingDong's nonflowers.) What a visitor plants comes up as one of these. */
+export function nonflower(k: Kit, x: number, y: number, R: number, seed: number) {
+  const { c, pal } = k, r = rng(Math.floor(seed)), n = 4 + Math.floor(r() * 6), fat = 0.2 + r() * 0.4, len = 1 + r() * 0.7, tiers = 1 + Math.floor(r() * 2), spin = r() * TAU;
+  const col = [POPPY, MALLOW, pal.ochre, pal.indigo, '#D98C9F'][Math.floor(r() * 5)];
+  blooms.push({ m: c.getTransform(), x, y, R });
+  at(c, x, y, R, () => {
+    for (let j = 0; j < tiers; j++) for (let i = 0; i < n; i++) {
+      const a = spin + ((i + j * 0.5) / n) * TAU, L = len * (1 - j * 0.38), ex = Math.cos(a) * L, ey = Math.sin(a) * L;
+      wash(c, ex / 2, ey / 2, L / 2, L * fat * 0.5, col, 0.42, a); leaf(c, 0, 0, ex, ey, fat, -1);
+    }
+    wash(c, 0, 0, 0.24, 0.24, pal.ochre, 0.9, 0, 0); ring(c, 0, 0, 0.24);
+  });
 }
 
 /** A dandelion clock: spokes with a seed at each end. */
@@ -159,6 +179,16 @@ export function plant(k: Kit, kind: number, x: number, ground: number, H: number
 
 /** A Venus flytrap after the sketchbook's: two toothed heads with an eye each, on stems among curled tendrils.
  *  `gape` is how far each head's jaws stand open, 0 shut … 1 wide. */
+/** The fly's luck, a round at a time. Most rounds it gets away. About one in three the big mouth has it:
+ *  the fly is drawn in (`pull` 0…1), the mouth shuts on it (`shut` 0…1) and chews, then opens empty,
+ *  and after a while a new fly turns up (`fly` 0…1 is how much of a fly there is to see). */
+export const ROUND = 26;
+export function meal(t: number): { pull: number; shut: number; fly: number } {
+  const round = Math.floor(t / ROUND), q = t - round * ROUND, ramp = (from: number, to: number) => Math.min(1, Math.max(0, (q - from) / (to - from)));
+  if (((round * 2654435761) >>> 0) % 3) return { pull: 0, shut: 0, fly: 1 };
+  return { pull: q < 12 ? ramp(10, 12) : 0, shut: ramp(11.8, 12) * (1 - ramp(20, 21.5)), fly: q < 12 ? 1 : ramp(23, 25) };
+}
+
 export const TRAP_HEADS = [{ x: -0.3, y: -1, rot: 0.55, flip: -1, s: 0.36 }, { x: 0.36, y: -0.7, rot: -0.35, flip: 1, s: 0.3 }];
 export function flytrap(k: Kit, x: number, ground: number, H: number, gape: number[]) {
   const { c, pal } = k;

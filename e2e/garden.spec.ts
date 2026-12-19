@@ -111,10 +111,10 @@ test.describe('Garden microscope', () => {
     await page.goto('/');
     await depth(page, 2);
     await expect(page.locator('#depth-2')).toHaveCSS('opacity', '1', { timeout: 4000 });
-    await expect(page.getByText(/keep tending it/)).toBeVisible();
+    await expect(page.getByText(/keep tending the work/)).toBeVisible();
     await page.getByRole('button', { name: 'AI in the loop' }).click();
     await expect(page.getByText(/newest tools/)).toBeVisible();
-    await expect(page.getByText(/keep tending it/)).toBeHidden();
+    await expect(page.getByText(/keep tending the work/)).toBeHidden();
     // an opened knot sprouts its skills into the network; the others stay folded
     await expect(page.getByText('prompt craft')).toBeVisible();
     await expect(page.getByText('rapid prototyping')).toBeHidden();

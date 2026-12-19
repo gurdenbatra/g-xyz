@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { at, drift, thread } from './weave';
+import { at, drift, squiggle, thread } from './weave';
 
 describe('weave', () => {
   const a = { x: 10, y: 10 }, b = { x: 90, y: 50 };
@@ -24,5 +24,16 @@ describe('weave', () => {
       expect(Math.abs(p.x - 50)).toBeLessThanOrEqual(1.8);
       expect(Math.abs(p.y - 50)).toBeLessThanOrEqual(1.8);
     }
+  });
+
+  it('the squiggle starts in a tangle and ends in one level line; AI\'s strand gets there sooner', () => {
+    const pts = (d: string) => d.split(/[ML] /).filter(Boolean).map((p) => p.trim().split(' ').map(Number));
+    const me = pts(squiggle()), ai = pts(squiggle(2.2));
+    const level = (p: number[][]) => p.findIndex((_, i) => p.slice(i).every(([, y]) => y === 10)) / p.length; // how far along it settles
+    expect(me.some(([x], i) => i > 0 && x < me[i - 1][0])).toBe(true); // it doubles back on itself: loops, not a wave
+    expect(level(me)).toBeGreaterThan(0.5);
+    expect(level(me)).toBeLessThan(0.75);
+    expect(level(ai)).toBeLessThan(level(me));
+    expect(me.at(-1)).toEqual([93, 10]);
   });
 });

@@ -50,13 +50,15 @@ export const projects: Project[] = [
 // Where they meet, in the middle, the network fruits: the work itself, a mushroom.
 // Each knot is one short part of the story; the threads show what feeds what.
 // `grows` are the skills that sprout when a knot is opened, one per pocket of the web (at most six; long ones wrap).
+// DRAFT words in the notes on Code (ontology), Design (more than human), Strategy (business sense) and the
+// middle (uncertainty; the squiggle is drawn above it on the page). Correct freely.
 export interface Knot { id: string; name: string; x: number; y: number; note?: string; grows: string[] }
 export const knots: Knot[] = [
-  { id: 'code', name: 'Code', x: 15, y: 9, grows: ['full stack development', 'modern web frameworks', 'data analysis and viz', 'automation scripts', 'mobile apps', 'maintaining live tools'] },
-  { id: 'design', name: 'Design', x: 80, y: 5, grows: ['service design', 'interviews and research', 'facilitating workshops', 'speculative and critical design', 'visuals, sound, video', 'narrative'] },
-  { id: 'meet', name: 'Where they meet', x: 48, y: 47, note: 'Where the work grows. I carry a project from the first idea into the world, then keep tending it: testing at each step, growing what works, composting what has had its time.', grows: ['rapid prototyping', 'testing and validating', 'art and creative tech', 'interaction design', 'design systems', 'project lead'] },
-  { id: 'strategy', name: 'Strategy', x: 22, y: 92, grows: ['tech and product strategy', 'systems thinking', 'data justice', 'financial planning', 'partnerships', 'talks and panels'] },
-  { id: 'ai', name: 'AI in the loop', x: 84, y: 83, note: 'AI runs through all three. I keep up with the newest tools and build with them every day. The stack matters less now. Knowing what is worth building matters more.', grows: ['LLM systems', 'agentic workflows', 'agent harness', 'prompt craft'] },
+  { id: 'code', name: 'Code', x: 15, y: 9, note: 'Before the code comes the naming: what exists in this system, and how each thing relates to the rest. A clear ontology is what lets people, data and AI agents mean the same thing.', grows: ['full stack development', 'modern web frameworks', 'data analysis and viz', 'ontologies and data models', 'mobile apps', 'maintaining live tools'] },
+  { id: 'design', name: 'Design', x: 80, y: 5, note: 'I design for more than the human in front of the screen: for trees, soil and rivers, for neighbours who are not in the room, and for those not born yet. A design answers to all of them.', grows: ['service design', 'interviews and research', 'facilitating workshops', 'speculative and critical design', 'more-than-human design', 'visuals, sound, narrative'] },
+  { id: 'meet', name: 'Where they meet', x: 48, y: 47, note: 'Where the work grows. It starts in a tangle, and I am at home there: I stay with the uncertainty until a thread shows, then make something small and test it. After that I keep tending the work: growing what works, composting what has had its time.', grows: ['rapid prototyping', 'testing and validating', 'art and creative tech', 'interaction design', 'design systems', 'project lead'] },
+  { id: 'strategy', name: 'Strategy', x: 22, y: 92, note: 'I have worked inside a startup, a global consultancy and a not-for-profit lab, and helped start new ventures. For profit or not, I look for the model that lets a good idea pay its way and stay alive.', grows: ['tech and product strategy', 'systems thinking', 'data justice', 'business models and finance', 'startups and innovation', 'partnerships and talks'] },
+  { id: 'ai', name: 'AI in the loop', x: 84, y: 83, note: 'AI runs through all three. I build with the newest tools every day, and they let me take more loops through the tangle, sooner. The stack matters less now. Knowing what is worth building matters more.', grows: ['LLM systems', 'agentic workflows', 'agent harness', 'prompt craft'] },
 ];
 // The loop: the three roots and AI joined in a ring. Every one of them also feeds the middle.
 // On the page each thread is drawn as a living hypha (src/lib/weave.ts), not a straight wire.

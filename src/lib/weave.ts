@@ -28,3 +28,17 @@ export function at([p0, p1, p2, p3]: Curve, u: number): Pt {
 
 const f = (n: number) => n.toFixed(2);
 export const pathD = ([p0, p1, p2, p3]: Curve) => `M ${f(p0.x)} ${f(p0.y)} C ${f(p1.x)} ${f(p1.y)}, ${f(p2.x)} ${f(p2.y)}, ${f(p3.x)} ${f(p3.y)}`;
+
+/** The process as one line, after Damien Newman's Design Squiggle: a tangle on the left (not knowing yet) that
+ *  settles into a single clear stroke. `hurry` above 1 loops tighter and settles sooner: the strand AI adds.
+ *  Drawn fresh from noise in a 100 × 20 box, never traced from his drawing. Returns an SVG path. */
+export function squiggle(hurry = 1, n = 420): string {
+  const settle = 0.66 / Math.sqrt(hurry), r = 1 / Math.sqrt(hurry);
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const u = i / n, a = Math.max(0, 1 - (u / settle) ** 2); // how tangled it still is
+    const turn = u * 88 * hurry + noise2D(u * 9, hurry) * 8; // it coils, and the coils wander
+    // (The box is stretched wide on the page, so the swing along x is kept small: the loops stay round.)
+    const x = 3 + u * 90 + a * (Math.cos(turn) * 4.5 * r + noise2D(u * 11, hurry * 3.1) * 6), y = 10 + a * (Math.sin(turn) * 6 * r + noise2D(u * 11 + 40, hurry * 7.7) * 7);
+    return `${i ? 'L' : 'M'} ${f(x)} ${f(y)}`;
+  }).join(' ');
+}

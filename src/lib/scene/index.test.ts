@@ -1,7 +1,9 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
 import { peek, poke, skyAt, type Mood } from './index';
-import { follow } from './garden';
+import { follow, sight, SIGHT } from './garden';
+import { meal, ROUND } from './flora';
+import { blink } from './fauna';
 
 const mood: Mood = { night: false, season: 'summer', hour: 12, px: -1, py: -1 };
 
@@ -57,5 +59,25 @@ describe('easter eggs', () => {
     expect(poke(1, 100, 100, 390, 844, mood)).toBeNull();
     expect(poke(3, 100, 100, 390, 844, mood)).toBeNull();
     expect(poke(0, 5, 300, 390, 844, mood)).toBeNull();
+  });
+});
+
+describe('the garden keeps its own time', () => {
+  it('a pollinator\'s view comes on, holds, and lets go by itself', () => {
+    expect(sight(-1)).toBe(0); expect(sight(99 + 99)).toBe(0); // never tapped; tapped long ago
+    expect(sight(0.4)).toBeCloseTo(0.5); expect(sight(SIGHT / 2)).toBe(1); expect(sight(SIGHT)).toBe(0);
+  });
+  it('the flytrap eats now and then: some rounds the fly is gone, most rounds it gets away', () => {
+    const rounds = Array.from({ length: 60 }, (_, r) => meal(r * ROUND + 15)); // mid-chew, if it was caught
+    const eaten = rounds.filter((m) => m.shut === 1 && m.fly === 0).length;
+    expect(eaten).toBeGreaterThan(8);
+    expect(eaten).toBeLessThan(35);
+    expect(rounds.filter((m) => m.shut === 0 && m.fly === 1).length).toBe(60 - eaten);
+    for (let t = 0; t < 60 * ROUND; t += 0.5) { const m = meal(t); expect(m.shut > 0.5 && m.fly > 0).toBe(false); } // never a fly outside a shut mouth it is inside
+  });
+  it('fireflies that start out of step end up flashing together', () => {
+    let clocks = [0.05, 0.2, 0.33, 0.47, 0.6, 0.71, 0.84, 0.95];
+    for (let i = 0; i < 60 * 90; i++) clocks = blink(clocks, 1 / 60);
+    expect(Math.max(...clocks) - Math.min(...clocks)).toBeLessThan(0.02);
   });
 });
