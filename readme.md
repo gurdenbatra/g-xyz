@@ -16,9 +16,10 @@ The source of [gurden.garden](https://gurden.garden): a one-scroll portfolio whe
 | `src/pages/index.astro` | The garden: markup, styles and the scroll loop. |
 | `src/pages/built-with.astro`, `archive.astro`, `404.astro` | The other pages. |
 | `src/lib/zoom.ts` | Scroll position to focus, scale and opacity. |
-| `src/lib/scene/` | The drawing, in the pencil style of Gurden's sketchbook. `pen.ts` holds the shared strokes, `flora.ts` and `fauna.ts` every plant and creature, `garden.ts` the ×1 scene with its day and night casts and easter eggs (sun, heap, flytrap and more), `depths.ts` the four layers below. On slow phones the garden draws less. |
+| `src/lib/scene/` | The drawing, in the pencil style of Gurden's sketchbook. `pen.ts` holds the shared strokes, `flora.ts` and `fauna.ts` every plant and creature, `garden.ts` the ×1 scene with its day and night casts and easter eggs (sun, heap, flytrap and more; the flytrap sometimes eats its fly, the fireflies fall into step, a tapped bee or moth shows the garden through a pollinator's eyes), `depths.ts` the four layers below. On slow phones the garden draws less. |
 | `src/lib/lens.ts` | One fragment shader for the light: sun or moon glow, damp, sediment, static, eyepiece rim. |
 | `src/lib/noise.ts` | Value noise: the wind, the wobble, the wandering. |
+| `src/lib/slime.ts` | A slime mould (Physarum) simulation: the living web behind How I work, fed at the knots. |
 | `src/pages/llms.txt.ts`, `public/robots.txt`, `public/sitemap.xml` | For search engines and AI assistants: a plain-text garden built from the same data, and where to find it. |
 | `src/styles/global.css` | Reset, tokens, day and night colours, fonts. |
 | `e2e/` | Playwright tests, including contrast and accessibility checks. |

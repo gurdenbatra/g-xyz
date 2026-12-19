@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { intro, projects, knots, threads, origin, alias, art, contact, depths } from '../data/garden';
-import { thread, pathD } from '../lib/weave';
+import { thread, pathD, squiggle } from '../lib/weave';
 
 // The vine in "what's growing": it weaves down the screen and each project
 // sits in one of its bends. Coordinates are % of the list box.
@@ -147,11 +147,17 @@ const person = {
                 <li class:list={{ 'is-on': k.id === 'meet' }} data-knot={k.id}>
                   <button type="button" class:list={{ fruit: k.id === 'meet', low: k.y > 80, end: k.y > 80 && k.x > 50 }} style={`left:${k.x}%;top:${k.y}%;--i:${i}`} aria-pressed={k.id === 'meet' ? 'true' : 'false'}>
                     {k.id === 'meet'
-                      ? <svg class="cap" viewBox="0 0 40 40" aria-hidden="true"><path class="cap-top" d="M4 21C5 10 13 5 20.5 5S36 10 36.5 21C30 23.5 11 23.5 4 21z" /><path class="cap-stem" d="M16.5 22.5c.4 5 -.2 9.5 -1.5 13.5h11c-1.4 -4 -1.9 -8.5 -1.5 -13.5" /><circle cx="13" cy="13" r="2.2" /><circle cx="22" cy="10" r="1.6" /><circle cx="28" cy="15" r="2" /></svg>
+                      ? <svg class="cap" viewBox="0 0 40 40" aria-hidden="true"><path class="cap-wash" d="M20 3.500c-5.500 1-9.800 8.500-9.600 16.500.1 4.200 2.600 6.500 9.400 6.600 6.900.1 9.700-2.300 9.900-6.400C30 12.300 25.600 4.500 20 3.500z" /><path class="cap-stem" d="M15.800 26c.5 4-.2 7.500-1.800 10.500h12.200c-1.700-3-2.300-6.500-1.800-10.500" /><path class="cap-top" d="M20 3.500c-5.500 1-9.800 8.500-9.600 16.500.1 4.200 2.600 6.500 9.400 6.600 6.900.1 9.700-2.300 9.900-6.400C30 12.300 25.600 4.500 20 3.500z" /><path class="pit" d="M19.5 6.5c1.5-.6 3 .6 2.900 2.1-.1 1.400-1.700 2.200-3 1.600-1.3-.6-1.3-3.1.1-3.700z" /><path class="pit" d="M14.800 11.5c1.400-.8 3.200.2 3.1 1.900-.1 1.600-1.900 2.5-3.3 1.800-1.3-.7-1.200-2.900.2-3.700z" /><path class="pit" d="M22.3 12c1.600-.7 3.5.5 3.3 2.200-.2 1.600-2.1 2.3-3.5 1.600-1.400-.7-1.3-3.1.2-3.800z" /><path class="pit" d="M12.600 17.3c1.3-.7 3 .3 2.900 1.900-.1 1.600-1.800 2.600-3.1 1.900-1.200-.6-1-3.1.2-3.800z" /><path class="pit" d="M18.400 17c1.600-.8 3.600.3 3.5 2.200-.1 1.800-2.1 2.800-3.700 2-1.5-.8-1.400-3.400.2-4.200z" /><path class="pit" d="M24.600 18c1.400-.6 3 .5 2.900 2-.1 1.5-1.700 2.400-3 1.700-1.3-.6-1.200-3.1.1-3.700z" /><path class="pit" d="M15.5 22.600c1-.5 2.400.2 2.3 1.3-.1 1.1-1.3 1.700-2.3 1.200-.9-.5-.9-2 0-2.5z" /><path class="pit" d="M21.800 23c1.1-.5 2.5.3 2.400 1.5-.1 1.1-1.400 1.600-2.400 1.1-.9-.5-.9-2.1 0-2.600z" /></svg>
                       : <span class="blob" aria-hidden="true"></span>}
                     <span class="label">{k.name}</span>
                   </button>
-                  {k.note && <p class="note">{k.note}</p>}
+                  {k.note && <p class="note">
+                    {k.id === 'meet' && <span class="squiggle" aria-hidden="true">
+                      <svg viewBox="0 0 100 20" preserveAspectRatio="none"><path class="sq-ai" d={squiggle(2.2)} /><path class="sq-me" d={squiggle()} /><path class="sq-leaf" d="M93 10c1.500-4.500 3.500-6 6-6.500-.3 3.500-2.500 5.500-6 6.500zm0 0c2.500 2.200 4.500 2.600 6.500 1.800" /></svg>
+                      <span class="sq-keys"><i>uncertainty</i><i>something to test</i><i>it keeps growing</i></span>
+                    </span>}
+                    {k.note}
+                  </p>}
                   <ul class="sprouts" role="list" aria-label={`${k.name}: skills`}>
                     {k.grows.map((g, i) => <li style={`left:${SLOTS[i].x}%;top:${SLOTS[i].y}%;--i:${i}`}>{g}</li>)}
                   </ul>
@@ -343,15 +349,17 @@ const person = {
   .web button:active .blob { scale: 0.9; transition-duration: var(--duration-fast); }
   .web li.is-on .blob { background: var(--ink); scale: 1.35; }
   .web li.is-on .label { text-decoration-color: var(--ink); }
-  /* Where they meet is what the network fruits: a mushroom, bigger than any knot. */
-  .cap { flex: none; width: 2.4rem; height: 2.4rem; overflow: visible; stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; transition: scale var(--duration-slow) var(--spring); transform-origin: 50% 90%; }
-  .cap-top { fill: color-mix(in srgb, var(--c-soil) 55%, var(--ground)); }
-  .cap-stem { fill: var(--ground); }
-  .cap circle { fill: var(--ground); stroke-width: 1.2; }
+  /* Where they meet is what the network fruits: a morel, off Gurden's mushroom page, bigger than any knot.
+     Pencil outline; the colour is a marker wash printed a little off-register, as in the garden. */
+  .web .cap { flex: none; width: 2.6rem; height: 2.6rem; overflow: visible; transition: scale var(--duration-slow) var(--spring); transform-origin: 50% 90%; }
+  .web .cap path { stroke: var(--ink); stroke-width: 1.2; stroke-linejoin: round; fill: var(--ground); transition: fill var(--duration-base) var(--easing); }
+  .web .cap .cap-wash { stroke: none; fill: color-mix(in srgb, var(--c-ochre) 70%, var(--ground)); translate: 1.5px 1px; }
+  .web .cap .cap-top { fill: color-mix(in srgb, var(--c-ochre) 45%, var(--ground)); }
+  .web .cap .pit { stroke-width: 0.9; fill: color-mix(in srgb, var(--c-soil) 35%, var(--ground)); }
   .web button.fruit .label { font-size: var(--text-md); }
   .web button.fruit:hover .cap { scale: 1.12; rotate: -4deg; }
   .web li.is-on .cap { scale: 1.18; }
-  .web li.is-on .cap-top { fill: var(--c-soil); }
+  .web li.is-on .cap .pit { fill: color-mix(in srgb, var(--c-soil) 75%, var(--ground)); }
   @media (prefers-reduced-motion: no-preference) {
     /* Alive at rest: every node breathes, a little out of step with the others. */
     .blob { animation: breathe 3.4s ease-in-out calc(var(--i, 0) * -0.7s) infinite; }
@@ -363,6 +371,19 @@ const person = {
   @keyframes greet { 40% { background: var(--ink); scale: 1.5; } }
   @keyframes greet-cap { 40% { scale: 1.25; rotate: -6deg; } }
   .note { margin: var(--space-1) 0 var(--space-2); line-height: 1.4; }
+  /* The process as a line, after Damien Newman's Design Squiggle: a tangle that settles into one stroke and then
+     keeps growing. The ochre strand is AI: tighter loops, settled sooner. */
+  .squiggle { display: block; margin-bottom: var(--space-2); }
+  .squiggle svg { display: block; width: 100%; height: 3rem; overflow: visible; }
+  .web .squiggle path { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; opacity: 1; }
+  .web .squiggle .sq-ai { stroke: var(--c-ochre); stroke-width: 1.1; }
+  .web .squiggle .sq-leaf { stroke: var(--c-moss); fill: color-mix(in srgb, var(--c-moss) 30%, transparent); }
+  .sq-keys { display: flex; justify-content: space-between; font-family: 'NectoMono', monospace; font-size: 0.6875rem; line-height: 1.3; color: var(--ink); }
+  .sq-keys i { font-style: normal; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .web li:global(.is-on) .squiggle svg { animation: draw 2.4s var(--easing) 200ms both; } /* drawn left to right, each time it is opened */
+  }
+  @keyframes draw { from { clip-path: inset(-30% 100% -30% 0); } to { clip-path: inset(-30% 0 -30% 0); } }
   /* Skills: a plain run of words without JS; with it, they sprout in the pockets of the web. */
   .sprouts { list-style: none; margin: 0 0 var(--space-4); padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-family: 'NectoMono', monospace; font-size: var(--text-sm); color: var(--ink-muted); }
   .web .hypha { opacity: 0; stroke: var(--c-moss); stroke-dasharray: 1 4; transition: opacity var(--duration-base) var(--easing); }
@@ -377,7 +398,7 @@ const person = {
   }
   :global(html.js) .sprouts li::before { content: ''; width: 0.42em; height: 0.42em; border-radius: 50%; background: var(--c-moss); flex: none; }
   @keyframes sprout { from { opacity: 0; scale: 0.4; } }
-  :global(html.js) .web { height: min(46dvh, 22rem); margin-bottom: 6.5rem; }
+  :global(html.js) .web { height: min(46dvh, 22rem); margin-bottom: 10.5rem; }
   :global(html.js) .web > svg { opacity: 0.8; display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .web :is(line, path) { fill: none; stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linecap: round; transition: stroke var(--duration-slow) var(--easing), stroke-width var(--duration-slow) var(--easing), opacity var(--duration-slow) var(--easing); }
   /* Threads are hyphae, not wires: a soft cord bowed to one side, a finer strand twined round it. Lit, they turn green, never hard ink. */
@@ -615,7 +636,7 @@ const person = {
     .tags { font-size: var(--text-sm); line-height: 1.25; }
     .web button { font-size: 0.9375rem; padding: var(--space-1) var(--space-2); }
     :global(html.js) .sprouts li { font-size: 0.6875rem; padding: 0.15em 0.45em; }
-    :global(html.js) .web { margin-bottom: 7.5rem; }
+    :global(html.js) .web { margin-bottom: 11rem; }
   }
 </style>
 
@@ -748,7 +769,18 @@ const person = {
       canvas.width = w * dpr; canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       shownP = -1;
+      // Fresh work: the canvas grows one leaf where the vine bends beside each project, so it needs to know where that is.
+      const vine = document.querySelector<HTMLElement>('.vine');
+      if (vine) mood.bends = tales.map((_, i) => ({ x: vine.offsetLeft + vine.offsetWidth * (i % 2 ? 0.16 : 0.84), y: vine.offsetTop + (vine.offsetHeight * (i + 0.5)) / tales.length, side: i % 2 ? -1 : 1 }));
+      // How I work: the slime mould under the words feeds at the knots, so it needs to know where they are.
+      mood.food = knots.map((li) => {
+        const b = li.querySelector<HTMLElement>('button')!, web = b.closest<HTMLElement>('.web')!;
+        let x = (parseFloat(b.style.left) / 100) * web.offsetWidth, y = (parseFloat(b.style.top) / 100) * web.offsetHeight;
+        for (let el: HTMLElement | null = web; el && !el.classList.contains('layer'); el = el.offsetParent as HTMLElement | null) { x += el.offsetLeft; y += el.offsetTop; }
+        return { x, y };
+      });
     }
+    document.fonts?.ready.then(resize); // the web fonts change the list's height
 
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { warm = performance.now() + 1000; slowT = seenT = 0; } }); // coming back to the tab is a hiccup too
     function frame(now: number) {

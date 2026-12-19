@@ -2,7 +2,7 @@
 // striped bee, the bat with scalloped wings and the one asleep, the frog on its leaf,
 // the ladybird, the grasshopper, the moth, the stag beetle, the centipede.
 // Each drawing assumes the pencil is already in hand (strokeStyle and lineWidth set).
-import { at, dot, face, leaf, loop, ring, sketch, ticks, tint, wash, POPPY, type Kit } from './pen';
+import { at, dot, face, leaf, loop, ring, sketch, ticks, tint, wash, POPPY, MALLOW, type Kit } from './pen';
 
 /** A bee, facing right: striped and smiling, two veined wings. `flap` runs -1…1. */
 export function bee(k: Kit, x: number, y: number, s: number, flap: number, flip = 1, rot = 0) {
@@ -99,18 +99,47 @@ export function batAsleep(k: Kit, x: number, y: number, s: number) {
   });
 }
 
-/** A small bird, facing right. `flip` -1 turns it round. */
-export function bird(k: Kit, x: number, y: number, s: number, flip = 1, rot = 0) {
+/** An Indian paradise flycatcher (the rufous male), perched facing right: a glossy black crested head,
+ *  a blue ring round the eye, and two tail ribbons several times its own length. `sway` moves the ribbons. */
+export function flycatcher(k: Kit, x: number, y: number, s: number, flip = 1, sway = 0) {
+  const { c, pal } = k, RUFOUS = '#A8552F';
+  at(c, x, y, s, () => {
+    ticks(c, -0.1, 0.65, 0.25, 0.65, 2, 0.05, 0.5);
+    for (const d of [0, 0.22]) { const r = [-0.8 + d, 0.2, -1.3 + d, 1.3 + sway * 0.3, -1.1 + d + sway * 0.5, 3, -1.5 + d + sway, 4.7 - d * 2]; if (!d) marker(c, r.map((v, i) => (i % 2 ? v : v + 0.11)), RUFOUS); sketch(c, r); }
+    wash(c, 0, 0, 1, 0.72, pal.paper, 0.92, -0.2, 0); wash(c, 0, 0, 1, 0.72, RUFOUS, 0.6, -0.2); loop(c, 0, 0, 1, 0.72, -0.2);
+    const crest = [0.55, -1.02, 0.55, -1.02, 0.1, -1.5, 0.1, -1.5, 0.9, -1.13];
+    tint(c, crest, pal.ink, 0.75, 0); sketch(c, crest);
+    wash(c, 0.85, -0.72, 0.42, 0.42, pal.paper, 0.92, 0, 0); wash(c, 0.85, -0.72, 0.42, 0.42, pal.ink, 0.75, 0, 0); ring(c, 0.85, -0.72, 0.42);
+    const beak = [1.23, -0.84, 1.23, -0.84, 1.58, -0.72, 1.58, -0.72, 1.21, -0.62, 1.21, -0.62];
+    tint(c, beak, pal.indigo, 0.8, 0); sketch(c, beak, true);
+    wash(c, 0.98, -0.8, 0.13, 0.13, pal.indigo, 0.95, 0, 0); wash(c, 0.98, -0.8, 0.07, 0.07, pal.paper, 1, 0, 0);
+    leaf(c, 0.3, -0.1, -0.7, 0.25, 0.3, k.lite ? -1 : 1);
+  }, 0, flip);
+}
+/** A line gone over in marker, so a ribbon reads as coloured. */
+const marker = (c: Kit['c'], p: number[], col: string) => { c.save(); c.strokeStyle = col; c.globalAlpha *= 0.55; c.lineWidth *= 2.4; sketch(c, p); c.restore(); };
+
+/** A purple sunbird, hovering to drink, facing right: small, glossy, with a long down-curved bill. `flap` runs -1…1. */
+export function sunbird(k: Kit, x: number, y: number, s: number, flap: number, flip = 1) {
   const { c, pal } = k;
   at(c, x, y, s, () => {
-    ticks(c, -0.1, 0.65, 0.25, 0.65, 2, 0.05, 0.5); ticks(c, -0.9, 0, -0.95, 0.22, 3, -0.6, -0.25);
-    wash(c, 0, 0, 1, 0.72, pal.paper, 0.92, -0.2, 0); wash(c, 0, 0, 1, 0.72, pal.soil, 0.4, -0.2); loop(c, 0, 0, 1, 0.72, -0.2);
-    wash(c, 0.85, -0.72, 0.42, 0.42, pal.paper, 0.92, 0, 0); wash(c, 0.85, -0.72, 0.42, 0.42, pal.soil, 0.4); ring(c, 0.85, -0.72, 0.42);
-    const beak = [1.22, -0.86, 1.22, -0.86, 1.62, -0.7, 1.62, -0.7, 1.2, -0.58, 1.2, -0.58];
-    tint(c, beak, pal.ochre, 0.9, 0); sketch(c, beak, true);
-    c.fillStyle = c.strokeStyle; dot(c, 0.98, -0.8, 0.07);
-    leaf(c, 0.3, -0.1, -0.7, 0.25, 0.3, k.lite ? -1 : 1);
-  }, rot, flip);
+    for (const a of [-2.2, -1.5]) { const b = a + flap * 0.5; leaf(c, -0.05, -0.2, -0.05 + Math.cos(b) * 1.05, -0.2 + Math.sin(b) * 1.05, 0.26, -1); } // wings, a blur
+    sketch(c, [-0.5, 0.25, -1, 0.6]); sketch(c, [-0.45, 0.32, -0.85, 0.8]); // a short tail
+    wash(c, 0, 0, 0.66, 0.44, pal.paper, 0.92, -0.5, 0); wash(c, 0, 0, 0.66, 0.44, pal.indigo, 0.7, -0.5, 0.4); wash(c, 0.1, 0.08, 0.4, 0.26, MALLOW, 0.6, -0.5); loop(c, 0, 0, 0.66, 0.44, -0.5);
+    wash(c, 0.55, -0.5, 0.3, 0.3, pal.paper, 0.92, 0, 0); wash(c, 0.55, -0.5, 0.3, 0.3, pal.indigo, 0.75, 0, 0.3); ring(c, 0.55, -0.5, 0.3);
+    const lw = c.lineWidth; c.lineWidth = lw * 1.5; sketch(c, [0.82, -0.56, 1.3, -0.62, 1.68, -0.3]); c.lineWidth = lw; // the bill
+    wash(c, 0.63, -0.56, 0.06, 0.06, pal.paper, 1, 0, 0); wash(c, -0.1, -0.05, 0.09, 0.09, pal.ochre, 0.9, 0, 0); // an eye, and the yellow tuft under the wing
+  }, 0, flip);
+}
+
+/** Fireflies keeping time, after Nicky Case's Fireflies: each carries a clock (`ph` 0…1) and flashes when it
+ *  comes round. Seeing a flash nudges every other clock on, the more the nearer it is to flashing itself,
+ *  so a field that starts out of step ends up flashing as one. Returns the clocks `dt` seconds later. */
+export function blink(clocks: number[], dt: number, every = 2.4, nudge = 0.12): number[] {
+  let next = clocks.map((ph) => ph + dt / every);
+  const fired = next.filter((ph) => ph >= 1).length;
+  if (fired) next = next.map((ph) => (ph >= 1 ? ph : Math.min(1, ph + nudge * ph * fired)));
+  return next.map((ph) => (ph >= 1 ? 0 : ph));
 }
 
 /** An owl, awake: two round eyes that blink now and then, ear tufts, a ticked chest. */

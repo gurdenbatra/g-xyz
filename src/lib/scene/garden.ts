@@ -1,17 +1,25 @@
 // ×1 · the garden: overgrown, unmown, buzzing, and full of things that react to a tap.
 import { noise2D } from '../noise';
 import { alpha, dot, face, ring, sheet, sketch, wash, zig, rng, frame, MONO, POPPY, MALLOW, type Kit, type Painter, type Mood } from './pen';
-import { bush, cactus, clock, flower, flytrap, greenLeaf, mossy, plant, redwood, shroom, tree, PLANT_KINDS, TRAP_HEADS } from './flora';
-import { bat, batAsleep, bee, beetle, bird, butterfly, caterpillar, centipede, dragonfly, frog, grasshopper, housefly, ladybird, moth, owl, snail, spider } from './fauna';
+import { blooms, bush, cactus, clock, flower, flytrap, greenLeaf, meal, mossy, nonflower, plant, redwood, shroom, tree, PLANT_KINDS, TRAP_HEADS } from './flora';
+import { bat, batAsleep, bee, beetle, blink, butterfly, caterpillar, centipede, dragonfly, flycatcher, frog, grasshopper, housefly, ladybird, moth, owl, snail, spider, sunbird } from './fauna';
 
 // ── Easter eggs: things the garden does when poked ──────────────────────────
 const eggs = {
   rustle: new Map<number, { t: number; face: string }>(), // bush index → who is hiding there
   blown: new Map<number, number>(),                        // dandelion index → when it was blown
   puffs: [] as { x: number; y: number; t: number }[],      // mushroom spore puffs
-  planted: [] as { x: number; y: number; t: number; col: number; petals: number }[],
+  planted: [] as { x: number; y: number; t: number }[],
   spider: -99, heap: -99, trap: -99,
+  bee: -99, who: 0, // when a pollinator was last tapped, and which one
 };
+// Tap a bee (a moth, at night) and for a while the garden is drawn the way a pollinator sees it.
+// (The idea is from Alexandra Daisy Ginsberg's Pollinator Pathmaker: a garden judged by its pollinators, not by us.)
+export const SIGHT = 14;
+/** How far into the pollinator's view we are, 0 to 1, `age` seconds after the tap: it comes on quickly and lets go slowly. */
+export const sight = (age: number) => Math.max(0, Math.min(1, age / 0.8, (SIGHT - age) / 1.5));
+let pollinators: number[][] = []; // where they were last drawn, so a tap can find one
+const UV = ['#6A4CCB', '#B7A4FF']; // ultraviolet has no colour for us: a violet stands in for it, by day and by night
 const HIDERS = ['(o.o)', '=^.^=', '(\\_/)', "('v')", '>.<', '~(00)~', '@..'];
 const NIGHT_HIDERS = ['(O,O)', '(-.-)zZ', '^..^'];
 
@@ -20,34 +28,40 @@ const NIGHT_HIDERS = ['(O,O)', '(-.-)zZ', '^..^'];
 const DAY = Math.floor(Date.now() / 864e5);
 const r0 = rng(7 + DAY);
 const TREES = [{ x: 0.17 + r0() * 0.1, H: 0.2 + r0() * 0.06, nest: true }, { x: 0.7 + r0() * 0.14, H: 0.15 + r0() * 0.06, nest: false }];
-const PLANTS = Array.from({ length: 10 }, (_, i) => ({ kind: i % PLANT_KINDS, x: (i + r0() * 0.9) / 10, H: 0.09 + r0() * 0.12, lean: (r0() - 0.5) * 0.2, flip: r0() > 0.5 ? 1 : -1, front: r0() > 0.5 }));
-const BLADES = Array.from({ length: 70 }, () => ({ x: r0(), h: 0.03 + r0() * 0.1, lean: r0() - 0.5 }));
-const DRIFT = Array.from({ length: 22 }, () => ({ x: r0(), y: r0(), s: 0.4 + r0(), ph: r0() * 9 }));
+const PLANTS = Array.from({ length: 7 }, (_, i) => ({ kind: i % PLANT_KINDS, x: (i + r0() * 0.9) / 7, H: 0.09 + r0() * 0.12, lean: (r0() - 0.5) * 0.2, flip: r0() > 0.5 ? 1 : -1, front: r0() > 0.5 }));
+const BLADES = Array.from({ length: 34 }, () => ({ x: r0(), h: 0.03 + r0() * 0.1, lean: r0() - 0.5 }));
+const DRIFT = Array.from({ length: 14 }, () => ({ x: r0(), y: r0(), s: 0.4 + r0(), ph: r0() * 9 }));
 const TRAP = 0.4 + r0() * 0.12; // the Venus flytrap, between the heap and the cactus
 const clearOfTrap = (x: number) => (Math.abs(x - TRAP) < 0.09 ? x + (x < TRAP ? -0.1 : 0.1) : x); // nothing bushy grows over it
-const BUSHES = Array.from({ length: 6 }, () => ({
+const BUSHES = Array.from({ length: 4 }, () => ({
   x: clearOfTrap(r0()), r: 0.045 + r0() * 0.05, fruit: Math.floor(r0() * 3),
   berries: Array.from({ length: 8 }, () => [(r0() - 0.5) * 1.3, -0.1 - r0()]),
 }));
 // `col` is the kind of flower: 0 poppy, 1 peony, 2 daisy open by day; 3 evening primrose, open at night.
-const FLOWERS = Array.from({ length: 18 }, () => ({ x: r0(), h: 0.04 + r0() * 0.19, petals: 6 + Math.floor(r0() * 4), col: Math.floor(r0() * 4), r: 0.6 + r0() * 0.8, clock: r0() > 0.72, ph: r0() * 9 }));
+const FLOWERS = Array.from({ length: 12 }, () => ({ x: r0(), h: 0.04 + r0() * 0.19, petals: 6 + Math.floor(r0() * 4), col: Math.floor(r0() * 4), r: 0.6 + r0() * 0.8, clock: r0() > 0.72, ph: r0() * 9 }));
 // Mushrooms of many kinds; `kind` picks the species (see `shroom` in the painter).
-const SHROOMS = Array.from({ length: 10 }, (_, i) => ({ x: r0(), s: 0.6 + r0() * 0.9, kind: i % 8 }));
+const SHROOMS = Array.from({ length: 7 }, (_, i) => ({ x: r0(), s: 0.6 + r0() * 0.9, kind: (i * 3) % 8 }));
 /** A mushroom's size in pixels, shared by the painter and the tap test. */
 const shroomSize = (m: (typeof SHROOMS)[number], u: number) => m.s * u * 14 + 4;
-const TUFTS = Array.from({ length: 16 }, () => ({ x: r0(), g: ['\\|/', '\\\\|', '|//', '\\|', '"'][Math.floor(r0() * 5)] }));
+const TUFTS = Array.from({ length: 8 }, () => ({ x: r0(), g: ['\\|/', '\\\\|', '|//', '\\|', '"'][Math.floor(r0() * 5)] }));
 // Two coast redwoods stand at the edges, far back, so they never crowd the words.
 const REDWOODS = [{ x: 0.045, top: 0.05, ph: 1.3 }, { x: 0.955, top: 0.11, ph: 4.2 }];
 // Cushions of moss on open ground (the redwoods get their own at the foot).
-const MOSS = Array.from({ length: 5 }, () => ({ x: r0(), r: 0.7 + r0() * 0.7 }));
+const MOSS = Array.from({ length: 3 }, () => ({ x: r0(), r: 0.7 + r0() * 0.7 }));
 const CACTUS = 0.6 + r0() * 0.22;
-const ZIGS = Array.from({ length: 9 }, (_, i) => ({ x: (i + r0() * 0.6) / 9, len: 0.04 + r0() * 0.05 }));
+const ZIGS = Array.from({ length: 6 }, (_, i) => ({ x: (i + r0() * 0.6) / 6, len: 0.04 + r0() * 0.05 }));
 const trapSize = (u: number) => 78 * u + 16;
+// The fireflies' clocks (see `blink`): out of step at dusk, in step before long. A tap in the dark scatters them again.
+const glow = { clocks: Array.from({ length: 8 }, () => r0()), t: 0 };
 /** A bush's radius in pixels: smaller on a narrow screen, where there is less ground to share. Shared with the tap test. */
 const bushR = (b: (typeof BUSHES)[number], w: number, h: number) => b.r * Math.min(h, w * 1.3);
 
 const GROUND = 0.92;
 const HEAP = 0.28; // where the compost heap sits along the ground
+/** On a phone held upright there is little ground to share: every other thing stays in the seed packet,
+ *  and nothing grows over the flytrap or the heap. Shared by the painter and the tap test. */
+const packed = (x: number, i: number, w: number, h: number) =>
+  w < h * 0.8 && (i % 2 === 1 || Math.abs(x - TRAP) * w < trapSize(h / 760) * 0.75 || Math.abs(x - HEAP) * w < (50 * h) / 760 + 8);
 /** Where the sun (or moon) hangs for this visitor's clock. Exported for the egg test. */
 export function skyAt(w: number, h: number, mood: Mood): [number, number] {
   const arc = ((mood.hour + (mood.night ? 6 : 18)) % 12) / 12;
@@ -78,6 +92,7 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
   const u = h / 760; // one "garden pixel"
   const A = (a: number, fn: () => void) => alpha(c, a, fn);
   const k: Kit = { c, pal, t, night, lite, season: mood.season };
+  pollinators = []; blooms.length = 0; // both are refilled as this frame is drawn
   const narrow = w < h * 0.8; // a phone held upright: every other plant and flower stays in the seed packet
   // The pencil: one grey, one weight, for everything alive.
   const lead = /^#[0-9a-f]{6}$/i.test(pal.ink) ? pal.ink + 'CC' : pal.ink;
@@ -131,7 +146,8 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
   if (!night) A(0.6, () => { for (let i = 0; i < 4; i++) c.fillText(Math.sin(t * 6 + i) > 0 ? 'v' : '~', (((t * 0.025 + i * 0.29) % 1.3) - 0.15) * w, h * (0.07 + (i % 3) * 0.04) + Math.sin(t + i) * 6); });
   else A(0.6, () => { for (let i = 0; i < 4; i++) c.fillText(Math.sin(t * 15 + i * 2) > 0 ? '^v^' : '-v-', (0.5 + noise2D(i * 4.3, t * 0.2) * 0.75) * w, h * (0.1 + i * 0.045) + noise2D(t * 0.7, i * 2.9) * h * 0.05); });
 
-  // The redwoods stand at the edges, far back. A songbird sits in one by day; an owl takes the other at night.
+  // The redwoods stand at the edges, far back. A paradise flycatcher sits in one by day, its tail ribbons
+  // hanging; an owl takes the other at night.
   const slim = Math.min(1, (w / h) * 1.4); // on a tall, narrow phone the crowns stay clear of the words
   rise(() => {
     REDWOODS.forEach((rw, i) => {
@@ -143,7 +159,7 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
       const py = ground - (ground - top) * 0.34, px = bx + (i ? -1 : 1) * (tw * 0.5 + 9 * u);
       sketch(c, [bx, py + 3 * u, px, py + 2 * u, px + (i ? -1 : 1) * 12 * u, py + 3 * u]); // a bare bough to perch on
       if (night && i) owl(k, px, py - 9 * u, 10 * u + 2);
-      if (!night && !i) bird(k, px, py - 5 * u - Math.max(0, Math.sin(t * 2.3)) * u, 6 * u + 1.5, Math.sin(t * 0.4) > 0 ? 1 : -1);
+      if (!night && !i) flycatcher(k, px, py - 7 * u - 1 - Math.max(0, Math.sin(t * 2.3)) * u, 8.5 * u + 2, Math.sin(t * 0.4) > 0 ? 1 : -1, wind(rw.x) * 0.5);
       if (!night && i) ladybird(k, bx + Math.sin(t * 0.3) * tw * 0.2, ground - (ground - top) * (0.12 + 0.1 * (0.5 + 0.5 * Math.sin(t * 0.11))), 3.4 * u + 1.2, Math.cos(t * 0.11) > 0 ? 0 : Math.PI);
     });
 
@@ -154,22 +170,23 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
     if (night) { c.fillStyle = pal.ink; const z = (t * 0.3) % 1; A((1 - z) * 0.7, () => c.fillText(z < 0.5 ? 'z' : 'Z', nest.x * w + z * 10 - 0.1 * nest.H * Math.min(h, w * 1.3), ground - nest.H * Math.min(h, w * 1.3) * 1.06 - z * 16 * u)); } // the birds are asleep in it
 
     const grown = (p: (typeof PLANTS)[number]) => plant(k, p.kind, p.x * w, ground, p.H * h, p.lean + wind(p.x) * 0.09, p.flip);
-    if (!lite) A(0.5, () => PLANTS.forEach((p, i) => p.front || (narrow && i % 2) || grown(p)));
+    if (!lite) A(0.5, () => PLANTS.forEach((p, i) => p.front || packed(p.x, i, w, h) || grown(p)));
 
     // Bushes: scalloped, with berries. Some hide someone.
     BUSHES.forEach((b, i) => {
+      if (packed(b.x, i, w, h)) return;
       const hid = eggs.rustle.get(i), age = hid ? t - hid.t : 99;
       const shake = age < 1.2 ? Math.sin(age * 42) * 5 * Math.exp(-age * 3.5) : 0;
       bush(k, b.x * w + shake, ground, bushR(b, w, h), noise2D(b.x * 5 + t * 0.2, 9) * 0.05, b.fruit, b.berries);
     });
 
     cactus(k, CACTUS * w, ground, 70 * u + 12, mood.season === 'spring' || mood.season === 'summer');
-    A(0.9, () => PLANTS.forEach((p, i) => p.front && !(narrow && i % 2) && grown(p)));
+    A(0.9, () => PLANTS.forEach((p, i) => p.front && !packed(p.x, i, w, h) && grown(p)));
 
     // Flowers and weeds. Poppies, peonies and daisies open to the sun and shut at night;
     // the evening primrose does the opposite. Dandelion clocks can be blown.
     FLOWERS.forEach((f, i) => {
-      if (narrow && i % 2 && !f.clock) return;
+      if (!f.clock && packed(f.x, i, w, h)) return;
       const x0 = f.x * w, x = x0 + noise2D(f.x * 7 + t * 0.4, 2) * 10 * u, y = ground - f.h * h, R = 5.5 * f.r * u + 2;
       sketch(c, [x0, ground, x0, (ground + y) / 2, x, y]);
       if (!lite && f.h > 0.09) greenLeaf(k, x0, ground - f.h * h * 0.3, x0 + (i % 2 ? 1 : -1) * 9 * u, ground - f.h * h * 0.3 - 7 * u, 0.3, -1);
@@ -187,30 +204,39 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
     for (const s of eggs.planted) {
       const g = Math.min(1, (t - s.t) / 1.1), e = 1 - (1 - g) * (1 - g), y = ground - (ground - s.y) * e;
       sketch(c, [s.x, ground, s.x - 6, (ground + y) / 2, s.x, y]);
-      if (g > 0.6) flower(k, s.col, s.x, y, (7 * u + 2) * Math.min(1, (g - 0.6) / 0.4), s.petals, s.x, (s.col === 3) === night);
+      if (g > 0.6) nonflower(k, s.x, y, (7 * u + 2) * Math.min(1, (g - 0.6) / 0.4), s.x * 7 + s.t * 13);
     }
 
-    // The Venus flytrap waits with its mouths open. By day a fly loops round it, and a mouth
-    // snaps when the fly comes too close (it always gets away). Tap the plant and both snap.
+    // The Venus flytrap waits with its mouths open. By day a fly loops round it, and a mouth snaps when
+    // the fly comes too close. Mostly it gets away. Now and then the big mouth has it (see `meal`): it shuts,
+    // chews, and opens empty; a new fly turns up later. Tap the plant and both mouths snap.
     {
-      const x = TRAP * w, H = trapSize(u), snapped = t - eggs.trap;
-      const buzz = (at: number): [number, number] => [x + (Math.cos(at * 1.3) * 62 + Math.cos(at * 4.3) * 13) * u, ground - H * 1.05 + (Math.sin(at * 1.7) * 30 + Math.sin(at * 4.3) * 13) * u];
+      const x = TRAP * w, H = trapSize(u), snapped = t - eggs.trap, fate = night ? { pull: 0, shut: 0, fly: 0 } : meal(t);
+      const mouth = (i: number): [number, number] => [x + (TRAP_HEADS[i].x + TRAP_HEADS[i].flip * 0.2) * H, ground + TRAP_HEADS[i].y * H];
+      const buzz = (at: number): [number, number] => {
+        const p = meal(at).pull ** 2, bx = x + (Math.cos(at * 1.3) * 62 + Math.cos(at * 4.3) * 13) * u, by = ground - H * 1.05 + (Math.sin(at * 1.7) * 30 + Math.sin(at * 4.3) * 13) * u;
+        return [bx + (mouth(0)[0] - bx) * p, by + (mouth(0)[1] - by) * p];
+      };
       const [fx, fy] = buzz(t);
-      const gape = TRAP_HEADS.map((hd, i) => {
+      const gape = TRAP_HEADS.map((_, i) => {
         if (snapped < 1.6) return Math.max(0, (snapped - 1) / 0.6);
         if (night) return 0.25; // at rest
-        const d = Math.hypot(fx - (x + (hd.x + hd.flip * 0.2) * H), fy - (ground + hd.y * H)) / (16 * u + 6);
+        if (!i && fate.shut) return (1 - fate.shut) + fate.shut * 0.07 * Math.max(0, Math.sin(t * 7)); // chewing
+        if (!i && fate.pull) return 1; // wide, waiting for it
+        const d = Math.hypot(fx - mouth(i)[0], fy - mouth(i)[1]) / (16 * u + 6);
         return Math.min(1, Math.max(0, d - 0.8)) * (0.85 + 0.15 * Math.sin(t * 0.8 + i * 2));
       });
       flytrap(k, x, ground, H, gape);
-      if (snapped < 1.2) { c.fillStyle = pal.ink; A(1 - snapped / 1.2, () => c.fillText('snap!', x, ground - H * 1.35 - snapped * 14 * u)); }
-      if (!night) { trail(buzz, 1.5); housefly(k, fx, fy, 4.5 * u + 2, Math.sin(t * 50), Math.atan2(fy - buzz(t - 0.05)[1], fx - buzz(t - 0.05)[0])); }
+      c.fillStyle = pal.ink;
+      if (snapped < 1.2) A(1 - snapped / 1.2, () => c.fillText('snap!', x, ground - H * 1.35 - snapped * 14 * u));
+      if (fate.shut === 1 && fate.fly === 0 && meal(t - 1.4).shut < 1) A(0.8, () => c.fillText('gulp', mouth(0)[0], mouth(0)[1] - 22 * u));
+      if (fate.fly && !fate.shut) A(fate.fly, () => { trail(buzz, 1.5); housefly(k, fx, fy, 4.5 * u + 2, Math.sin(t * 50), Math.atan2(fy - buzz(t - 0.05)[1], fx - buzz(t - 0.05)[0])); });
     }
 
     // Grass, uncut: swept blades in green pencil, scribbled clumps, typed tufts between them.
     c.strokeStyle = pal.moss; c.lineWidth = 1.2 * u + 0.4;
     c.beginPath();
-    for (let i = 0; i < BLADES.length; i += lite ? 2 : 1) { const b = BLADES[i], x = b.x * w, top = ground - b.h * h, s = (b.lean * 30 + noise2D(b.x * 8 + t * 0.5, 4) * 16) * u; c.moveTo(x, ground + 6); c.quadraticCurveTo(x + s * 0.3, (ground + top) / 2, x + s, top); }
+    for (let i = 0; i < BLADES.length; i += lite || narrow ? 2 : 1) { const b = BLADES[i], x = b.x * w, top = ground - b.h * h, s = (b.lean * 30 + noise2D(b.x * 8 + t * 0.5, 4) * 16) * u; c.moveTo(x, ground + 6); c.quadraticCurveTo(x + s * 0.3, (ground + top) / 2, x + s, top); }
     c.stroke();
     pencil();
     A(0.7, () => { for (const z of ZIGS) zig(c, z.x * w, (z.x + z.len) * w, ground + 1, 11 * u, 6 * u + 2); });
@@ -236,11 +262,11 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
   }
 
   // Mushrooms of many kinds. Tap one and it puffs.
-  for (const m of SHROOMS) shroom(k, m.kind, m.x * w, ground, shroomSize(m, u));
+  SHROOMS.forEach((m, i) => packed(m.x, i, w, h) || shroom(k, m.kind, m.x * w, ground, shroomSize(m, u)));
   c.fillStyle = pal.soil;
   for (const p of eggs.puffs) { const a = t - p.t; if (a < 1.6) A(1 - a / 1.6, () => { for (let j = 0; j < 12; j++) c.fillText('.', p.x + Math.cos(j * 1.9) * a * 26 * u, p.y - a * (18 + j * 4) * u); }); }
 
-  // Ground crew. By day: a line of typed ants, a caterpillar, a hopping bird, a grasshopper.
+  // Ground crew. By day: a line of typed ants, a caterpillar, a grasshopper, and a sunbird working the flowers.
   // After dark they are gone and the night shift is out: a snail, a centipede, a stag beetle.
   // The frog keeps to its leaf, asleep by day; at night it calls.
   pencil();
@@ -258,7 +284,13 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
     c.fillStyle = pal.ink;
     for (let i = 0; i < 9; i++) c.fillText(i % 3 ? '.' : ':', ((((i / 26 - t * 0.008) % 1) + 1) % 1) * w, ground + 9 * u + Math.sin(i * 3 + t * 9));
     caterpillar(k, w * 0.62 + ((t * 3) % 60) * u * 0.2, ground - 3 * u, 3 * u + 0.5);
-    bird(k, (((t * 0.018 + 0.35) % 1.2) - 0.1) * w, ground - 9 * u - Math.abs(Math.sin(t * 5)) * 7 * u, 7 * u + 1.5);
+    const nectar = FLOWERS.filter((f, i) => !f.clock && f.col < 3 && f.h > 0.08 && !packed(f.x, i, w, h)); // tall flowers, open by day
+    if (nectar.length) { // the sunbird hovers at one to drink, then darts to the next
+      const n = Math.floor(t / 7), q = Math.min(1, Math.max(0, ((t / 7) % 1) - 0.72) / 0.28), e = q * q * (3 - 2 * q), s = 9 * u + 3;
+      const by = (f: (typeof FLOWERS)[number]) => { const dir = f.x < 0.5 ? -1 : 1; return [f.x * w + noise2D(f.x * 7 + t * 0.4, 2) * 10 * u - dir * 1.75 * s, ground - f.h * h, dir]; }; // on the flower's open side, bill to it
+      const a = by(nectar[n % nectar.length]), b = by(nectar[(n + 1) % nectar.length]);
+      sunbird(k, a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e - Math.sin(q * Math.PI) * 30 * u + Math.sin(t * 3) * 1.5 * u, s, Math.sin(t * 38), (q < 0.5 ? a : b)[2]);
+    }
     const hop = (t * 0.22) % 1, air = hop < 0.14 ? Math.sin((hop / 0.14) * Math.PI) : 0, hx = (0.48 + Math.floor(t * 0.22) * 0.13) % 0.8 + 0.06 + (hop < 0.14 ? (hop / 0.14) * 0.13 : 0.13); // it sits, then springs
     grasshopper(k, hx * w, ground - 5 * u - air * 34 * u, 8 * u + 2, 1, -air * 0.5);
   }
@@ -266,11 +298,13 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
   // A vine drooping in from the corner, and a spider that drops when touched.
   const vine = (q: number): [number, number] => [2 * q * (1 - q) * w * 0.16 + q * q * w * 0.34, (1 - q) * (1 - q) * h * 0.02 + 2 * q * (1 - q) * (h * 0.13 + Math.sin(t * 0.5) * 4) + q * q * h * 0.045];
   pencil();
-  sketch(c, [-5, h * 0.02, ...vine(0.25), ...vine(0.5), ...vine(0.75), ...vine(1)]);
-  for (let i = 1; i < 9; i++) { const [x, y] = vine(i / 9); greenLeaf(k, x, y, x + (i % 2 ? 5 : -4) * u, y + (11 + (i % 3) * 3) * u, 0.3, lite ? -1 : 1, 0.5); }
+  if (!narrow) { // on a phone it would hang across the title, so it stays off
+    sketch(c, [-5, h * 0.02, ...vine(0.25), ...vine(0.5), ...vine(0.75), ...vine(1)]);
+    for (let i = 1; i < 9; i += 2) { const [x, y] = vine(i / 9); greenLeaf(k, x, y, x + (i % 4 === 1 ? 5 : -4) * u, y + (11 + (i % 3) * 3) * u, 0.3, lite ? -1 : 1, 0.5); }
+  }
   // By day a bat sleeps under the vine, wrapped in its wings, snoring in type. At night the roost is empty.
   if (!night) {
-    // (On a phone the vine crosses the title, so it roosts under the far redwood's bare bough instead.)
+    // (On a phone there is no vine, so it roosts under the far redwood's bare bough instead.)
     const far = REDWOODS[1], [bx, by] = narrow ? [far.x * w - 22 * u, ground - (ground - far.top * h) * 0.34 + 3 * u] : vine(0.63);
     batAsleep(k, bx, by, 17 * u + 4);
     const z = (t * 0.4) % 1;
@@ -306,25 +340,57 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
   const steam = turned < 3 ? 9 : 3; // a turned heap lets off more
   for (let j = 0; j < steam; j++) { const a = (t * 0.35 + j / steam) % 1; A((1 - a) * 0.7, () => c.fillText('~', hx + ((j % 3) - 1) * 12 * u * (1 + Math.floor(j / 3) * 0.7) + Math.sin(t * 2 + j) * 3, ground - (38 + a * (26 + Math.floor(j / 3) * 18)) * u)); }
 
-  // In the air. By day: bees leaving dashed loops, butterflies, a dragonfly.
-  // By night: fireflies, moths (one circles the moon), and a bat out hunting them.
+  // In the air. By day: a few bees (one leaves dashed loops), butterflies, a dragonfly.
+  // By night: fireflies that fall into step, moths (one circles the moon), and a bat out hunting them.
+  // A pollinator's eye: all we drew falls back toward the paper, and each open flower shows what a bee picks out.
+  // Bees see ultraviolet, blue and green, and no red. Petals throw ultraviolet back, the middle swallows it,
+  // and lines we cannot see run in to the nectar.
+  const seen = sight(t - eggs.bee);
+  if (seen > 0) {
+    c.save(); c.globalCompositeOperation = 'source-atop'; c.globalAlpha = 0.72 * seen; c.fillStyle = pal.paper; c.fillRect(0, 0, w, h); c.restore();
+    const px = c.getTransform().a; // device pixels to one of ours
+    blooms.forEach((b, i) => { // each under the transform it was drawn with, so a flower on a swaying plant keeps its target
+      c.save(); c.setTransform(b.m); c.translate(b.x, b.y); c.scale(b.R, b.R);
+      c.globalAlpha = seen; c.strokeStyle = UV[+night]; c.lineWidth = (1.1 * px) / (Math.hypot(b.m.a, b.m.b) * b.R);
+      wash(c, 0, 0, 2.3, 2.3, UV[+night], 0.3, 0, 0);
+      c.beginPath(); c.arc(0, 0, 2.3 + Math.sin(t * 3 - i) * 0.12, 0, 6.3);
+      for (let j = 0; j < 8; j++) { const a = j * 0.785 + i; c.moveTo(Math.cos(a) * 2, Math.sin(a) * 2); c.lineTo(Math.cos(a) * 0.9, Math.sin(a) * 0.9); }
+      c.stroke();
+      wash(c, 0, 0, 0.55, 0.55, night ? pal.paper : pal.ink, 0.85, 0, 0); // dark either way
+      c.restore();
+    });
+  }
   const ga = c.globalAlpha; c.globalAlpha = ga * grow * grow; // they arrive once there is something to visit
   pencil();
-  for (let i = 0; i < (lite ? 3 : 5); i++) {
-    if (night) { const [x, y] = fly(i, 0.13, 0.22), on = 0.5 + 0.5 * Math.sin(t * 2 + i * 2.1); wash(c, x, y, 7 * u, 7 * u, pal.pollen, on * 0.25, 0, 0); wash(c, x, y, 2.4 * u + 1, 2.4 * u + 1, pal.pollen, 0.3 + on * 0.7, 0, 0); continue; }
+  if (night) {
+    glow.clocks = blink(glow.clocks, Math.min(0.1, Math.max(0, t - glow.t))); glow.t = t;
+    glow.clocks.forEach((ph, i) => {
+      if ((lite || narrow) && i % 2) return;
+      const [x, y] = fly(i, 0.13, 0.22), on = Math.exp(-ph * 5);
+      wash(c, x, y, 7 * u, 7 * u, pal.pollen, on * 0.3, 0, 0); wash(c, x, y, 2.4 * u + 1, 2.4 * u + 1, pal.pollen, 0.25 + on * 0.75, 0, 0);
+    });
+  } else for (let i = 0; i < (lite || narrow ? 2 : 3); i++) {
     const at = (at: number): [number, number] => { const [x, y] = fly(i, 0.13, 0.22, at); return [x + Math.cos(at * 2.4 + i * 2) * 11 * u, y + Math.sin(at * 2.4 + i * 2) * 9 * u]; }; // loop-the-loops
     const [x, y] = at(t), [ox, oy] = at(t - 0.1);
-    if (i < 2) trail(at, 1.6);
+    if (!i) trail(at, 1.6);
+    pollinators.push([x, y]);
     bee(k, x, y, 10 * u + 4, Math.sin(t * 40 + i), x < ox ? -1 : 1, Math.max(-0.5, Math.min(0.5, ((y - oy) / (10 * u)) * (x < ox ? -1 : 1))));
   }
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < (narrow ? 1 : 2); i++) {
     const [x, y] = fly(20 + i, 0.09, 0.12), open = Math.abs(Math.sin(t * 7 + i * 2)) * 0.9 + 0.1, s = 8 * u + 3;
-    if (!night) { butterfly(k, x, y, s, open, [POPPY, MALLOW, pal.indigo][i]); continue; }
+    if (!night) { butterfly(k, x, y, s, open, [POPPY, MALLOW][i]); continue; }
     const a = t * 0.9, mx = i ? x : sx + Math.cos(a) * 44 * u, my = i ? y : sy + Math.sin(a * 1.3) * 34 * u; // moths go to the light
+    pollinators.push([mx, my]);
     moth(k, mx, my, s, open, i ? 0 : Math.sin(a) * 0.6);
   }
+  if (seen > 0 && pollinators.length) { // whoever was tapped says what it sees, in type
+    const [x, y] = pollinators[eggs.who % pollinators.length];
+    c.fillStyle = pal.ink; c.font = `${Math.round(11 * u + 3)}px ${MONO}`;
+    const say = night ? 'pale flowers, and scent' : 'ultraviolet, no red', half = c.measureText(say).width / 2 + 14;
+    A(seen, () => c.fillText(say, Math.min(w - half, Math.max(half, x)), y + 24 * u + 8)); // under it: above would run into the words
+  }
   if (night) { const [x, y0] = fly(60, 0.32, 0.1); bat(k, x, y0 - h * 0.2, 13 * u + 4, Math.sin(t * 13)); }
-  else { const [x, y] = fly(40, 0.3, 0.05), [ox, oy] = fly(40, 0.3, 0.05, t - 0.1); dragonfly(k, x, y, 12 * u + 3, Math.sin(t * 45), Math.atan2(y - oy, x - ox)); }
+  else if (!narrow) { const [x, y] = fly(40, 0.3, 0.05), [ox, oy] = fly(40, 0.3, 0.05, t - 0.1); dragonfly(k, x, y, 12 * u + 3, Math.sin(t * 45), Math.atan2(y - oy, x - ox)); }
   c.globalAlpha = ga;
 };
 
@@ -332,6 +398,7 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
 export function peek(x: number, y: number, w: number, h: number, mood: Mood): { egg: string; i: number } | null {
   const t = frame.t, ground = h * GROUND, u = h / 760, near = (ax: number, ay: number, r: number) => Math.hypot(x - ax, y - ay) < r;
   const [sx, sy] = skyAt(w, h, mood);
+  for (let i = 0; i < pollinators.length; i++) if (near(pollinators[i][0], pollinators[i][1], 20 * u + 12)) return { egg: 'bee', i }; // first: at night a moth circles the moon
   if (near(sx, sy, 44 * u)) return { egg: 'sky', i: 0 };
   if (near(w * 0.88, h * 0.1, 40)) return { egg: 'spider', i: 0 };
   if (Math.abs(x - HEAP * w) < 50 * u + 8 && y > ground - 40 * u && y < ground + 6) return { egg: 'heap', i: 0 };
@@ -340,10 +407,10 @@ export function peek(x: number, y: number, w: number, h: number, mood: Mood): { 
     const f = FLOWERS[i];
     if (f.clock && near(f.x * w, ground - f.h * h, 26) && t - (eggs.blown.get(i) ?? -99) > 14) return { egg: 'dandelion', i };
   }
-  for (let i = 0; i < SHROOMS.length; i++) if (near(SHROOMS[i].x * w, ground - shroomSize(SHROOMS[i], u) * 0.9, 24)) return { egg: 'mushroom', i };
+  for (let i = 0; i < SHROOMS.length; i++) if (!packed(SHROOMS[i].x, i, w, h) && near(SHROOMS[i].x * w, ground - shroomSize(SHROOMS[i], u) * 0.9, 24)) return { egg: 'mushroom', i };
   for (let i = 0; i < BUSHES.length; i++) {
     const R = bushR(BUSHES[i], w, h);
-    if (Math.abs(x - BUSHES[i].x * w) < R * 1.3 && y > ground - R * 1.9 && y < ground + 8) return { egg: 'bush', i };
+    if (!packed(BUSHES[i].x, i, w, h) && Math.abs(x - BUSHES[i].x * w) < R * 1.3 && y > ground - R * 1.9 && y < ground + 8) return { egg: 'bush', i };
   }
   return null;
 }
@@ -354,11 +421,13 @@ export function pokeGarden(x: number, y: number, w: number, h: number, mood: Moo
   const hit = peek(x, y, w, h, mood);
   if (!hit) {
     if (y <= h * 0.5 || y >= ground - 12) return null;
-    eggs.planted = [...eggs.planted.slice(-29), { x, y, t, col: Math.floor(t * 3) % 4, petals: 5 + (Math.floor(t * 11) % 4) }];
+    eggs.planted = [...eggs.planted.slice(-29), { x, y, t }];
+    if (mood.night) glow.clocks = glow.clocks.map((_, i) => (t * (i + 1) * 0.618) % 1); // startled: the fireflies lose the beat
     return 'seed';
   }
   const { egg, i } = hit;
   if (egg === 'spider') eggs.spider = t;
+  if (egg === 'bee') { eggs.bee = t; eggs.who = i; }
   if (egg === 'heap') eggs.heap = t;
   if (egg === 'flytrap') eggs.trap = t;
   if (egg === 'dandelion') eggs.blown.set(i, t);

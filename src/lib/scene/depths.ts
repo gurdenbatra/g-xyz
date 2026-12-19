@@ -1,5 +1,6 @@
 // The four depths under the garden: leaves, mycelium, strata, spores.
 import { noise2D } from '../noise';
+import { seed, step, type Slime } from '../slime';
 import { alpha, at, dot, leaf, ring, sheet, sketch, tint, wash, rng, frame, MONO, type Kit, type Painter } from './pen';
 import { frond } from './flora';
 import { frog, ladybird } from './fauna';
@@ -9,11 +10,10 @@ let ripple = { x: 0, y: 0, t: -99 }, scatter = { x: 0, y: 0, t: -99 };
 export const sendRipple = (x: number, y: number) => { ripple = { x, y, t: frame.t }; };
 export const sendScatter = (x: number, y: number) => { scatter = { x, y, t: frame.t }; };
 
-// ── ×10 · leaves up close, no two alike, a ladybird on its rounds ───────────
-// The kinds come off Gurden's page of leaf studies: almond, oak, maple, a compound
-// leaf, a broad one, a lily pad (with its frog) and a swept tuft of grass.
-const r1 = rng(21);
-const LEAVES = Array.from({ length: 9 }, (_, i) => ({ y: 0.08 + i * 0.105, side: i % 2 ? 1 : -1, len: 0.3 + r1() * 0.3, ph: r1() * 6, kind: [0, 2, 3, 1, 5, 4, 6, 2, 0][i] }));
+// ── ×10 · one leaf to a project, no two alike, a ladybird on the first ───────
+// The kinds come off Gurden's page of leaf studies: almond, maple, a compound leaf, oak,
+// a lily pad (with its frog), a broad one and a swept tuft of grass.
+const KINDS = [0, 2, 3, 1, 5, 4, 6];
 const MAPLE = [[150, 0.2], [110, 0.34], [82, 0.21], [55, 0.47], [28, 0.25], [0, 0.56], [-28, 0.25], [-55, 0.47], [-82, 0.21], [-110, 0.34], [-150, 0.2]];
 
 function leafKind(k: Kit, kind: number) {
@@ -39,47 +39,56 @@ function leafKind(k: Kit, kind: number) {
 }
 
 export const stem: Painter = (c, w, h, t, pal, mood) => {
-  const sx = (y: number) => w * 0.5 + Math.sin(y * 5 + t * 0.3) * w * 0.03;
   const k: Kit = { c, pal, t, night: mood.night, lite: !!mood.lite, season: mood.season };
+  const size = Math.min(w * 0.2, h * 0.17), tilt = w < h * 0.8 ? -1.05 : -0.5; // on a phone the margin is thin, so they stand up
   c.lineCap = c.lineJoin = 'round';
-  // No drawn stem here: the page's own vine is the stem; these are its leaves.
-  c.strokeStyle = pal.moss; c.lineWidth = 1.1;
-  alpha(c, 0.36, () => { for (const l of LEAVES) at(c, sx(l.y), l.y * h, l.len * Math.min(w, h * 0.9), () => leafKind(k, l.kind), -0.22 + Math.sin(t * 0.6 + l.ph) * 0.07, l.side); });
-  const ly = 1 - ((t * 0.02) % 1.1);
-  c.strokeStyle = pal.ink; c.lineWidth = 1;
-  ladybird(k, sx(ly) + 6, ly * h, 7, Math.sin(t * 2) * 0.12);
+  c.strokeStyle = /^#[0-9a-f]{6}$/i.test(pal.ink) ? pal.ink + 'CC' : pal.ink; c.lineWidth = 1.1;
+  // The page's own vine is the stem. A leaf grows at each of its bends, in the open space beside that project.
+  (mood.bends ?? []).forEach((b, i) => alpha(c, 0.8, () => at(c, b.x, b.y, size, () => {
+    leafKind(k, KINDS[i % KINDS.length]);
+    if (!i) ladybird(k, 0.5 + 0.3 * Math.sin(t * 0.25), -0.02, 0.07, Math.cos(t * 0.25) > 0 ? 1.57 : -1.57); // up the midrib and back
+  }, (tilt + Math.sin(t * 0.6 + i * 2.1) * 0.06) * b.side, b.side)));
 };
 
-// ── ×100 · mycelium: inked threads carrying typed signals ───────────────────
-const r2 = rng(33);
-const HYPHAE = Array.from({ length: 34 }, () => {
-  let x = 0.2 + r2() * 0.6, y = 0.2 + r2() * 0.6, a = r2() * 6.3;
-  const pts: [number, number][] = [];
-  for (let i = 0; i < 46; i++) { pts.push([x, y]); a += (r2() - 0.5) * 0.9; x += Math.cos(a) * 0.022; y += Math.sin(a) * 0.022; }
-  return { pts, speed: 0.05 + r2() * 0.08, ph: r2() };
-});
+// ── ×100 · a slime mould under the words: it feeds at the knots and wears veins between them ──
+// The rules are in ../slime (after Sebastian Lague's Slime Simulation). Here it is only fed and drawn:
+// the trail as a faint wash, every agent as a pencil stipple, a few of them carrying a typed signal.
+const TICK = 1 / 30, r2 = rng(33);
+let mould: Slime | undefined, due = 0, plate: HTMLCanvasElement | undefined, ink: ImageData | undefined;
 
-export const mycelium: Painter = (c, w, h, t, pal) => {
-  c.lineCap = c.lineJoin = 'round';
-  c.strokeStyle = pal.soil; c.lineWidth = 1.1;
-  alpha(c, 0.24, () => { // faint: the words sit on top of this
-    c.beginPath();
-    for (const hy of HYPHAE) hy.pts.forEach(([x, y], i) => { const wob = noise2D(x * 6 + t * 0.1, y * 6) * 0.006; i ? c.lineTo((x + wob) * w, (y + wob) * h) : c.moveTo(x * w, y * h); });
-    c.stroke();
-  });
-  // A tap sends a ring through the network; signals it passes flare up.
+export const mycelium: Painter = (c, w, h, t, pal, mood) => {
+  const cell = Math.max(4, w / 360), gw = Math.ceil(w / cell), gh = Math.ceil(h / cell);
   const ra = t - ripple.t, rr = ra * 260;
+  // A phone's address bar comes and goes and changes the height a little: the same mould carries on, stretched.
+  const fresh = !mould || !plate || !ink || mould.w !== gw || Math.abs(mould.h - gh) > gh * 0.15;
+  if (fresh) {
+    mould = seed(gw, gh, Math.round(gw * gh * (mood.lite ? 0.04 : 0.07)), r2);
+    plate = document.createElement('canvas'); plate.width = gw; plate.height = gh;
+    ink = new ImageData(gw, gh);
+  }
+  const m = mould!, sx = w / m.w, sy = h / m.h;
+  // It eats at the knots of How I work, and for a while wherever you last tapped.
+  const food = [...(mood.food ?? []), ...(ra < 9 ? [ripple] : [])].map((p) => ({ x: p.x / sx, y: p.y / sy }));
+  if (fresh) { for (let i = 0; i < 140; i++) step(m, food, r2); due = t; } // so it is never seen as a fog
+  if (t - due > 1 || t < due) due = t; // the tab was away: carry on from here
+  for (let n = 0; n < 3 && due + TICK <= t; n++, due += TICK) step(m, food, r2);
+
+  const px = ink!.data, pc = plate!.getContext('2d')!;
+  for (let i = 0; i < m.trail.length; i++) px[i * 4 + 3] = Math.min(255, Math.max(0, (m.trail[i] - 0.35) * 80));
+  pc.globalCompositeOperation = 'source-over'; pc.putImageData(ink!, 0, 0);
+  pc.globalCompositeOperation = 'source-in'; pc.fillStyle = pal.soil; pc.fillRect(0, 0, m.w, m.h); // the wash takes the soil's colour
+  alpha(c, 0.2, () => c.drawImage(plate!, 0, 0, w, h)); // faint: the words sit on top of this
+
+  // A tap sends a ring through the network; whatever it passes flares up.
   if (ra < 2.2) { c.strokeStyle = pal.ink; c.lineWidth = 1; alpha(c, (1 - ra / 2.2) * 0.6, () => ring(c, ripple.x, ripple.y, rr)); }
+  const lit = (x: number, y: number) => ra < 2.2 && Math.abs(Math.hypot(x - ripple.x, y - ripple.y) - rr) < 40;
+  c.fillStyle = pal.soil;
+  alpha(c, 0.45, () => { for (let i = 0; i < m.x.length; i++) c.fillRect(m.x[i] * sx, m.y[i] * sy, 1.3, 1.3); });
   c.font = `12px ${MONO}`; c.textAlign = 'center'; c.textBaseline = 'middle';
-  for (const hy of HYPHAE) {
-    const f = ((t * hy.speed + hy.ph) % 1) * (hy.pts.length - 1), i = Math.floor(f);
-    const [x1, y1] = hy.pts[i], [x2, y2] = hy.pts[Math.min(i + 1, hy.pts.length - 1)];
-    const x = (x1 + (x2 - x1) * (f - i)) * w, y = (y1 + (y2 - y1) * (f - i)) * h;
-    const lit = ra < 2.2 && Math.abs(Math.hypot(x - ripple.x, y - ripple.y) - rr) < 40;
-    c.fillStyle = lit ? pal.ink : pal.moss;
-    alpha(c, lit ? 1 : 0.55, () => c.fillText(lit ? '*' : '+', x, y));
-    const [ex, ey] = hy.pts[hy.pts.length - 1];
-    alpha(c, 0.5, () => c.fillText('o', ex * w, ey * h));
+  for (let i = 0; i < m.x.length; i += 110) {
+    const x = m.x[i] * sx, y = m.y[i] * sy, on = lit(x, y);
+    c.fillStyle = on ? pal.ink : pal.moss;
+    alpha(c, on ? 1 : 0.55, () => c.fillText(on ? '*' : '+', x, y));
   }
 };
 

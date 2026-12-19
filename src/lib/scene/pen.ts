@@ -4,7 +4,9 @@
 import { noise2D } from '../noise';
 
 export interface Palette { ink: string; soil: string; moss: string; ochre: string; pollen: string; indigo: string; paper: string }
-export interface Mood { night: boolean; season: string; hour: number; px: number; py: number; hover?: string; lite?: boolean; grow?: number }
+/** `bends` is where the page's own vine bends at ×10, in canvas pixels: a leaf grows at each, out to `side`.
+ *  `food` is where the knots of How I work are at ×100, in canvas pixels: the slime mould feeds there. */
+export interface Mood { night: boolean; season: string; hour: number; px: number; py: number; hover?: string; lite?: boolean; grow?: number; bends?: { x: number; y: number; side: number }[]; food?: { x: number; y: number }[] }
 export type Ctx = CanvasRenderingContext2D;
 /** What every drawing is handed: the canvas, the colours, the hour and the season. */
 export interface Kit { c: Ctx; pal: Palette; t: number; night: boolean; lite: boolean; season: string }
