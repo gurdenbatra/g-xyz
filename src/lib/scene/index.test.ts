@@ -41,6 +41,11 @@ describe('easter eggs', () => {
   it('tapping the compost heap turns it', () => {
     expect(poke(0, 390 * 0.28, 844 * 0.92 - 8, 390, 844, mood)).toBe('heap');
   });
+  it('tapping the Venus flytrap makes it snap, wherever today has put it', () => {
+    const xs = Array.from({ length: 390 }, (_, x) => x).filter((x) => peek(x, 844 * 0.92 - 30, 390, 844, mood)?.egg === 'flytrap');
+    expect(xs.length).toBeGreaterThan(20);
+    expect(poke(0, xs[Math.floor(xs.length / 2)], 844 * 0.92 - 30, 390, 844, mood)).toBe('flytrap');
+  });
   it('tapping the spider makes it drop', () => {
     expect(poke(0, 390 * 0.88, 844 * 0.1, 390, 844, { ...mood, hour: 7 })).toBe('spider');
   });

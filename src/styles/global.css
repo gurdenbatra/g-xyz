@@ -9,8 +9,9 @@ h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
 
 :root {
-  /* Palette: earth-rooted riso */
-  --c-paper: #F1E8D0;
+  /* Palette: earth colours on sage paper. The paper turns with the day:
+     a blush at dawn, sage by day, lilac at dusk, then night. */
+  --c-paper: #E2EADD;
   --c-soil: #8A4F2E;
   --c-ochre: #D9A857;
   --c-moss: #5A7A4A;
@@ -20,7 +21,7 @@ p { text-wrap: pretty; }
   --ground: var(--c-paper);
   --ink: #1A1A1A;
   --ink-muted: #4A4A48; /* contrast-safe muted text */
-  --ink-faint: #B8B0A0; /* dividers */
+  --ink-faint: #AEB5A6; /* dividers */
 
   /* Type scale, base 17px */
   --text-sm: 0.75rem;
@@ -49,8 +50,8 @@ p { text-wrap: pretty; }
 }
 
 /* The light follows the visitor's clock (set before first paint in Base.astro). */
-[data-daytime='dawn'] { --ground: #f3e9d6; }
-[data-daytime='dusk'] { --ground: #eddbc0; }
+[data-daytime='dawn'] { --ground: #EFE5E1; }
+[data-daytime='dusk'] { --ground: #E3DEE8; }
 [data-daytime='night'] {
   --ground: #0D0F10;
   --ink: #E8E4DD;

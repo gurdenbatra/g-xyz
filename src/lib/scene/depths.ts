@@ -1,38 +1,53 @@
 // The four depths under the garden: leaves, mycelium, strata, spores.
 import { noise2D } from '../noise';
-import { alpha, dot, oval, ring, sheet, rng, frame, MONO, POPPY, type Painter } from './pen';
+import { alpha, at, dot, leaf, ring, sheet, sketch, tint, wash, rng, frame, MONO, type Kit, type Painter } from './pen';
+import { frond } from './flora';
+import { frog, ladybird } from './fauna';
 
 // Taps the deeper layers remember: a ring through the mycelium, a shove among the spores.
 let ripple = { x: 0, y: 0, t: -99 }, scatter = { x: 0, y: 0, t: -99 };
 export const sendRipple = (x: number, y: number) => { ripple = { x, y, t: frame.t }; };
 export const sendScatter = (x: number, y: number) => { scatter = { x, y, t: frame.t }; };
 
-// ── ×10 · leaves up close, hand-veined, a ladybird on its rounds ────────────
+// ── ×10 · leaves up close, no two alike, a ladybird on its rounds ───────────
+// The kinds come off Gurden's page of leaf studies: almond, oak, maple, a compound
+// leaf, a broad one, a lily pad (with its frog) and a swept tuft of grass.
 const r1 = rng(21);
-const LEAVES = Array.from({ length: 9 }, (_, i) => ({ y: 0.08 + i * 0.105, side: i % 2 ? 1 : -1, len: 0.3 + r1() * 0.3, ph: r1() * 6 }));
+const LEAVES = Array.from({ length: 9 }, (_, i) => ({ y: 0.08 + i * 0.105, side: i % 2 ? 1 : -1, len: 0.3 + r1() * 0.3, ph: r1() * 6, kind: [0, 2, 3, 1, 5, 4, 6, 2, 0][i] }));
+const MAPLE = [[150, 0.2], [110, 0.34], [82, 0.21], [55, 0.47], [28, 0.25], [0, 0.56], [-28, 0.25], [-55, 0.47], [-82, 0.21], [-110, 0.34], [-150, 0.2]];
 
-export const stem: Painter = (c, w, h, t, pal) => {
+function leafKind(k: Kit, kind: number) {
+  const { c, pal } = k, fill = (p: number[]) => tint(c, p, pal.moss, 0.3);
+  if (kind === 0 || kind === 4) { const fat = kind ? 0.4 : 0.24; wash(c, 0.5, 0, 0.5, fat, pal.moss, 0.3); leaf(c, 0, 0, 1, 0, fat, kind ? 6 : 5); }
+  else if (kind === 1) { // oak: lobes in and out along both edges
+    const top: number[] = [], low: number[] = [];
+    for (let j = 0; j <= 8; j++) { const q = 0.08 + j * 0.11, r = Math.sin(Math.PI * Math.min(1, q)) * 0.27 * (j % 2 ? 1 : 0.5) + 0.03; top.push(q, -r); low.unshift(q + 0.04, r); }
+    const p = [0, 0, ...top, 1.04, 0, ...low];
+    fill(p); sketch(c, p, true); sketch(c, [-0.15, 0, 0.5, 0.01, 1, 0]);
+    for (let j = 1; j <= 7; j += 2) { const q = 0.08 + j * 0.11; sketch(c, [q - 0.07, 0, q, -top[j * 2 + 1] * -0.8]); sketch(c, [q - 0.03, 0, q + 0.04, top[j * 2 + 1] * -0.8]); }
+  } else if (kind === 2) { // maple: five points, a vein to each
+    const p: number[] = [0.32, 0];
+    for (const [deg, r] of MAPLE) { const a = (deg * Math.PI) / 180, x = 0.44 + Math.cos(a) * r, y = Math.sin(a) * r; p.push(x, y); if (r > 0.3) { p.push(x, y); sketch(c, [0.34, 0, x, y]); } }
+    fill(p); sketch(c, p, true); sketch(c, [-0.12, 0.02, 0.34, 0]);
+  } else if (kind === 3) { // a compound leaf: leaflets in pairs down a stalk
+    frond(c, 0, 0, 0.5, -0.1, 1, 0, 5, 0.26, true); leaf(c, 0.97, 0, 1.2, 0.02, 0.3, -1);
+  } else if (kind === 5) { // a lily pad, a slice out of it, and whoever is sitting on it
+    wash(c, 0.5, 0, 0.44, 0.44, pal.moss, 0.3); ring(c, 0.5, 0, 0.44, 0.35, 5.93);
+    c.beginPath(); for (const a of [0.35, 5.93, 1.3, 2.3, 3.3, 4.3, 5.1]) { c.moveTo(0.5, 0); c.lineTo(0.5 + Math.cos(a) * (a === 0.35 || a === 5.93 ? 0.44 : 0.34), Math.sin(a) * (a === 0.35 || a === 5.93 ? 0.44 : 0.34)); } c.stroke();
+    frog(k, 0.42, 0.02, 0.11, k.night ? Math.max(0, Math.sin(k.t * 5)) : 0, k.night);
+  } else for (let i = 0; i < 7; i++) { const a = (i - 3) * 0.2; sketch(c, [0, 0, 0.35, Math.sin(a) * 0.2, 0.8 + (i % 2) * 0.2, Math.sin(a) * 0.9, 1 + (i % 2) * 0.25, Math.sin(a) * 1.25 + 0.05]); } // grass, swept
+}
+
+export const stem: Painter = (c, w, h, t, pal, mood) => {
   const sx = (y: number) => w * 0.5 + Math.sin(y * 5 + t * 0.3) * w * 0.03;
-  c.lineCap = 'round';
+  const k: Kit = { c, pal, t, night: mood.night, lite: !!mood.lite, season: mood.season };
+  c.lineCap = c.lineJoin = 'round';
   // No drawn stem here: the page's own vine is the stem; these are its leaves.
-  for (const l of LEAVES) {
-    const x0 = sx(l.y), y0 = l.y * h, sway = Math.sin(t * 0.6 + l.ph) * 0.08;
-    const x1 = x0 + l.side * l.len * Math.min(w, h * 0.9), y1 = y0 - h * (0.07 + sway * 0.3), bulge = h * 0.07, mx = (x0 + x1) / 2;
-    c.fillStyle = pal.moss;
-    alpha(c, 0.16, () => { c.beginPath(); c.moveTo(x0 + 3, y0 + 2); c.quadraticCurveTo(mx + 3, y0 - bulge * 1.8 + 2, x1 + 3, y1 + 2); c.quadraticCurveTo(mx + 3, y0 + bulge + 2, x0 + 3, y0 + 2); c.fill(); });
-    c.strokeStyle = pal.moss; c.lineWidth = 1.1;
-    alpha(c, 0.34, () => {
-      const wob = noise2D(l.ph, frame.boil * 2.3) * 3;
-      c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(mx, y0 - bulge * 1.8 + wob, x1, y1); c.quadraticCurveTo(mx, y0 + bulge - wob, x0, y0);
-      c.moveTo(x0, y0); c.lineTo(x1, y1);
-      for (let k = 1; k < 5; k++) { const q = k / 5, vx = x0 + (x1 - x0) * q, vy = y0 + (y1 - y0) * q; c.moveTo(vx, vy); c.lineTo(vx + (x1 - x0) * 0.12, vy - bulge * 0.55 * (1 - q)); c.moveTo(vx, vy); c.lineTo(vx + (x1 - x0) * 0.12, vy + bulge * 0.4 * (1 - q)); }
-      c.stroke();
-    });
-  }
-  const ly = 1 - ((t * 0.02) % 1.1), lx = sx(ly) + 6, lyy = ly * h;
-  c.fillStyle = POPPY; oval(c, lx + 1, lyy + 1, 6, 8);
-  c.strokeStyle = pal.ink; c.lineWidth = 1; ring(c, lx, lyy, 7);
-  c.fillStyle = pal.ink; dot(c, lx, lyy - 8, 3.5); dot(c, lx - 2.5, lyy, 1.4); dot(c, lx + 2.5, lyy + 3, 1.4);
+  c.strokeStyle = pal.moss; c.lineWidth = 1.1;
+  alpha(c, 0.36, () => { for (const l of LEAVES) at(c, sx(l.y), l.y * h, l.len * Math.min(w, h * 0.9), () => leafKind(k, l.kind), -0.22 + Math.sin(t * 0.6 + l.ph) * 0.07, l.side); });
+  const ly = 1 - ((t * 0.02) % 1.1);
+  c.strokeStyle = pal.ink; c.lineWidth = 1;
+  ladybird(k, sx(ly) + 6, ly * h, 7, Math.sin(t * 2) * 0.12);
 };
 
 // ── ×100 · mycelium: inked threads carrying typed signals ───────────────────
