@@ -78,8 +78,15 @@ export function redwood(k: Kit, bx: number, ground: number, top: number, tw: num
   }
 }
 
-/** A bush: a scalloped outline with a fold or two inside, and berries the birds have not found yet. */
-export function bush(k: Kit, x: number, ground: number, R: number, sway: number, fruit: number, berries: number[][]) {
+/** Where a berry (or a lantana head) sits on a bush of radius 1, as the bush leans with the wind. */
+export const onBush = (dx: number, dy: number, sway: number): [number, number] => [dx * 0.75 + sway * -dy, dy * 0.95 - 0.1];
+/** A lantana flowers at its branch tips: its five highest berry spots carry a head instead. */
+export const heads = (berries: number[][]) => [...berries].sort((a, b) => a[1] - b[1]).slice(0, 5);
+
+/** A bush: a scalloped outline with a fold or two inside, and berries the birds have not found yet.
+ *  A `lantana` carries domed heads of tiny tubular flowers, yellow in the middle and red round the rim, and glossy
+ *  black berries; out of season (winter) only the berries. Purple sunbirds drink from it. */
+export function bush(k: Kit, x: number, ground: number, R: number, sway: number, fruit: number, berries: number[][], lantana = false) {
   const { c, pal } = k;
   at(c, x, ground, R, () => {
     c.save(); c.beginPath(); c.rect(-3, -3, 6, 3); c.clip(); // colour stays above the ground, inside the bush
@@ -89,15 +96,21 @@ export function bush(k: Kit, x: number, ground: number, R: number, sway: number,
     cloud(c, sway, -0.5, 1.2, 1.0, 7, Math.PI * 0.97, Math.PI * 2.03);
     cloud(c, sway - 0.35, -0.4, 0.55, 0.5, 3, Math.PI * 1.1, Math.PI * 1.85, 0.5);
     if (!k.lite) cloud(c, sway + 0.5, -0.3, 0.42, 0.4, 2, Math.PI * 1.2, Math.PI * 1.85, 0.5);
-    const r = fruit === 2 ? 0.1 : 0.07;
-    for (const [dx, dy] of berries) { const bx = dx * 0.75 + sway * -dy, by = dy * 0.95 - 0.1; wash(c, bx, by, r, r, [POPPY, pal.indigo, pal.ochre][fruit], 0.85, 0, 0.4); if (!k.lite) ring(c, bx, by, r); }
+    const r = fruit === 2 && !lantana ? 0.1 : 0.07, tops = lantana && k.season !== 'winter' ? heads(berries) : [];
+    berries.forEach((berry) => {
+      const [dx, dy] = berry;
+      const [bx, by] = onBush(dx, dy, sway);
+      if (tops.includes(berry)) { // a lantana head
+        for (let j = 0; j < 7; j++) wash(c, bx + Math.cos(j * 0.9) * 0.11, by + Math.sin(j * 0.9) * 0.08, 0.06, 0.06, POPPY, 0.85, 0, 0);
+        wash(c, bx, by, 0.08, 0.07, pal.pollen, 0.95, 0, 0); if (!k.lite) ring(c, bx, by, 0.17);
+        return;
+      }
+      wash(c, bx, by, r, r, lantana ? pal.ink : [POPPY, pal.indigo, pal.ochre][fruit], 0.85, 0, 0.4); if (!k.lite) ring(c, bx, by, r);
+    });
   });
 }
 
-/** Every flower head open in this frame: the canvas transform it was drawn under, its middle and its size.
- *  Filled as flowers are drawn, wherever they grow; the garden empties it at the start of each frame. */
-
-/** A flower head at (x, y). Kinds: 0 a poppy cup, 1 a peony in layers, 2 a daisy, 3 an evening primrose.
+/** A flower head at (x, y). Kinds: 0 a tulip cup, 1 a peony in layers, 2 a daisy, 3 an evening primrose.
  *  Closed, it is a nodding bud: the day flowers shut at night and the primrose shuts by day. */
 
 export function flower(k: Kit, kind: number, x: number, y: number, R: number, n = 6, ph = 0, open = true) {

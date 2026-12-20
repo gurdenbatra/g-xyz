@@ -1,7 +1,7 @@
 // ×1 · the garden: overgrown, unmown, buzzing, and full of things that react to a tap.
 import { noise2D } from '../noise';
 import { alpha, at, dot, face, leaf, loop, ring, sheet, sketch, tint, wash, zig, rng, frame, MONO, POPPY, MALLOW, type Kit, type Painter, type Mood } from './pen';
-import { bush, cactus, clock, flower, flytrap, greenLeaf, meal, mossy, nonflower, plant, redwood, shroom, tree, PLANT_KINDS, TRAP_HEADS } from './flora';
+import { bush, onBush, heads, cactus, clock, flower, flytrap, greenLeaf, meal, mossy, nonflower, plant, redwood, shroom, tree, PLANT_KINDS, TRAP_HEADS } from './flora';
 import { bat, batAsleep, bee, beetle, blink, butterfly, caterpillar, centipede, dragonfly, flycatcher, frog, grasshopper, housefly, ladybird, moth, owl, snail, spider, sunbird } from './fauna';
 
 // ── Easter eggs: things the garden does when poked ──────────────────────────
@@ -30,7 +30,7 @@ const BUSHES = Array.from({ length: 4 }, () => ({
   x: clearOfTrap(r0()), r: 0.045 + r0() * 0.05, fruit: Math.floor(r0() * 3),
   berries: Array.from({ length: 8 }, () => [(r0() - 0.5) * 1.3, -0.1 - r0()]),
 }));
-// `col` is the kind of flower: 0 poppy, 1 peony, 2 daisy open by day; 3 evening primrose, open at night.
+// `col` is the kind of flower: 0 tulip, 1 peony, 2 daisy open by day; 3 evening primrose, open at night.
 const FLOWERS = Array.from({ length: 12 }, () => ({ x: r0(), h: 0.04 + r0() * 0.19, petals: 6 + Math.floor(r0() * 4), col: Math.floor(r0() * 4), r: 0.6 + r0() * 0.8, clock: r0() > 0.72, ph: r0() * 9 }));
 // Mushrooms of many kinds; `kind` picks the species (see `shroom` in the painter).
 const SHROOMS = Array.from({ length: 7 }, (_, i) => ({ x: r0(), s: 0.6 + r0() * 0.9, kind: (i * 3) % 8 }));
@@ -51,6 +51,10 @@ const bushR = (b: (typeof BUSHES)[number], w: number, h: number) => b.r * Math.m
 
 const GROUND = 0.92;
 const HEAP = 0.28; // where the compost heap sits along the ground
+/** Today's lantana, the sunbird's flowers: the bush with most open ground round it (clear of the pond, heap,
+ *  flytrap and cactus), preferring the ones a phone keeps. */
+const LANTANA = BUSHES.map((b, i) => Math.min(...[0.15, HEAP, TRAP, CACTUS].map((x) => Math.abs(b.x - x))) - (i % 2) * 0.05)
+  .reduce((best, room, i, all) => (room > all[best] ? i : best), 0);
 /** The pond, front left, sunk into the ground in front of everything (a wide screen only; a phone has no room). */
 const pondAt = (w: number, h: number) => { const u = h / 760; return { x: 0.15 * w, y: h * GROUND + 15 * u, rx: Math.min(0.075 * w, 115 * u), ry: 14 * u + 3 }; };
 /** How far the moon is through its 29.53-day cycle at `ms`: 0 new, 0.5 full. From the new moon of 6 Jan 2000, 18:14 UTC. */
@@ -177,12 +181,12 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
     const grown = (p: (typeof PLANTS)[number]) => plant(k, p.kind, p.x * w, ground, p.H * h, p.lean + wind(p.x) * 0.09, p.flip);
     if (!lite) A(0.5, () => PLANTS.forEach((p, i) => p.front || packed(p.x, i, w, h) || grown(p)));
 
-    // Bushes: scalloped, with berries. Some hide someone.
+    // Bushes: scalloped, with berries, one of them a lantana in flower. Some hide someone.
     BUSHES.forEach((b, i) => {
       if (packed(b.x, i, w, h)) return;
       const hid = eggs.rustle.get(i), age = hid ? t - hid.t : 99;
       const shake = age < 1.2 ? Math.sin(age * 42) * 5 * Math.exp(-age * 3.5) : 0;
-      bush(k, b.x * w + shake, ground, bushR(b, w, h), noise2D(b.x * 5 + t * 0.2, 9) * 0.05, b.fruit, b.berries);
+      bush(k, b.x * w + shake, ground, bushR(b, w, h), noise2D(b.x * 5 + t * 0.2, 9) * 0.05, b.fruit, b.berries, i === LANTANA);
     });
 
     cactus(k, CACTUS * w, ground, 70 * u + 12, mood.season === 'spring' || mood.season === 'summer');
@@ -286,12 +290,14 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
     c.fillStyle = pal.ink;
     if (!cold) for (let i = 0; i < 9; i++) c.fillText(i % 3 ? '.' : ':', ((((i / 26 - t * 0.008) % 1) + 1) % 1) * w, ground + 9 * u + Math.sin(i * 3 + t * 9));
     if (!cold) caterpillar(k, w * 0.62 + ((t * 3) % 60) * u * 0.2, ground - 3 * u, 3 * u + 0.5);
-    const nectar = cold ? [] : FLOWERS.filter((f, i) => !f.clock && f.col < 3 && f.h > 0.08 && !packed(f.x, i, w, h)); // tall flowers, open by day
-    if (nectar.length) { // the sunbird perches on a stalk to drink (it seldom hovers), then flies to the next flower
+    const lb = BUSHES[LANTANA];
+    const nectar = cold || packed(lb.x, LANTANA, w, h) ? [] : heads(lb.berries); // the lantana's flower heads
+    if (nectar.length) { // the sunbird perches beside a head to drink (it seldom hovers), then flies to the next
       const n = Math.floor(t / 7), q = Math.min(1, Math.max(0, ((t / 7) % 1) - 0.72) / 0.28), e = q * q * (3 - 2 * q), s = 9 * u + 3;
-      const perch = (f: (typeof FLOWERS)[number]) => { // feet on the stalk, bill up into the side of the bloom, on its open side
-        const dir = f.x < 0.5 ? -1 : 1, x = f.x * w + noise2D(f.x * 7 + t * 0.4, 2) * 10 * u, R = 5.5 * f.r * u + 2;
-        return [x - dir * 0.42 * s, ground - f.h * h + 0.4 * R + 1.31 * s, dir];
+      const R = bushR(lb, w, h), sway = noise2D(lb.x * 5 + t * 0.2, 9) * 0.05;
+      const perch = ([dx, dy]: number[]) => { // on a twig, on the head's outer side, bill tilted up into its edge
+        const [lx, ly] = onBush(dx, dy, sway), dir = dx < 0 ? 1 : -1;
+        return [lb.x * w + lx * R - dir * (0.17 * R + 1.09 * s), ground + ly * R + 1.31 * s, dir];
       };
       const a = perch(nectar[n % nectar.length]), b = perch(nectar[(n + 1) % nectar.length]);
       const face = q > 0 ? Math.sign(b[0] - a[0]) || a[2] : a[2]; // in flight it faces where it is going: it cannot fly backwards
