@@ -251,15 +251,16 @@ export const garden: Painter = (c, w, h, t, pal, mood) => {
   });
 
   // The ground itself is type: a horizon line, then soil set in characters.
-  c.drawImage(sheet(`soil${night}`, w, Math.ceil(h - ground) + 2, (sc) => {
-    const rs = rng(99), rows = Math.ceil((h - ground) / 11) + 1, cols = Math.ceil(w / 6.2);
+  const floor = Math.max(h, mood.floor ?? h); // the canvas runs on below the layout when a phone's address bar tucks away: more soil
+  c.drawImage(sheet(`soil${night}`, w, Math.ceil(floor - ground) + 2, (sc) => {
+    const rs = rng(99), rows = Math.ceil((floor - ground) / 11) + 1, cols = Math.ceil(w / 6.2);
     for (let r = 0; r < rows; r++) {
       let line = '';
       for (let j = 0; j < cols; j++) { const v = rs(); line += r === 0 ? '~^"\'~-_'[Math.floor(v * 7)] : v < 0.5 - r * 0.07 ? ' ' : '.,:;\'"oO#'[Math.min(8, Math.floor(rs() * (3 + r * 1.6)))]; }
       sc.fillStyle = r === 0 ? pal.moss : pal.soil; sc.globalAlpha = r === 0 ? 0.9 : 0.75;
       sc.fillText(line, 0, r * 11);
     }
-  }), 0, ground - 2, w, Math.ceil(h - ground) + 2);
+  }), 0, ground - 2, w, Math.ceil(floor - ground) + 2);
 
   pencil();
   for (const m of MOSS) {
