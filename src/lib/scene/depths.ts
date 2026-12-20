@@ -1,11 +1,11 @@
-// The four depths under the garden: leaves, mycelium, strata, spores.
+// The four depths under the garden: leaves, a slime mould (a single cell, not a fungus), strata, spores.
 import { noise2D } from '../noise';
 import { seed, step, type Slime } from '../slime';
 import { alpha, at, dot, leaf, ring, sheet, sketch, tint, wash, rng, frame, MONO, type Kit, type Painter } from './pen';
 import { frond } from './flora';
 import { frog, ladybird } from './fauna';
 
-// Taps the deeper layers remember: a ring through the mycelium, a shove among the spores.
+// Taps the deeper layers remember: a ring through the slime mould, a shove among the spores.
 let ripple = { x: 0, y: 0, t: -99 }, scatter = { x: 0, y: 0, t: -99 };
 export const sendRipple = (x: number, y: number) => { ripple = { x, y, t: frame.t }; };
 export const sendScatter = (x: number, y: number) => { scatter = { x, y, t: frame.t }; };
@@ -40,11 +40,11 @@ function leafKind(k: Kit, kind: number) {
 
 export const stem: Painter = (c, w, h, t, pal, mood) => {
   const k: Kit = { c, pal, t, night: mood.night, lite: !!mood.lite, season: mood.season };
-  const size = Math.min(w * 0.2, h * 0.17), tilt = w < h * 0.8 ? -1.05 : -0.5; // on a phone the margin is thin, so they stand up
+  const size = Math.min(w * 0.15, h * 0.13), tilt = w < h * 0.8 ? -1.05 : -0.5; // on a phone the margin is thin, so they stand up
   c.lineCap = c.lineJoin = 'round';
   c.strokeStyle = /^#[0-9a-f]{6}$/i.test(pal.ink) ? pal.ink + 'CC' : pal.ink; c.lineWidth = 1.1;
   // The page's own vine is the stem. A leaf grows at each of its bends, in the open space beside that project.
-  (mood.bends ?? []).forEach((b, i) => alpha(c, 0.8, () => at(c, b.x, b.y, size, () => {
+  (mood.bends ?? []).forEach((b, i) => alpha(c, 0.8, () => at(c, b.x + 0.25 * size * b.side, b.y, size, () => { // nudged out, clear of the links
     leafKind(k, KINDS[i % KINDS.length]);
     if (!i) ladybird(k, 0.5 + 0.3 * Math.sin(t * 0.25), -0.02, 0.07, Math.cos(t * 0.25) > 0 ? 1.57 : -1.57); // up the midrib and back
   }, (tilt + Math.sin(t * 0.6 + i * 2.1) * 0.06) * b.side, b.side)));
@@ -54,7 +54,7 @@ export const stem: Painter = (c, w, h, t, pal, mood) => {
 // The rules are in ../slime (after Sebastian Lague's Slime Simulation). Here it is only fed and drawn:
 // every agent as a faint pencil stipple, a few of them carrying a typed signal. Faint, because the words sit on top.
 const TICK = 1 / 30, r2 = rng(33);
-let mould: Slime | undefined, due = 0;
+let mould: Slime | undefined, due = 0, early = 0;
 
 export const mycelium: Painter = (c, w, h, t, pal, mood) => {
   const cell = Math.max(4, w / 360), gw = Math.ceil(w / cell), gh = Math.ceil(h / cell);
@@ -65,7 +65,8 @@ export const mycelium: Painter = (c, w, h, t, pal, mood) => {
   const m = mould!, sx = w / m.w, sy = h / m.h;
   // It eats at the knots of How I work, and for a while wherever you last tapped.
   const food = [...(mood.food ?? []), ...(ra < 9 ? [ripple] : [])].map((p) => ({ x: p.x / sx, y: p.y / sy }));
-  if (fresh) { for (let i = 0; i < 140; i++) step(m, food, r2); due = t; } // so it is never seen as a fog
+  if (fresh) { early = 140; due = t; } // run ahead so it is never seen as a fog, over a few frames, not in one stall
+  for (let i = 0; i < 35 && early > 0; i++, early--) step(m, food, r2);
   if (t - due > 1 || t < due) due = t; // the tab was away: carry on from here
   for (let n = 0; n < 3 && due + TICK <= t; n++, due += TICK) step(m, food, r2);
 
@@ -73,7 +74,8 @@ export const mycelium: Painter = (c, w, h, t, pal, mood) => {
   if (ra < 2.2) { c.strokeStyle = pal.ink; c.lineWidth = 1; alpha(c, (1 - ra / 2.2) * 0.6, () => ring(c, ripple.x, ripple.y, rr)); }
   const lit = (x: number, y: number) => ra < 2.2 && Math.abs(Math.hypot(x - ripple.x, y - ripple.y) - rr) < 40;
   c.fillStyle = pal.soil;
-  alpha(c, 0.3, () => { for (let i = 0; i < m.x.length; i++) c.fillRect(m.x[i] * sx, m.y[i] * sy, 1.2, 1.2); });
+  c.beginPath(); for (let i = 0; i < m.x.length; i++) c.rect(m.x[i] * sx, m.y[i] * sy, 1.2, 1.2); // one fill, not thousands
+  alpha(c, 0.3, () => c.fill());
   c.font = `12px ${MONO}`; c.textAlign = 'center'; c.textBaseline = 'middle';
   for (let i = 0; i < m.x.length; i += 110) {
     const x = m.x[i] * sx, y = m.y[i] * sy, on = lit(x, y);
@@ -89,7 +91,7 @@ export const strata: Painter = (c, w, h, t, pal, mood) => {
     for (let r = 0; r * 11 < h; r++) {
       let line = '';
       for (let k = 0; k < cols; k++) { const band = Math.min(5, Math.max(0, Math.floor((r * 11) / h * 6 + noise2D(k * 0.05, r * 0.02) * 0.9))); line += sets[band][Math.floor(rs() * sets[band].length)]; }
-      sc.fillStyle = pal.soil; sc.globalAlpha = 0.16 + (r * 11 / h) * 0.3;
+      sc.fillStyle = pal.soil; sc.globalAlpha = 0.1 + (r * 11 / h) * 0.14; // faint: the stories are read over it
       sc.fillText(line, 0, r * 11);
     }
   }), 0, 0, w, h);
@@ -123,16 +125,20 @@ export const spores: Painter = (c, w, h, t, pal) => {
     return [x, y];
   };
   c.font = `12px ${MONO}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = pal.ink;
-  // The eternal noise: static, re-typed on every frame.boil.
-  const rn = rng(frame.boil * 131 + 7);
-  alpha(c, 0.2, () => { for (let k = 0; k < 170; k++) c.fillText(".:'`,;-"[Math.floor(rn() * 7)], rn() * w, rn() * h); });
+  // The eternal noise: four sheets of typed static, flicked through as the lines boil (typed once, not every frame).
+  const fuzz = frame.boil % 4;
+  alpha(c, 0.2, () => c.drawImage(sheet(`static${fuzz}${pal.ink}`, w, h, (sc) => {
+    const rn = rng(fuzz * 131 + 7);
+    sc.font = `12px ${MONO}`; sc.textAlign = 'center'; sc.textBaseline = 'middle'; sc.fillStyle = pal.ink;
+    for (let k = 0; k < 170; k++) sc.fillText(".:'`,;-"[Math.floor(rn() * 7)], rn() * w, rn() * h);
+  }), 0, 0, w, h));
   alpha(c, 0.4, () => { for (const d of DUST) { const [x, y] = place(d.x, d.y, d.ph); c.fillText(d.g, x, y); } });
   for (const s of SPORES) {
     const [x, y] = place(s.x, s.y, s.ph), rot = t * 0.2 + s.ph;
     c.fillStyle = cols[s.hue];
-    alpha(c, 0.26, () => dot(c, x + 2, y + 1.5, s.r));
+    alpha(c, 0.12, () => dot(c, x + 2, y + 1.5, s.r)); // faint: the clickable grains stand out over these
     c.strokeStyle = pal.ink; c.lineWidth = 0.9;
-    alpha(c, 0.32, () => {
+    alpha(c, 0.18, () => {
       ring(c, x, y, s.r);
       c.beginPath();
       for (let k = 0; k < s.spikes; k++) { const a = rot + (k / s.spikes) * 6.283; c.moveTo(x + Math.cos(a) * s.r, y + Math.sin(a) * s.r); c.lineTo(x + Math.cos(a) * s.r * 1.45, y + Math.sin(a) * s.r * 1.45); }

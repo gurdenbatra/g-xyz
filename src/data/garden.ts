@@ -50,15 +50,14 @@ export const projects: Project[] = [
 // Where they meet, in the middle, the network fruits: the work itself, a mushroom.
 // Each knot is one short part of the story; the threads show what feeds what.
 // `grows` are the skills that sprout when a knot is opened, one per pocket of the web (at most six; long ones wrap).
-// DRAFT words in the notes on Code (ontology), Design (more than human), Strategy (business sense) and the
-// middle (uncertainty; the squiggle is drawn above it on the page). Correct freely.
+// DRAFT words in the notes on Code (ontology), Design (more than human) and Strategy (business sense). Correct freely.
 export interface Knot { id: string; name: string; x: number; y: number; note?: string; grows: string[] }
 export const knots: Knot[] = [
   { id: 'code', name: 'Code', x: 15, y: 9, note: 'Naming comes before code. A clear ontology lets people, data and AI agents mean the same thing.', grows: ['full stack development', 'modern web frameworks', 'data analysis and viz', 'ontologies and data models', 'mobile apps', 'maintaining live tools'] },
   { id: 'design', name: 'Design', x: 80, y: 5, note: 'I design for more than humans: trees, soil and rivers, and people who are not in the room.', grows: ['service design', 'interviews and research', 'facilitating workshops', 'speculative and critical design', 'more-than-human design', 'visuals, sound, narrative'] },
   { id: 'meet', name: 'Where they meet', x: 48, y: 47, grows: ['rapid prototyping', 'testing and validating', 'art and creative tech', 'interaction design', 'design systems', 'project lead'] },
   { id: 'strategy', name: 'Strategy', x: 22, y: 92, note: 'Startup, consultancy or not-for-profit lab: I look for the model that keeps a good idea alive.', grows: ['tech and product strategy', 'systems thinking', 'data justice', 'business models and finance', 'startups and innovation', 'partnerships and talks'] },
-  { id: 'ai', name: 'AI in the loop', x: 84, y: 83, note: 'AI runs through all three. It lets me take more loops through the tangle, sooner.', grows: ['LLM systems', 'agentic workflows', 'agent harness', 'prompt craft'] },
+  { id: 'ai', name: 'AI in the loop', x: 84, y: 83, grows: ['LLM systems', 'agentic workflows', 'agent harness', 'prompt craft'] },
 ];
 // The loop: the three roots and AI joined in a ring. Every one of them also feeds the middle.
 // On the page each thread is drawn as a living hypha (src/lib/weave.ts), not a straight wire.

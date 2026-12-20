@@ -36,4 +36,9 @@ describe('noise2D', () => {
     expect(v).toBeGreaterThanOrEqual(-1);
     expect(v).toBeLessThanOrEqual(1);
   });
+  it('spreads evenly, even far from the origin (integer hashing, no lost bits)', () => {
+    const vs = Array.from({ length: 500 }, (_, i) => noise2D(1e6 + i, 7e5 - i));
+    expect(new Set(vs).size).toBe(500);
+    expect(Math.abs(vs.reduce((a, b) => a + b, 0) / vs.length)).toBeLessThan(0.1);
+  });
 });

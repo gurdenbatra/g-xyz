@@ -83,7 +83,7 @@ a > span[aria-hidden="true"]:not(.tick) { position: relative; top: 0; left: 0; t
 a:hover > span[aria-hidden="true"]:not(.tick) { top: -2px; left: 2px; }
 @keyframes rise { from { opacity: 0; translate: 0 0.4rem; } }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
 }
 
 body {
@@ -93,7 +93,7 @@ body {
   background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.12'/></svg>");
   background-blend-mode: multiply;
   background-size: 300px 300px;
-  background-attachment: fixed;
 }
 
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+[tabindex="-1"]:focus { outline: none; } /* headings that focus moves to, not controls */

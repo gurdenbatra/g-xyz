@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
 import { peek, poke, skyAt, type Mood } from './index';
-import { follow, sight } from './garden';
-import { meal, ROUND } from './flora';
+import { follow, moonAge } from './garden';
+import { FED, meal, ROUND } from './flora';
 import { blink } from './fauna';
 
 const mood: Mood = { night: false, season: 'summer', hour: 12, px: -1, py: -1 };
@@ -48,6 +48,11 @@ describe('easter eggs', () => {
     expect(xs.length).toBeGreaterThan(20);
     expect(poke(0, xs[Math.floor(xs.length / 2)], 844 * 0.92 - 30, 390, 844, mood)).toBe('flytrap');
   });
+  it('a wide garden has a pond to tap; a phone has no room for one', () => {
+    const y = (h: number) => h * 0.92 + (15 * h) / 760; // the middle of the water
+    expect(poke(0, 1440 * 0.15, y(900), 1440, 900, mood)).toBe('pond');
+    expect(peek(390 * 0.15, y(844), 390, 844, mood)?.egg).not.toBe('pond');
+  });
   it('tapping the spider makes it drop', () => {
     expect(poke(0, 390 * 0.88, 844 * 0.1, 390, 844, { ...mood, hour: 7 })).toBe('spider');
   });
@@ -63,17 +68,16 @@ describe('easter eggs', () => {
 });
 
 describe('the garden keeps its own time', () => {
-  it('a pollinator\'s view comes on, holds until it is switched off, then lets go', () => {
-    expect(sight(-1)).toBe(0); expect(sight(0.4)).toBeCloseTo(0.5); expect(sight(600)).toBe(1); // it stays on until it is switched off
-    expect(sight(600, 0.75)).toBeCloseTo(0.5); expect(sight(600, 2)).toBe(0); expect(sight(99, 99)).toBe(0); // then lets go; never tapped
+  it('the flytrap catches one fly a visit and stays shut on it, while later flies get away', () => {
+    for (let r = 0; r < FED; r++) expect(meal(r * ROUND + 15)).toEqual({ pull: 0, shut: 0, fly: 1 });
+    expect(meal(FED * ROUND + 15)).toMatchObject({ shut: 1, fly: 0 }); // caught
+    for (let t = FED * ROUND + 12; t < (FED + 30) * ROUND; t += 0.5) expect(meal(t).shut).toBe(1); // digesting takes days
+    expect(meal((FED + 3) * ROUND).fly).toBe(1); // a new fly, out of reach
   });
-  it('the flytrap eats now and then: some rounds the fly is gone, most rounds it gets away', () => {
-    const rounds = Array.from({ length: 60 }, (_, r) => meal(r * ROUND + 15)); // mid-chew, if it was caught
-    const eaten = rounds.filter((m) => m.shut === 1 && m.fly === 0).length;
-    expect(eaten).toBeGreaterThan(8);
-    expect(eaten).toBeLessThan(35);
-    expect(rounds.filter((m) => m.shut === 0 && m.fly === 1).length).toBe(60 - eaten);
-    for (let t = 0; t < 60 * ROUND; t += 0.5) { const m = meal(t); expect(m.shut > 0.5 && m.fly > 0).toBe(false); } // never a fly outside a shut mouth it is inside
+  it('the moon keeps its real phase', () => {
+    expect(moonAge(Date.UTC(2024, 0, 25, 17, 54))).toBeCloseTo(0.5, 1); // full moon
+    const a = moonAge(Date.UTC(2024, 0, 11, 11, 57)); // new moon
+    expect(Math.min(a, 1 - a)).toBeLessThan(0.02);
   });
   it('fireflies that start out of step end up flashing together', () => {
     let clocks = [0.05, 0.2, 0.33, 0.47, 0.6, 0.71, 0.84, 0.95];
