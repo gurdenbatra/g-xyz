@@ -3,7 +3,7 @@
 // veined leaves, tulip cups, loop-capped mushrooms, a prickly pear, a Venus flytrap.
 // Each drawing assumes the pencil is already in hand (strokeStyle and lineWidth set).
 import { noise2D } from '../noise';
-import { alpha, at, cloud, dot, leaf, loop, ring, sketch, ticks, tint, wash, rng, POPPY, MALLOW, CREAM, type Ctx, type Kit } from './pen';
+import { alpha, at, cloud, dot, fillIn, scallop, leaf, loop, ring, sketch, ticks, tint, wash, rng, POPPY, MALLOW, CREAM, type Ctx, type Kit } from './pen';
 
 const TAU = 6.283, BARK = '#9A4F35';
 /** Leaves turn in autumn. */
@@ -33,7 +33,8 @@ export function greenLeaf(k: Kit, x0: number, y0: number, x1: number, y1: number
 export function tree(k: Kit, x: number, ground: number, H: number, lean: number, nest = false) {
   const { c } = k;
   at(c, x, ground, H, () => {
-    wash(c, lean, -0.72, 0.4, 0.29, leafy(k), k.season === 'winter' ? 0.08 : 0.24);
+    const crown = scallop(lean, -0.72, 0.34, 0.24, 9);
+    fillIn(c, crown, leafy(k), k.season === 'winter' ? 0.08 : 0.24);
     for (const g of [-1, 1]) {
       sketch(c, [g * 0.11, 0, g * 0.065, -0.1, g * 0.055, -0.3, g * 0.05 + lean * 0.5, -0.5]);
       sketch(c, [g * 0.02, -0.33, g * 0.046, -0.27, g * 0.02, -0.21]); // the bark parts round a knot
@@ -41,7 +42,7 @@ export function tree(k: Kit, x: number, ground: number, H: number, lean: number,
     }
     ring(c, 0, -0.27, 0.02, 0, 5);
     ticks(c, 0.03, -0.06, 0.028, -0.18, 4, 0.02, 0.012);
-    cloud(c, lean, -0.72, 0.34, 0.24, 9);
+    c.stroke(crown);
     if (!k.lite) for (const [dx, dy] of [[-0.14, -0.05], [0.1, -0.1], [0.02, 0.08]]) { c.beginPath(); c.arc(lean + dx, -0.72 + dy, 0.05, 0.4, 1.9); c.stroke(); }
     if (nest) for (let i = 0; i < 3; i++) ring(c, lean - 0.1, -1.0, 0.065 - i * 0.014, i * 1.7, i * 1.7 + 6.6); // a scribbled nest
   });
@@ -89,11 +90,11 @@ export const heads = (berries: number[][]) => [...berries].sort((a, b) => a[1] -
 export function bush(k: Kit, x: number, ground: number, R: number, sway: number, fruit: number, berries: number[][], lantana = false) {
   const { c, pal } = k;
   at(c, x, ground, R, () => {
-    c.save(); c.beginPath(); c.rect(-3, -3, 6, 3); c.clip(); // colour stays above the ground, inside the bush
-    wash(c, sway, -0.62, 1.25, 0.95, pal.paper, 0.8, 0, 0); // and the bush mostly hides what grows behind it
-    wash(c, sway, -0.62, 1.25, 0.95, leafy(k), 0.22);
-    c.restore();
-    cloud(c, sway, -0.5, 1.2, 1.0, 7, Math.PI * 0.97, Math.PI * 2.03);
+    // The colour fills the outline itself, down to the ground: tracing paper over what grows behind, which shows faintly through.
+    const top = scallop(sway, -0.5, 1.2, 1.0, 7, Math.PI * 0.97, Math.PI * 2.03), body = new Path2D(top);
+    body.lineTo(sway + 1.2, 0); body.lineTo(sway - 1.2, 0); body.closePath();
+    fillIn(c, body, pal.paper, 0.55); fillIn(c, body, leafy(k), 0.2);
+    c.stroke(top);
     cloud(c, sway - 0.35, -0.4, 0.55, 0.5, 3, Math.PI * 1.1, Math.PI * 1.85, 0.5);
     if (!k.lite) cloud(c, sway + 0.5, -0.3, 0.42, 0.4, 2, Math.PI * 1.2, Math.PI * 1.85, 0.5);
     const r = fruit === 2 && !lantana ? 0.1 : 0.07, tops = lantana && k.season !== 'winter' ? heads(berries) : [];
@@ -101,8 +102,8 @@ export function bush(k: Kit, x: number, ground: number, R: number, sway: number,
       const [dx, dy] = berry;
       const [bx, by] = onBush(dx, dy, sway);
       if (tops.includes(berry)) { // a lantana head
-        for (let j = 0; j < 7; j++) wash(c, bx + Math.cos(j * 0.9) * 0.11, by + Math.sin(j * 0.9) * 0.08, 0.06, 0.06, POPPY, 0.85, 0, 0);
-        wash(c, bx, by, 0.08, 0.07, pal.pollen, 0.95, 0, 0); if (!k.lite) ring(c, bx, by, 0.17);
+        for (let j = 0; j < 7; j++) wash(c, bx + Math.cos(j * 0.9) * 0.11, by + Math.sin(j * 0.9) * 0.08, 0.06, 0.06, POPPY, 0.7, 0, 0);
+        wash(c, bx, by, 0.08, 0.07, pal.pollen, 0.8, 0, 0); if (!k.lite) ring(c, bx, by, 0.17);
         return;
       }
       wash(c, bx, by, r, r, lantana ? pal.ink : [POPPY, pal.indigo, pal.ochre][fruit], 0.85, 0, 0.4); if (!k.lite) ring(c, bx, by, r);

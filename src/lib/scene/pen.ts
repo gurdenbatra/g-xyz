@@ -93,17 +93,21 @@ export function loop(c: Ctx, x: number, y: number, rx: number, ry = rx, rot = 0)
 }
 
 /** A scalloped outline, the way a canopy or a bush is drawn: bumps round an oval, from angle to angle. */
-export function cloud(c: Ctx, x: number, y: number, rx: number, ry: number, n: number, from = 0, to = 6.283, puff = 0.42) {
-  const step = (to - from) / n;
-  c.beginPath();
+export function scallop(x: number, y: number, rx: number, ry: number, n: number, from = 0, to = 6.283, puff = 0.42): Path2D {
+  const step = (to - from) / n, p = new Path2D();
   for (let i = 0; i <= n; i++) {
     const a = from + step * i, r = 1 + noise2D(i * 2.1 + hand.seed * 31, 0.5) * 0.16 + noise2D(i * 1.7 + hand.seed, frame.boil * 3.1) * 0.03;
     const px = x + Math.cos(a) * rx * r, py = y + Math.sin(a) * ry * r;
-    if (!i) c.moveTo(px, py);
-    else c.quadraticCurveTo(x + Math.cos(a - step / 2) * rx * (r + puff), y + Math.sin(a - step / 2) * ry * (r + puff), px, py);
+    if (!i) p.moveTo(px, py);
+    else p.quadraticCurveTo(x + Math.cos(a - step / 2) * rx * (r + puff), y + Math.sin(a - step / 2) * ry * (r + puff), px, py);
   }
-  c.stroke();
+  return p;
 }
+export function cloud(c: Ctx, x: number, y: number, rx: number, ry: number, n: number, from = 0, to = 6.283, puff = 0.42) {
+  c.stroke(scallop(x, y, rx, ry, n, from, to, puff));
+}
+/** Marker colour inside a drawn outline, so it never strays past the line as a plain oval would. */
+export function fillIn(c: Ctx, p: Path2D, col: string, a: number) { c.fillStyle = col; alpha(c, a, () => c.fill(p)); }
 
 /** Grass as it is scribbled: a jagged line along the ground, some strokes taller than others. */
 export function zig(c: Ctx, x0: number, x1: number, y: number, amp: number, step: number) {
