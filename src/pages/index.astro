@@ -252,7 +252,7 @@ const person = {
 
   h1 {
     font-family: 'MaziusDisplay', serif; font-weight: 700;
-    font-size: clamp(3.2rem, min(18vw, 15dvh), 8.5rem); line-height: 0.88; letter-spacing: -0.02em; margin: 0 0 var(--space-4);
+    font-size: clamp(3.2rem, min(18vw, 15svh), 8.5rem); line-height: 0.88; letter-spacing: -0.02em; margin: 0 0 var(--space-4);
   }
   h2 { font-family: 'MaziusDisplay', serif; font-weight: 700; font-size: clamp(1.9rem, 8.5vw, 3rem); line-height: 1; margin: 0 0 var(--space-3); }
   .intro { font-size: var(--text-md); line-height: 1.45; max-width: 25rem; margin: 0 auto var(--space-3); }
@@ -411,7 +411,7 @@ const person = {
   }
   :global(html.js) .sprouts li::before { content: ''; width: 0.42em; height: 0.42em; border-radius: 50%; background: var(--c-moss); flex: none; }
   @keyframes sprout { from { opacity: 0; scale: 0.4; } }
-  :global(html.js) .web { height: min(46dvh, 22rem); margin-bottom: 10.5rem; }
+  :global(html.js) .web { height: min(46svh, 22rem); margin-bottom: 10.5rem; }
   :global(html.js) .web > svg { opacity: 0.8; display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .web :is(line, path) { fill: none; stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linecap: round; transition: stroke var(--duration-slow) var(--easing), stroke-width var(--duration-slow) var(--easing), opacity var(--duration-slow) var(--easing); }
   /* Threads are hyphae, not wires: a soft cord bowed to one side, a finer strand twined round it. Lit, they turn green, never hard ink. */
@@ -484,7 +484,7 @@ const person = {
   .up a { transition: translate var(--duration-slow) var(--spring); }
   .up a:hover { translate: 0 -3px; }
   .grain svg { display: none; }
-  :global(html.zoom) .field { display: block; position: relative; height: min(44dvh, 21rem); }
+  :global(html.zoom) .field { display: block; position: relative; height: min(44svh, 21rem); }
   :global(html.zoom) .grain {
     --c: var(--c-ochre);
     position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); margin: calc(var(--s) / -2); padding: 0;
@@ -540,9 +540,11 @@ const person = {
 
   /* ── Microscope mode (JS adds .zoom unless reduced motion is requested) ── */
   :global(html.zoom) main { height: 760lvh; }
-  :global(html.zoom) .stage { position: sticky; top: 0; height: 100dvh; overflow: hidden; }
+  /* A phone's address bar tucks away on the first scroll and the viewport grows. The stage is sized to the largest
+     viewport (lvh) and everything is laid out in the smallest (svh), so nothing moves when it does: more soil shows. */
+  :global(html.zoom) .stage { position: sticky; top: 0; height: 100lvh; overflow: hidden; }
   :global(html.zoom) :is(.lens, .scene) { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
-  :global(html.zoom) .layer { position: absolute; inset: 0; min-height: 0; border: 0; padding: var(--space-12) var(--space-10) var(--space-16) var(--space-6); will-change: transform, opacity; }
+  :global(html.zoom) .layer { position: absolute; inset: 0 0 auto; height: 100svh; min-height: 0; border: 0; padding: var(--space-12) var(--space-10) var(--space-16) var(--space-6); will-change: transform, opacity; }
   :global(html.zoom) .layer + .layer { opacity: 0; } /* until the first frame runs, only the garden shows */
   /* Words sit on drawn things: a paper halo keeps them readable, like labels on a map. */
   :global(html.zoom) :is(.plate, .hud) { text-shadow: 0 0 2px var(--ground), 0 0 5px var(--ground), 0 0 9px var(--ground); }
@@ -556,7 +558,7 @@ const person = {
   /* The clock-and-season line is an instrument reading: it only shows while the sun or moon is touched. */
   :global(html.zoom) .weather { display: block; position: absolute; left: var(--space-6); top: calc(var(--space-4) + 1.6em); font-family: 'NectoMono', monospace; opacity: 0; transition: opacity var(--duration-slow) var(--easing); pointer-events: none; }
   :global(html.zoom) .weather:global(.is-told) { opacity: 1; }
-  :global(html.zoom) #depth-0 { align-items: start; padding-top: 8dvh; }
+  :global(html.zoom) #depth-0 { align-items: start; padding-top: 8svh; }
 
   /* Past ×10,000 there is only glass: the lens bumps the slide, a hairline crack, a word from the instrument. */
   .crack, .bonk { display: none; }
@@ -614,14 +616,14 @@ const person = {
     /* Fresh work and How I work get more of the screen; the network grows with it. */
     #depth-1 .plate { width: min(100%, 46rem); }
     #depth-2 .plate { width: min(100%, 50rem); }
-    :global(html.js) .web { height: min(56dvh, 32rem); }
+    :global(html.js) .web { height: min(56svh, 32rem); }
     :global(html.zoom) .tale { width: 21rem; font-size: var(--text-md); }
     /* My story and Spores take the same larger share of the screen. */
     #depth-3 .plate { width: min(100%, 44rem); }
     .band .name { font-size: 1.875rem; }
     .years { font-size: 1rem; }
     #depth-4 .plate { width: min(100%, 46rem); }
-    :global(html.zoom) .field { height: min(56dvh, 30rem); }
+    :global(html.zoom) .field { height: min(56svh, 30rem); }
   }
   @media (max-height: 700px), (max-width: 480px) { /* every phone, whatever its toolbars leave */
     :global(html.js) .sprouts li { font-size: 0.75rem; max-width: 7.2rem; }
@@ -640,7 +642,7 @@ const person = {
     .band summary { padding: var(--space-2) 0; }
     .vine li { padding: 0; }
     .links a { padding: var(--space-1) 0; font-size: 0.8125rem; }
-    :global(html.js) .web { height: 40dvh; }
+    :global(html.js) .web { height: 40svh; }
     .name { font-size: 1.2rem; }
     :global(html.js) .web li > .note { font-size: 0.9375rem; line-height: 1.35; }
   }
@@ -793,18 +795,20 @@ const person = {
     let dark = mood.night ? 1 : 0; // eased, so the shader's light turns over with the page's colours
     let slowT = 0, seenT = 0, warm = performance.now() + 2500; // slow-frame time, frame time watched, and when watching may start
     let sent = -1; // the depth a rail link was used to reach
-    let w = 0, h = 0, raw = 0, active = -1, last = performance.now(), shownP = -1, shownMag = '';
+    let w = 0, h = 0, full = 0, raw = 0, active = -1, last = performance.now(), shownP = -1, shownMag = '';
     let spanPx = 1, webW = 0, webH = 0; // measured on resize, not read every frame (each read can force a layout)
     const span = () => spanPx;
     const target = () => window.scrollY / span();
 
     function resize() {
-      spanPx = (main.offsetHeight - window.innerHeight) / (DEPTHS - 1);
+      spanPx = (main.offsetHeight - stage.offsetHeight) / (DEPTHS - 1); // steady: the stage is lvh, not the viewport of the moment
       const webEl = document.querySelector<HTMLElement>('.web'); webW = webEl?.offsetWidth ?? 0; webH = webEl?.offsetHeight ?? 0;
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5); // the art is soft; 1.5× halves the fill cost of 2× on phones
-      w = canvas.clientWidth; h = canvas.clientHeight;
-      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-      ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
+      w = canvas.clientWidth; full = canvas.clientHeight; h = layers[0].offsetHeight || full; // h: the layout (svh); full: the canvas (lvh)
+      mood.floor = full;
+      const cw = Math.round(w * dpr), ch = Math.round(full * dpr);
+      if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; } // setting a size clears it: only when it changed
+      ctx.setTransform(canvas.width / w, 0, 0, canvas.height / full, 0, 0);
       shownP = -1;
       // Fresh work: the canvas grows one leaf where the vine bends beside each project, so it needs to know where that is.
       const vine = document.querySelector<HTMLElement>('.vine');
@@ -856,7 +860,7 @@ const person = {
 
       dark += ((mood.night ? 1 : 0) - dark) * (1 - Math.exp(-dt * 7));
       lens?.(t, p, dark, ...skyAt(w, h, mood));
-      ctx.clearRect(0, 0, w, h);
+      ctx.clearRect(0, 0, w, full);
       layers.forEach((el, i) => {
         const { scale, opacity } = layerState(p, i);
         if (moved) { // only touch the DOM while the focus is actually moving
@@ -868,7 +872,7 @@ const person = {
         ctx.save();
         ctx.translate(w / 2, h / 2); ctx.scale(scale, scale); ctx.translate(-w / 2, -h / 2);
         ctx.globalAlpha = opacity;
-        paint(i, ctx, w, h, t, pal, mood);
+        paint(i, ctx, w, i ? full : h, t, pal, mood); // the garden is laid out in h; the deeper textures fill the whole canvas
         ctx.restore();
       });
       if (layerState(p, 2).opacity) weave(t);
