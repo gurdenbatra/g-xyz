@@ -50,7 +50,7 @@ test.describe('Garden microscope', () => {
     }
   });
 
-  test('projects carry a project link, a write-up and how they relate; the rail jumps between depths', async ({ page }) => {
+  test('projects carry a project link, a write-up and how they relate; the rail jumps between depths', async ({ page, browserName }) => {
     await page.goto('/');
     await page.getByRole('link', { name: '×10, fresh work' }).click();
     await expect(page.locator('#depth-1')).toHaveCSS('opacity', '1', { timeout: 5000 });
@@ -69,10 +69,18 @@ test.describe('Garden microscope', () => {
     await page.locator('#story-0').click(); // a fast reader taps the card to move on
     await expect(page.locator('#story-0 .slide.is-on')).toHaveText(/I own its strategy/);
     await expect(dino).toHaveAttribute('aria-expanded', 'true'); // tapping the card does not close it
+    await expect(page.locator('#story-0 .tale-go')).toBeVisible(); // a pinned story ends at the project's door
     await dino.press('ArrowLeft');
     await expect(page.locator('#story-0 .slide.is-on')).toHaveText(/You talk to it/);
-    await page.mouse.click(5, 300);
+    await page.keyboard.press('Escape'); // Escape puts it away and leaves focus on the name
     await expect(page.locator('#story-0')).toBeHidden();
+    await expect(dino).toBeFocused();
+    if (browserName !== 'webkit') { // Safari's Tab skips buttons and links unless the visitor turns that on
+      for (let i = 0; i < 3; i++) await page.keyboard.press('Tab'); // past Dino's two links
+      await expect(page.getByRole('button', { name: 'xCO' })).toHaveAttribute('aria-expanded', 'true'); // the next story plays as it gets focus
+      await page.mouse.click(5, 300); // a tap elsewhere puts it away
+      await expect(page.locator('#story-1')).toBeHidden();
+    }
     await expect(page.locator('#depth-1 .role')).toHaveText(['strategic owner, coder, designer', 'tech and comms lead', 'tech and strategic lead', 'tech lead', 'tech and comms']);
     // relations are drawn on the vine, not written: a shoot with a bud, a twined strand, roots
     for (const part of ['.vine-shoot', '.vine-bud', '.vine-twine', '.vine-root']) expect(await page.locator(part).count(), part).toBeGreaterThan(0);
@@ -113,7 +121,6 @@ test.describe('Garden microscope', () => {
     await expect(page.locator('#depth-2')).toHaveCSS('opacity', '1', { timeout: 4000 });
     await expect(page.getByText('something to test')).toBeVisible(); // the middle knot says it with a drawing, not a paragraph
     await page.getByRole('button', { name: 'AI in the loop' }).click();
-    await expect(page.getByText(/more loops through the tangle/)).toBeVisible();
     await expect(page.getByText('something to test')).toBeHidden();
     // an opened knot sprouts its skills into the network; the others stay folded
     await expect(page.getByText('prompt craft')).toBeVisible();
@@ -122,6 +129,7 @@ test.describe('Garden microscope', () => {
     await expect(page.locator('.web .thread.is-on')).toHaveCount(5);
     await page.getByRole('button', { name: 'Code', exact: true }).click();
     await expect(page.getByText('full stack development')).toBeVisible();
+    await expect(page.getByText(/Naming comes before code/)).toBeVisible();
     await expect(page.getByText('prompt craft')).toBeHidden();
     // where they meet lights the whole network
     await page.getByRole('button', { name: 'Where they meet' }).click();
@@ -179,7 +187,7 @@ test.describe('Garden microscope', () => {
     const grain = page.getByRole('link', { name: 'Sound: thurs' });
     await expect(grain).toHaveAttribute('href', 'https://soundcloud.com/enu3/thurs');
     await expect(grain.locator('span')).toBeHidden(); // no label to read
-    await expect(grain.locator('svg')).toHaveCSS('opacity', '0');
+    await expect(grain.locator('svg')).toHaveCSS('opacity', '0.6'); // a faint mark at rest says it is a link
     await grain.focus();
     await expect(grain.locator('svg')).toHaveCSS('opacity', '1'); // a drawn hint of what it carries
     const box = (await grain.boundingBox())!;

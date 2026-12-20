@@ -13,7 +13,7 @@ import { archive } from '../data/garden';
         <li>
           <span class="year">{c.year}</span>
           <div>
-            <h2>{c.url ? <a href={c.url} target="_blank" rel="noopener noreferrer">{c.name}</a> : c.name}</h2>
+            <h2>{c.url ? <a href={c.url} target="_blank" aria-describedby="new-tab" rel="noopener noreferrer">{c.name}</a> : c.name}</h2>
             <p>{c.what}</p>
           </div>
         </li>

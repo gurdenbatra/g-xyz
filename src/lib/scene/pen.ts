@@ -31,7 +31,7 @@ export function rng(seed: number) {
 export const frame = { t: 0, boil: 0 };
 export const alpha = (c: Ctx, a: number, fn: () => void) => { const g = c.globalAlpha; c.globalAlpha = g * a; fn(); c.globalAlpha = g; };
 export const dot = (c: Ctx, x: number, y: number, r: number) => { c.beginPath(); c.arc(x, y, r, 0, 6.3); c.fill(); };
-export const oval = (c: Ctx, x: number, y: number, rx: number, ry: number, rot = 0) => { c.beginPath(); c.ellipse(x, y, rx, ry, rot, 0, 6.3); c.fill(); };
+const oval = (c: Ctx, x: number, y: number, rx: number, ry: number, rot = 0) => { c.beginPath(); c.ellipse(x, y, rx, ry, rot, 0, 6.3); c.fill(); };
 const hand = { unit: 1, seed: 0 }; // pixels per local unit (inverse), and which drawing this is
 /** A circle the way a pen draws it: not quite round, not quite closed. */
 export function ring(c: Ctx, x: number, y: number, r: number, from = 0, to = 6.6) {
@@ -60,7 +60,7 @@ export function at(c: Ctx, x: number, y: number, s: number, fn: () => void, rot 
 }
 
 /** The path of a pencil line through points (x0, y0, x1, y1, …). A point given twice makes a corner. */
-export function trace(c: Ctx, p: number[], close = false, wob = 1.1) {
+function trace(c: Ctx, p: number[], close = false, wob = 1.1) {
   const n = p.length >> 1, k = wob * hand.unit, f = 0.05 / hand.unit;
   for (let i = 0; i < n; i++) {
     const x = p[i * 2], y = p[i * 2 + 1];
@@ -151,10 +151,10 @@ export function face(c: Ctx, x: number, y: number, r: number, smile = true) {
 /** Typed texture is static, so it is set once into an offscreen sheet and reused. */
 const sheets = new Map<string, HTMLCanvasElement>();
 export function sheet(key: string, w: number, h: number, draw: (c: Ctx) => void): HTMLCanvasElement {
-  const id = `${key}|${w}|${h}|${document.fonts.check(`10px ${MONO}`)}`;
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5); // as the main canvas: no downscaling every frame
+  const id = `${key}|${w}|${h}|${dpr}|${document.fonts.check(`10px ${MONO}`)}`;
   let s = sheets.get(id);
   if (!s) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     s = document.createElement('canvas');
     s.width = Math.max(1, w * dpr); s.height = Math.max(1, h * dpr);
     const sc = s.getContext('2d')!;

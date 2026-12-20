@@ -84,8 +84,8 @@ const person = {
 
       <section class="layer" id="depth-0" aria-labelledby="h-0">
         <div class="plate plate--hero">
-          <h1 id="h-0" aria-label="Gurden’s Garden">{['Gurden’s', 'Garden'].map((word, i) => (<>{i > 0 && <br />}{[...word].map((ch, k) => <span class="l" style={`--i:${i * 8 + k}`} aria-hidden="true">{ch}</span>)}</>))}</h1>
-          <p class="intro">{intro.text} <a href={intro.link.url} target="_blank" rel="noopener noreferrer">{intro.link.label}</a>.</p>
+          <h1 id="h-0" tabindex="-1" aria-label="Gurden’s Garden">{['Gurden’s', 'Garden'].map((word, i) => (<>{i > 0 && <br />}{[...word].map((ch, k) => <span class="l" style={`--i:${i * 8 + k}`} aria-hidden="true">{ch}</span>)}</>))}</h1>
+          <p class="intro">{intro.text} <a href={intro.link.url} target="_blank" aria-describedby="new-tab" rel="noopener noreferrer">{intro.link.label}</a>.</p>
           <p class="hint">Scroll to look closer <span aria-hidden="true">↓︎</span></p>
           <p class="weather" data-weather></p>
         </div>
@@ -93,7 +93,7 @@ const person = {
 
       <section class="layer" id="depth-1" aria-labelledby="h-1">
         <div class="plate">
-          <h2 id="h-1">Fresh work</h2>
+          <h2 id="h-1" tabindex="-1">Fresh work</h2>
           <div class="vine">
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               {roots.map((d) => <path d={d} class="vine-root" />)}
@@ -105,7 +105,7 @@ const person = {
             </svg>
             <ul role="list">
               {projects.map((p, i) => (
-                <li>
+                <li style={`--i:${i}`}>
                   <span class="name"><button type="button" aria-expanded="false" aria-controls={`story-${i}`}>{p.name.split(' ').slice(0, -1).join(' ')} <span class="nw">{p.name.split(' ').at(-1)}<svg class="play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.800 10 6 3 10.200z" /></svg></span></button></span>
                   <span class="tags">{p.what}</span>
                   <span class="role">{p.role}</span>
@@ -116,10 +116,11 @@ const person = {
                       ))}
                     </div>
                     <span class="beats" aria-hidden="true">{p.story.map((_, k) => <i class:list={{ 'is-on': k === 0 }}></i>)}</span>
+                    <a class="tale-go" href={p.project} target="_blank" aria-describedby="new-tab" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">project<span> ↗︎</span></a>
                   </div>
                   <span class="links">
-                    <a href={p.project} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} project`}>project<span aria-hidden="true"> ↗︎</span></a>
-                    {p.writeup && <a href={p.writeup} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} write-up`}>write-up<span aria-hidden="true"> ↗︎</span></a>}
+                    <a href={p.project} target="_blank" aria-describedby="new-tab" rel="noopener noreferrer" aria-label={`${p.name} project`}>project<span aria-hidden="true"> ↗︎</span></a>
+                    {p.writeup && <a href={p.writeup} target="_blank" aria-describedby="new-tab" rel="noopener noreferrer" aria-label={`${p.name} write-up`}>write-up<span aria-hidden="true"> ↗︎</span></a>}
                   </span>
                 </li>
               ))}
@@ -130,7 +131,7 @@ const person = {
 
       <section class="layer" id="depth-2" aria-labelledby="h-2">
         <div class="plate">
-          <h2 id="h-2">How I work</h2>
+          <h2 id="h-2" tabindex="-1">How I work</h2>
           <div class="web">
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               {threads.map(([a, b], k) => (
@@ -170,7 +171,7 @@ const person = {
 
       <section class="layer" id="depth-3" aria-labelledby="h-3">
         <div class="plate">
-          <h2 id="h-3">My story</h2>
+          <h2 id="h-3" tabindex="-1">My story</h2>
           <div class="strata">
             {origin.map((o, i) => (
               <details name="strata" open={i === 0} class={`band band--${i}`} style={`--tex:${TEXTURES[i]}`}>
@@ -184,23 +185,23 @@ const person = {
 
       <section class="layer" id="depth-4" aria-labelledby="h-4">
         <div class="plate">
-          <h2 id="h-4">Spores</h2>
+          <h2 id="h-4" tabindex="-1">Spores</h2>
           <p class="alias">{alias}</p>
           <ul class="field" role="list">
             {grains.map((s) => (
-              <li><a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`${s.kind}: ${s.title}`} class={`grain grain--${s.k}`}
+              <li><a href={s.url} target="_blank" aria-describedby="new-tab" rel="noopener noreferrer" aria-label={`${s.kind}: ${s.title}`} title={s.title} class={`grain grain--${s.k}`}
                 style={`--x:${s.x.toFixed(1)}%;--y:${s.y.toFixed(1)}%;--s:${s.size.toFixed(2)}rem;--d:${s.dur.toFixed(1)}s;--dx:${s.dx.toFixed(2)}rem;--dy:${s.dy.toFixed(2)}rem`}><span>{s.title}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d={['M6 8.500h12M6 12h8M6 15.500h11', 'M5 14v-4M8.500 17V7M12 15V9M15.500 18V6M19 13.500v-3', 'M9 6.500l9.500 5.500L9 17.500z'][s.k]} /></svg></a></li>
             ))}
           </ul>
           <p class="up"><a href="#depth-0" data-top>Back to the start <span aria-hidden="true">↑︎</span></a></p>
           <footer class="foot">
-            <span><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="license noopener noreferrer">CC BY 4.0</a> Gurden Batra</span>
+            <span><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" aria-describedby="new-tab" rel="license noopener noreferrer">CC BY 4.0</a> Gurden Batra</span>
             <a href="/built-with">How this site is built</a>
           </footer>
         </div>
       </section>
 
-      <p class="hud" aria-hidden="true"><svg class="loupe" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5" /><path d="M15 15l5.5 5.5" /></svg><span class="zoom">zoom</span><span class="mag" data-mag>×1</span></p>
+      <div class="hud"><span class="read" aria-hidden="true"><svg class="loupe" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5" /><path d="M15 15l5.5 5.5" /></svg><span class="zoom">zoom</span><span class="mag" data-mag>×1</span></span><button class="still" type="button" aria-pressed="false" aria-label="Pause the moving garden" data-still><svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M8 6v12M16 6v12" /><path class="go" d="M8 5l11 7-11 7z" /></svg></button></div>
       <nav class="rail" aria-label="Magnification">
         <ol role="list">
           {depths.map((d, i) => (
@@ -233,7 +234,7 @@ const person = {
         <li style={`--i:${i}`}>
           {c.url.startsWith('mailto:')
             ? <a href={c.url} data-copy={c.url.slice(7)}>{c.label}</a>
-            : <a href={c.url} target="_blank" rel="noopener noreferrer">{c.label}</a>}
+            : <a href={c.url} target="_blank" aria-describedby="new-tab" rel="noopener noreferrer">{c.label}</a>}
         </li>
       ))}
       <li class="copied" role="status" data-copied></li>
@@ -256,7 +257,6 @@ const person = {
   h2 { font-family: 'MaziusDisplay', serif; font-weight: 700; font-size: clamp(1.9rem, 8.5vw, 3rem); line-height: 1; margin: 0 0 var(--space-3); }
   .intro { font-size: var(--text-md); line-height: 1.45; max-width: 25rem; margin: 0 auto var(--space-3); }
   .intro a { white-space: nowrap; } /* the employer's name stays in one piece */
-  .lede { font-size: var(--text-base); color: var(--ink-muted); margin: 0 0 var(--space-3); }
   .weather, .hint { font-size: var(--text-sm); color: var(--ink); margin: 0; } /* small text over drawings: full ink, never muted grey */
   /* The title is planted too: each letter bends when brushed, colour slipping off-register. */
   .l { display: inline-block; transition: translate var(--duration-slow) var(--spring), rotate var(--duration-slow) var(--spring), color var(--duration-slow) var(--easing), text-shadow var(--duration-slow) var(--easing); }
@@ -291,7 +291,7 @@ const person = {
   .vine li:nth-child(even) { justify-self: end; text-align: right; align-items: flex-end; }
   .tags { font-size: 0.875rem; color: var(--ink-muted); line-height: 1.35; }
   /* A project's name is a button: it opens a three-slide story of the project. */
-  .name button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; } /* looks exactly like the name it wraps */
+  .name button { font: inherit; color: inherit; background: none; border: 0; padding: 1px 0; cursor: pointer; text-align: inherit; } /* looks exactly like the name it wraps */
   .nw { white-space: nowrap; } /* the play mark never wraps onto a line of its own */
   .play { display: inline-block; width: 0.5em; height: 0.5em; margin-left: 0.3em; vertical-align: 0.12em; fill: color-mix(in srgb, var(--c-ochre) 60%, var(--ground)); stroke: var(--ink); stroke-width: 1.2; stroke-linejoin: round; transition: scale var(--duration-slow) var(--spring); }
   .vine li:hover .play, .name button[aria-expanded='true'] .play { scale: 1.35; }
@@ -311,7 +311,17 @@ const person = {
   :global(html.zoom) .vine li:nth-child(even) .tale { left: auto; right: 0; rotate: -1deg; transform-origin: 100% 0; }
   :global(html.zoom) .vine li:nth-child(n + 3) .tale { top: auto; bottom: calc(100% - var(--space-1)); transform-origin: 0 100%; } /* low on the screen: it opens upward */
   :global(html.zoom) .vine li:nth-child(n + 3):nth-child(even) .tale { transform-origin: 100% 100%; }
-  :global(html.zoom) .vine li:has(button[aria-expanded='true']) .tale { opacity: 1; scale: 1; visibility: visible; transition-delay: 0s; pointer-events: auto; cursor: e-resize; } /* open, it takes taps: each one moves on */
+  :global(html.zoom) .vine li:has(button[aria-expanded='true']) .tale { opacity: 1; scale: 1; visibility: visible; transition-delay: 0s; }
+  /* Opened by hovering, the card lets the pointer through to the project beside it; pinned by a tap or click, it takes taps: each one moves on. */
+  :global(html.zoom) .vine li:global(.is-pinned) .tale { pointer-events: auto; cursor: pointer; }
+  /* A pinned story ends at the door: the project's link, inside the card (keyboards and screen readers use the one by the name). */
+  .tale-go { display: none; }
+  :global(html.zoom) .vine li:global(.is-pinned) .tale-go { display: inline-block; pointer-events: auto; margin-top: var(--space-2); padding: var(--space-1) 0; font-size: var(--text-sm); }
+  /* The first time Fresh work comes into focus, each play mark nods in turn: there is something behind every name. */
+  @media (prefers-reduced-motion: no-preference) {
+    .vine:global(.greet) .play { animation: nudge 700ms var(--spring) calc(var(--i, 0) * 160ms + 450ms) both; }
+  }
+  @keyframes nudge { 40% { scale: 1.8; rotate: -12deg; } }
   /* All slides share one cell, so the card keeps the height of its longest slide and never jumps. */
   :global(html.zoom) .slides { display: grid; }
   :global(html.zoom) .slide { grid-area: 1 / 1; margin: 0; opacity: 0; translate: 0 0.3rem; transition: opacity var(--duration-slow) var(--easing), translate var(--duration-slow) var(--easing); }
@@ -319,6 +329,7 @@ const person = {
   /* A slide with no picture, in a story that has pictures, becomes a title card: larger words, centred in the space. */
   :global(html.zoom) .slides:has(img) .slide:not(:has(img)) { align-self: center; padding-inline: var(--space-1); font-family: 'MaziusDisplay', serif; font-weight: 700; font-size: clamp(1.3rem, 5.6vw, 1.6rem); line-height: 1.18; }
   .slide img:not([src]) { visibility: hidden; } /* holds its place until the story is first opened */
+  :global(html:not(.js)) .slide img:not([src]) { display: none; } /* without JS it never will be */
   :global(html.zoom) .beats { display: flex; gap: 4px; margin-top: var(--space-3); }
   .beats i { flex: 1; height: 2px; border-radius: 1px; background: var(--ink-faint); overflow: hidden; }
   .beats i::after { content: ''; display: block; height: 100%; background: var(--ink); scale: 0 1; transform-origin: 0 50%; }
@@ -378,8 +389,10 @@ const person = {
   .web .squiggle path { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; opacity: 1; }
   .web .squiggle .sq-ai { stroke: var(--c-ochre); stroke-width: 1.1; }
   .web .squiggle .sq-leaf { stroke: var(--c-moss); fill: color-mix(in srgb, var(--c-moss) 30%, transparent); }
-  .sq-keys { display: flex; justify-content: space-between; font-family: 'NectoMono', monospace; font-size: 0.6875rem; line-height: 1.3; color: var(--ink); }
-  .sq-keys i { font-style: normal; }
+  .sq-keys { display: flex; justify-content: space-between; gap: var(--space-3); font-family: 'NectoMono', monospace; font-size: 0.75rem; line-height: 1.3; color: var(--ink); }
+  .sq-keys i { font-style: normal; flex: 1; }
+  .sq-keys i:nth-child(2) { text-align: center; }
+  .sq-keys i:nth-child(3) { text-align: right; }
   @media (prefers-reduced-motion: no-preference) {
     :global(html.js) .web li:global(.is-on) .squiggle svg { animation: draw 2.4s var(--easing) 200ms both; } /* drawn left to right, each time it is opened */
   }
@@ -413,8 +426,8 @@ const person = {
   :global(html.js) .web li > button { position: absolute; z-index: 1; flex-direction: column; gap: var(--space-1); translate: -50% calc(-0.525rem - var(--space-2)); }
   /* The middle and the bottom knots keep their names beside them, leaving room for the skills and the note. */
   :global(html.js) .web li > button.fruit { flex-direction: row; gap: var(--space-2); translate: calc(-1.2rem - var(--space-1)) -50%; }
-  :global(html.js) .web li > button.low { flex-direction: row; gap: var(--space-2); translate: calc(-0.525rem - var(--space-1)) -50%; }
-  :global(html.js) .web li > button.low.end { flex-direction: row-reverse; translate: calc(-100% + 0.525rem + var(--space-1)) -50%; }
+  /* The bottom knots wear their names above them, clear of the thread that runs along the bottom. */
+  :global(html.js) .web li > :is(button.low, button.low.end) { flex-direction: column-reverse; gap: var(--space-1); translate: -50% calc(-100% + 0.525rem + var(--space-2)); }
   :global(html.js) .web li > .note { display: none; position: absolute; left: 0; right: 0; top: 100%; margin: var(--space-4) 0 0; font-size: var(--text-base); }
   :global(html.js) .web li:global(.is-on) > .note { display: block; animation: rise var(--duration-slow) var(--easing); }
 
@@ -470,14 +483,13 @@ const person = {
   .up a { display: inline-block; font-size: var(--text-sm); text-decoration: none; padding: var(--space-2) var(--space-4); border: 1.5px solid var(--ink); border-radius: 1.4em 1.1em 1.5em 1em; background: var(--ground); }
   .up a { transition: translate var(--duration-slow) var(--spring); }
   .up a:hover { translate: 0 -3px; }
-  .up a:hover > span { left: 0; } /* this arrow points straight up */
   .grain svg { display: none; }
   :global(html.zoom) .field { display: block; position: relative; height: min(44dvh, 21rem); }
   :global(html.zoom) .grain {
     --c: var(--c-ochre);
     position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); margin: calc(var(--s) / -2); padding: 0;
     border: 1.2px solid var(--ink); border-radius: 58% 42% 55% 45% / 46% 56% 44% 54%;
-    background: color-mix(in srgb, var(--c) 55%, transparent); box-shadow: 3px 2px 0 color-mix(in srgb, var(--c) 40%, transparent);
+    background: color-mix(in srgb, var(--c) 55%, var(--ground)); box-shadow: 3px 2px 0 color-mix(in srgb, var(--c) 40%, transparent);
     animation: drift var(--d) ease-in-out calc(var(--d) * -0.37) infinite; transition: scale var(--duration-slow) var(--spring), background-color var(--duration-base) var(--easing);
   }
   :global(html.zoom) .grain--1 { --c: var(--c-chartreuse); border-radius: 44% 56% 40% 60% / 58% 44% 56% 42%; }
@@ -488,13 +500,13 @@ const person = {
   :global(html.zoom) .grain svg { display: block; position: absolute; inset: 18%; width: 64%; height: 64%; fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: 0; scale: 0.5; transition: opacity var(--duration-base) var(--easing), scale var(--duration-slow) var(--spring); }
   :global(html.zoom) .grain:is(:hover, :focus-visible) svg { opacity: 1; scale: 1; }
   /* Touch has no hover: show the hints faintly from the start, so a tap is not a blind leap off the site. */
-  @media (hover: none) { :global(html.zoom) .grain svg { opacity: 0.6; scale: 1; } }
+  :global(html.zoom) .grain:not(:hover, :focus-visible) svg { opacity: 0.6; scale: 1; } /* at rest too: a grain shows it is a link */
   @keyframes drift {
     25% { transform: translate(var(--dx), calc(var(--dy) * -1)) rotate(40deg); }
     50% { transform: translate(calc(var(--dx) * 0.3), var(--dy)) rotate(-20deg); }
     75% { transform: translate(calc(var(--dx) * -1), calc(var(--dy) * 0.4)) rotate(70deg); }
   }
-  .foot { margin-top: var(--space-4); font-size: var(--text-sm); color: var(--ink); display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+  .foot { margin-top: var(--space-4); font-size: var(--text-sm); color: var(--ink); text-shadow: 0 0 4px var(--ground), 0 0 8px var(--ground); display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
   .foot a { color: inherit; display: inline-block; padding: var(--space-1) 0; }
 
   /* Contact: a bee that follows you to every depth. It takes off when noticed. */
@@ -524,7 +536,7 @@ const person = {
   @keyframes unfold { from { opacity: 0; scale: 0.5; rotate: 6deg; } }
   .hello li a { display: block; padding: var(--space-2) 0; }
   .hello .copied { font-family: 'NectoMono', monospace; font-size: var(--text-sm); color: var(--ink-muted); }
-  .hello .copied:empty { display: none; }
+  .hello .copied:empty { position: absolute; } /* out of the flow, but never display:none, or it may not be announced */
 
   /* ── Microscope mode (JS adds .zoom unless reduced motion is requested) ── */
   :global(html.zoom) main { height: 760lvh; }
@@ -536,7 +548,8 @@ const person = {
   :global(html.zoom) :is(.plate, .hud) { text-shadow: 0 0 2px var(--ground), 0 0 5px var(--ground), 0 0 9px var(--ground); }
   :global(html.zoom) .band { text-shadow: none; }
   /* Over the network the words need more paper around them than elsewhere: the threads must never cut a letter. */
-  :global(html.zoom) #depth-2 :is(.lede, .label, .sprouts, .note) { text-shadow: 0 0 2px var(--ground), 0 0 4px var(--ground), 0 0 7px var(--ground), 0 0 11px var(--ground), 0 0 16px var(--ground); }
+  :global(html.zoom) .layer[inert] :is(.blob, .grain) { animation-play-state: paused; } /* hidden depths stop their endless loops */
+  :global(html.zoom) #depth-2 :is(.label, .sprouts, .note), :global(html.zoom) #depth-1 :is(.tags, .role, .links) { text-shadow: 0 0 2px var(--ground), 0 0 4px var(--ground), 0 0 7px var(--ground), 0 0 11px var(--ground), 0 0 16px var(--ground); }
   /* On the vine the descriptions sit over leaves: full ink, or the grey dissolves into the drawing on a phone. */
   :global(html.zoom) .tags { color: var(--ink); }
   :global(html.zoom) .hint { display: block; }
@@ -562,6 +575,12 @@ const person = {
   /* The instrument: readout top-left, focus rail on the right. */
   /* The zoom readout: a hand lens and the power it is set to, so nobody has to guess what ×100 means. */
   :global(html.zoom) .hud { display: flex; align-items: center; gap: var(--space-2); position: absolute; left: var(--space-6); top: var(--space-4); margin: 0; z-index: 4; line-height: 1; }
+  .read { display: contents; }
+  /* Pause: everything that moves on its own stands still; zooming still works. */
+  .still { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+  .still svg { width: 0.9rem; height: 0.9rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .still[aria-pressed='true'] .bars, .still[aria-pressed='false'] .go { display: none; }
+  :global(html.still) :is(*, *::before, *::after) { animation-play-state: paused !important; }
   .loupe { width: 1.35rem; height: 1.35rem; fill: color-mix(in srgb, var(--c-ochre) 35%, transparent); stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; }
   .zoom { font-family: 'NectoMono', monospace; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink); }
   .mag { font-family: 'MaziusDisplay', serif; font-weight: 700; font-size: var(--text-md); font-variant-numeric: tabular-nums; min-width: 5ch; }
@@ -569,6 +588,9 @@ const person = {
   .rail ol { list-style: none; margin: 0; padding: 0; }
   .rail a { display: grid; place-items: center end; width: 40px; height: 40px; padding-right: var(--space-2); }
   .tick { display: block; width: 10px; height: 2px; background: var(--ink-muted); transition: width var(--duration-slow) var(--spring), background-color var(--duration-base) var(--easing); }
+  .rail a { position: relative; }
+  .rail a::before { content: attr(data-name); position: absolute; right: 100%; white-space: nowrap; font-family: 'NectoMono', monospace; font-size: 0.75rem; color: var(--ink); opacity: 0; translate: 0.3rem 0; pointer-events: none; transition: opacity var(--duration-base) var(--easing), translate var(--duration-base) var(--easing); }
+  .rail a:is(:hover, :focus-visible)::before { opacity: 1; translate: 0 0; }
   .rail a:hover .tick { width: 16px; }
   .rail a[aria-current] .tick { width: 24px; background: var(--ink); }
 
@@ -578,7 +600,7 @@ const person = {
     .intro { font-size: var(--text-lg); max-width: 30rem; }
     .hint, .links a, .years, .what, .alias, .foot, .up a { font-size: 0.875rem; }
     .tags { font-size: 1rem; }
-    .lede, .story, .note { font-size: var(--text-md); }
+    .story, .note { font-size: var(--text-md); }
     .name { font-size: 1.75rem; }
     :global(html.js) .sprouts li { font-size: 0.875rem; }
     :global(html.js) .web li > .note { font-size: var(--text-md); }
@@ -602,7 +624,7 @@ const person = {
     :global(html.zoom) .field { height: min(56dvh, 30rem); }
   }
   @media (max-height: 700px), (max-width: 480px) { /* every phone, whatever its toolbars leave */
-    :global(html.js) .sprouts li { font-size: 0.6875rem; max-width: 6.8rem; }
+    :global(html.js) .sprouts li { font-size: 0.75rem; max-width: 7.2rem; }
     /* On a phone the story opens in the middle of the screen, wherever its project sits. (The layer is transformed, so "fixed" means fixed to the stage.) */
     /* With a story open on a phone, everything else on the vine steps back (and stops taking taps), so the card reads alone. */
     @media (hover: none) { /* touch only: with a mouse, hovering opens stories, and the names must stay clickable */
@@ -610,16 +632,15 @@ const person = {
     }
     :global(html.zoom) #depth-1 .tale { position: fixed; inset: auto; left: 50%; top: 50%; right: auto; bottom: auto; width: min(21rem, 88vw); translate: -50% -50%; rotate: 0deg; transform-origin: 50% 50%; }
     .vine li { width: 74%; } /* wider columns: fewer wrapped lines, so all five projects fit */
+    .rail a { width: 28px; } /* a narrower rail, clear of the words beside it */
+    .intro { padding-inline: var(--space-4); } /* clear of the redwoods */
     .role { font-size: 0.6875rem; margin-top: 0; }
     h2 { font-size: 1.7rem; margin-bottom: var(--space-2); }
-    .lede { font-size: 0.875rem; line-height: 1.4; margin-bottom: var(--space-2); }
     .tags { font-size: 0.8125rem; }
     .band summary { padding: var(--space-2) 0; }
     .vine li { padding: 0; }
-    .links a { padding: var(--space-1) 0; }
+    .links a { padding: var(--space-1) 0; font-size: 0.8125rem; }
     :global(html.js) .web { height: 40dvh; }
-    /* Too narrow for two names side by side at the bottom: each sits above its knot. */
-    :global(html.js) .web li > :is(button.low, button.low.end) { flex-direction: column-reverse; gap: var(--space-1); translate: -50% calc(-100% + 0.525rem + var(--space-2)); }
     .name { font-size: 1.2rem; }
     :global(html.js) .web li > .note { font-size: 0.9375rem; line-height: 1.35; }
   }
@@ -635,7 +656,7 @@ const person = {
     .name { font-size: 1.05rem; }
     .tags { font-size: var(--text-sm); line-height: 1.25; }
     .web button { font-size: 0.9375rem; padding: var(--space-1) var(--space-2); }
-    :global(html.js) .sprouts li { font-size: 0.6875rem; padding: 0.15em 0.45em; }
+    :global(html.js) .sprouts li { font-size: 0.75rem; padding: 0.15em 0.45em; }
     :global(html.js) .web { margin-bottom: 11rem; }
   }
 </style>
@@ -678,15 +699,16 @@ const person = {
   // Enter on the name pins it open, and a tap anywhere else puts it away. Tapping the card itself, or the
   // arrow keys on the name, moves on (or back) for anyone who reads faster than the pace.
   const BEAT = 4500; // ms per slide: slow enough to read twice
-  const tales = [...document.querySelectorAll<HTMLLIElement>('.vine li')].map((li) => ({ li, btn: li.querySelector<HTMLButtonElement>('.name button')!, slides: [...li.querySelectorAll('.slide')], beats: [...li.querySelectorAll('.beats i')], card: li.querySelector<HTMLElement>('.tale')!, timer: 0, k: 0, pinned: false }));
+  const tales = [...document.querySelectorAll<HTMLLIElement>('.vine li')].map((li) => ({ li, btn: li.querySelector<HTMLButtonElement>('.name button')!, slides: [...li.querySelectorAll('.slide')], beats: [...li.querySelectorAll('.beats i')], card: li.querySelector<HTMLElement>('.tale')!, timer: 0, intent: 0, k: 0, pinned: false }));
+  let quiet = false; // focus being put back by a script, which should not reopen a story
   const show = (t: (typeof tales)[number], k: number) => { t.slides.forEach((s, i) => s.classList.toggle('is-on', i === k)); t.beats.forEach((b, i) => b.classList.toggle('is-on', i === k)); };
   const playTale = (t: (typeof tales)[number], on: boolean) => {
-    clearInterval(t.timer);
+    clearInterval(t.timer); clearTimeout(t.intent);
     t.btn.setAttribute('aria-expanded', String(on));
     if (on) t.li.querySelectorAll<HTMLImageElement>('img[data-src]').forEach((im) => { im.src = im.dataset.src!; delete im.dataset.src; }); // pictures download on first opening, never before
     t.k = 0;
     show(t, 0);
-    if (!on) { t.pinned = false; return; }
+    if (!on) { t.pinned = false; t.li.classList.remove('is-pinned'); return; }
     t.timer = window.setInterval(() => step(t, 1), BEAT);
   };
   const step = (t: (typeof tales)[number], by: number) => {
@@ -695,18 +717,24 @@ const person = {
     t.beats[t.k].replaceWith((t.beats[t.k] = t.beats[t.k].cloneNode() as HTMLElement)); // restart this slide's progress bar
     t.beats[t.k].classList.add('is-on');
     clearInterval(t.timer);
-    t.timer = window.setInterval(() => step(t, 1), BEAT); // a skipped slide gets its full time
+    if (t.k < n - 1) t.timer = window.setInterval(() => step(t, 1), BEAT); // a skipped slide gets its full time; the last one stays
   };
   root.style.setProperty('--beat', `${BEAT}ms`);
-  // The plain page (reduced motion) shows every slide at once, so its pictures load the ordinary lazy way.
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll<HTMLImageElement>('.tale img[data-src]').forEach((im) => { im.loading = 'lazy'; im.src = im.dataset.src!; });
+  // The plain page (reduced motion, or a screen too short for the microscope, e.g. at 400% zoom) shows every slide
+  // at once, so its pictures load the ordinary lazy way.
+  const plain = window.matchMedia('(prefers-reduced-motion: reduce), (max-height: 519px)').matches;
+  if (plain) document.querySelectorAll<HTMLImageElement>('.tale img[data-src]').forEach((im) => { im.loading = 'lazy'; im.src = im.dataset.src!; });
   const canHover = window.matchMedia('(hover: hover)').matches;
   tales.forEach((t) => {
     if (canHover) {
-      t.li.addEventListener('mouseenter', () => { tales.forEach((o) => o !== t && playTale(o, false)); if (t.btn.getAttribute('aria-expanded') !== 'true') playTale(t, true); });
-      t.li.addEventListener('mouseleave', () => { if (!t.pinned) playTale(t, false); });
+      // A short pause first, so sweeping the pointer across the vine does not flash every story open.
+      t.li.addEventListener('mouseenter', () => { t.intent = window.setTimeout(() => { tales.forEach((o) => o !== t && playTale(o, false)); if (t.btn.getAttribute('aria-expanded') !== 'true') playTale(t, true); }, 150); });
+      t.li.addEventListener('mouseleave', () => { clearTimeout(t.intent); if (!t.pinned) playTale(t, false); });
     }
-    t.card.addEventListener('click', (e) => { e.stopPropagation(); step(t, 1); });
+    t.card.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) return; e.stopPropagation(); step(t, 1); });
+    // Keyboard: tabbing onto a project plays its story, tabbing away puts it back. (A tap focuses too, but not visibly.)
+    t.li.addEventListener('focusin', () => { if (quiet || !t.li.querySelector(':focus-visible') || t.btn.getAttribute('aria-expanded') === 'true') return; tales.forEach((o) => o !== t && playTale(o, false)); playTale(t, true); });
+    t.li.addEventListener('focusout', (e) => { if (e.relatedTarget && !t.li.contains(e.relatedTarget as Node)) playTale(t, false); }); // no relatedTarget: a tap on the card, which keeps it
     t.btn.addEventListener('keydown', (e) => {
       if (t.btn.getAttribute('aria-expanded') !== 'true' || !['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
       e.preventDefault();
@@ -716,10 +744,14 @@ const person = {
       e.stopPropagation();
       const pin = !t.pinned;
       tales.forEach((o) => playTale(o, false));
-      if (pin) { playTale(t, true); t.pinned = true; }
+      if (pin) { playTale(t, true); t.pinned = true; t.li.classList.add('is-pinned'); }
     });
   });
   document.addEventListener('click', () => tales.forEach((t) => t.btn.getAttribute('aria-expanded') === 'true' && playTale(t, false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    tales.forEach((t) => { if (t.btn.getAttribute('aria-expanded') === 'true') { playTale(t, false); quiet = true; t.btn.focus(); quiet = false; } });
+  });
   pick('meet');
 
   // The email line copies the address instead of opening a mail app; if the
@@ -739,7 +771,7 @@ const person = {
     }
   });
 
-  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!plain) {
     root.classList.add('zoom');
     const main = document.getElementById('garden')!;
     const canvas = document.querySelector<HTMLCanvasElement>('.scene')!;
@@ -748,6 +780,7 @@ const person = {
     const layers = [...document.querySelectorAll<HTMLElement>('.layer')];
     const marks = [...document.querySelectorAll<HTMLAnchorElement>('.rail a')];
     const mag = document.querySelector<HTMLElement>('[data-mag]')!;
+    const stage = document.querySelector<HTMLElement>('.stage')!;
 
     const mood: Mood = { night, season, hour: new Date().getHours() + new Date().getMinutes() / 60, px: -1, py: -1 };
     const born = root.classList.contains('opening') ? performance.now() : -1e9; // the garden's opening, once a visit
@@ -759,15 +792,19 @@ const person = {
 
     let dark = mood.night ? 1 : 0; // eased, so the shader's light turns over with the page's colours
     let slowT = 0, seenT = 0, warm = performance.now() + 2500; // slow-frame time, frame time watched, and when watching may start
+    let sent = -1; // the depth a rail link was used to reach
     let w = 0, h = 0, raw = 0, active = -1, last = performance.now(), shownP = -1, shownMag = '';
-    const span = () => (main.offsetHeight - window.innerHeight) / (DEPTHS - 1);
+    let spanPx = 1, webW = 0, webH = 0; // measured on resize, not read every frame (each read can force a layout)
+    const span = () => spanPx;
     const target = () => window.scrollY / span();
 
     function resize() {
+      spanPx = (main.offsetHeight - window.innerHeight) / (DEPTHS - 1);
+      const webEl = document.querySelector<HTMLElement>('.web'); webW = webEl?.offsetWidth ?? 0; webH = webEl?.offsetHeight ?? 0;
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5); // the art is soft; 1.5× halves the fill cost of 2× on phones
       w = canvas.clientWidth; h = canvas.clientHeight;
-      canvas.width = w * dpr; canvas.height = h * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
       shownP = -1;
       // Fresh work: the canvas grows one leaf where the vine bends beside each project, so it needs to know where that is.
       const vine = document.querySelector<HTMLElement>('.vine');
@@ -782,6 +819,18 @@ const person = {
     }
     document.fonts?.ready.then(resize); // the web fonts change the list's height
 
+    // The pause button holds the garden's clock: t stands still, so nothing moves on its own. Remembered.
+    const pause = document.querySelector<HTMLButtonElement>('[data-still]')!;
+    let held = 0, stopAt = -1;
+    const hold = (on: boolean) => {
+      const now = performance.now();
+      if (on && stopAt < 0) stopAt = now - held;
+      if (!on && stopAt >= 0) { held = now - stopAt; stopAt = -1; }
+      root.classList.toggle('still', on); pause.setAttribute('aria-pressed', String(on));
+      try { localStorage.setItem('gg-still', on ? '1' : ''); } catch { /* private mode: it just isn't remembered */ }
+    };
+    pause.addEventListener('click', () => hold(stopAt < 0));
+    try { if (localStorage.getItem('gg-still')) hold(true); } catch { /* as above */ }
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { warm = performance.now() + 1000; slowT = seenT = 0; } }); // coming back to the tab is a hiccup too
     function frame(now: number) {
       requestAnimationFrame(frame);
@@ -795,10 +844,11 @@ const person = {
         if (seenT > 1.5) { if (slowT / seenT > 0.8) { mood.lite = true; root.dataset.lite = ''; } slowT = seenT = 0; }
       }
       last = now;
-      raw += (target() - raw) * (1 - Math.exp(-dt * 9)); // time-based ease: same feel at 60 and 120Hz
-      if (Math.abs(target() - raw) < 0.0005) raw = target();
+      const goal = target();
+      raw += (goal - raw) * (1 - Math.exp(-dt * 9)); // time-based ease: same feel at 60 and 120Hz
+      if (Math.abs(goal - raw) < 0.0005) raw = goal;
       const p = focus(raw);
-      const t = now / 1000;
+      const t = (stopAt < 0 ? now - held : stopAt) / 1000;
       const g = Math.min(1, Math.max(0, (now - born - 80) / 950));
       mood.grow = 1 - (1 - g) ** 3;
       const moved = p !== shownP;
@@ -828,8 +878,12 @@ const person = {
       if (m !== shownMag) mag.textContent = shownMag = m;
       const near = Math.round(p);
       if (near !== active) {
+        const had = active >= 0 && layers[active].contains(document.activeElement);
         active = near;
         layers.forEach((el, i) => (el.inert = i !== active)); // only the depth in focus is reachable
+        // Arrived from the rail, or focus was in the depth just left: it moves to this depth's heading, not to <body>.
+        if (active === sent || had) { sent = -1; layers[active].querySelector<HTMLElement>('h1, h2')?.focus({ preventScroll: true }); }
+        if (active === 1) document.querySelector('.vine')?.classList.add('greet');
         if (active === 2) document.querySelector('.web')?.classList.add('greet'); // the nodes say hello, once
         marks.forEach((a, i) => (i === active ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
       }
@@ -846,7 +900,7 @@ const person = {
     const put = (el: SVGElement, xy: Record<string, number>) => Object.entries(xy).forEach(([k, v]) => el.setAttribute(k, v.toFixed(2)));
     function weave(t: number) {
       const pos = new Map(web.knots.map((k) => [k.id, drift(k.home, k.i, t)]));
-      web.knots.forEach((k) => { const q = pos.get(k.id)!; k.b.style.left = `${q.x}%`; k.b.style.top = `${q.y}%`; });
+      web.knots.forEach((k) => { const q = pos.get(k.id)!; k.b.style.transform = `translate(${Math.round(((q.x - k.home.x) * webW) / 100)}px, ${Math.round(((q.y - k.home.y) * webH) / 100)}px)`; }); // moved, not re-laid-out; whole pixels keep the words crisp
       web.strands.forEach((s) => s.setAttribute('d', pathD(thread(...ends(s, pos), +s.dataset.k!, t, s.classList.contains('twine')))));
       web.pulses.forEach((l) => {
         const k = +l.dataset.k!, dir = +l.dataset.dir!, run = (t * (0.07 + (k % 3) * 0.02) + k * 0.37 + dir * 0.5) % 1, u = dir ? 1 - run : run;
@@ -876,11 +930,10 @@ const person = {
     window.addEventListener('wheel', (e) => { if (e.deltaY > 0) bonk(); }, { passive: true });
     window.addEventListener('touchstart', (e) => { touchY = e.touches[0].clientY; }, { passive: true });
     window.addEventListener('touchmove', (e) => { if (touchY - e.touches[0].clientY > 30) bonk(); }, { passive: true });
-    window.addEventListener('keydown', (e) => { if (['ArrowDown', 'PageDown', 'End', ' '].includes(e.key)) bonk(); });
+    window.addEventListener('keydown', (e) => { if (['ArrowDown', 'PageDown', 'End', ' '].includes(e.key) && !(e.target as Element).closest?.('a, button, summary')) bonk(); });
 
     // Easter eggs: taps that miss the words land on the garden. Tapping the sun
     // or moon turns day to night and back, and remembers the choice.
-    const stage = document.querySelector<HTMLElement>('.stage')!;
     let told = 0;
     const tell = (on: boolean) => { clearTimeout(told); weather?.classList.toggle('is-told', on); };
     stage.addEventListener('click', (e) => {
@@ -911,10 +964,10 @@ const person = {
     // Opening a knot sends a signal out through the mycelium from where it was tapped.
     knots.forEach((li) => li.querySelector('button')!.addEventListener('click', (e) => poke(2, e.clientX, e.clientY, w, h, mood)));
     document.querySelector('[data-top]')!.addEventListener('click', (e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
-    window.addEventListener('pointerdown', (e) => { mood.px = e.clientX; mood.py = e.clientY; }); // a finger does not hover: where it lands is where it is
     document.addEventListener('pointerleave', () => { mood.px = mood.py = -1; });
-    marks.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); window.scrollTo({ top: i * span(), behavior: 'smooth' }); }));
-    window.addEventListener('resize', resize);
+    marks.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); sent = i; window.scrollTo({ top: i * span(), behavior: 'smooth' }); }));
+    let sizing = 0; // a drag fires many resizes: lay out once per frame
+    window.addEventListener('resize', () => { cancelAnimationFrame(sizing); sizing = requestAnimationFrame(resize); });
     resize();
     raw = target();
     requestAnimationFrame(frame);

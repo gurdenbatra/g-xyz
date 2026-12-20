@@ -4,9 +4,10 @@
 
 function hash(ix: number, iy: number): number {
   // Mulberry32-ish 2D integer mix → returns [-1, 1]
-  let h = (ix * 374761393 + iy * 668265263) | 0;
-  h = (h ^ (h >>> 13)) * 1274126177;
-  h = h ^ (h >>> 16);
+  // Math.imul multiplies as 32-bit integers; a plain * goes past 2^53 and drops the low bits, so the noise clumps.
+  let h = (Math.imul(ix, 374761393) + Math.imul(iy, 668265263)) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
   return ((h >>> 0) / 0xffffffff) * 2 - 1;
 }
 

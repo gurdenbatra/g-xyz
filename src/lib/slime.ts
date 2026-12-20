@@ -3,7 +3,7 @@
 // strongest, take a step, and leave some trail of their own. The trail spreads and fades, so a fog of agents
 // gathers into veins that branch, join and move. Food leaves trail too, and the veins hold on to it.
 // Everything is in grid cells.
-export interface Pt { x: number; y: number }
+import type { Pt } from './weave';
 export interface Slime { w: number; h: number; trail: Float32Array; next: Float32Array; x: Float32Array; y: Float32Array; a: Float32Array }
 
 const TAU = Math.PI * 2;
