@@ -42,3 +42,10 @@ export function squiggle(hurry = 1, n = 420): string {
     return `${i ? 'L' : 'M'} ${f(x)} ${f(y)}`;
   }).join(' ');
 }
+
+/** A yin yang's drop in a unit disc: the top half, then an S of two semicircles whose radii always sum to 1.
+ *  `lean` (-1..1) moves the S: one side swells as the other gives way. */
+export function yinD(lean: number): string {
+  const r2 = 0.5 + 0.25 * lean, r1 = 1 - r2, mid = (1 - 2 * r2).toFixed(3);
+  return `M-1 0A1 1 0 0 1 1 0A${r2.toFixed(3)} ${r2.toFixed(3)} 0 0 1 ${mid} 0A${r1.toFixed(3)} ${r1.toFixed(3)} 0 0 0 -1 0Z`;
+}

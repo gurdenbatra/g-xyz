@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { at, drift, squiggle, thread } from './weave';
+import { at, drift, squiggle, thread, yinD } from './weave';
 
 describe('weave', () => {
   const a = { x: 10, y: 10 }, b = { x: 90, y: 50 };
@@ -35,5 +35,14 @@ describe('weave', () => {
     expect(level(me)).toBeLessThan(0.75);
     expect(level(ai)).toBeLessThan(level(me));
     expect(me.at(-1)).toEqual([93, 10]);
+  });
+});
+
+describe('yinD', () => {
+  it('keeps the two radii summing to the disc, so the S always meets both edges', () => {
+    for (const lean of [-1, -0.3, 0, 0.7, 1]) {
+      const [r2, r1] = [...yinD(lean).matchAll(/A([\d.]+) /g)].slice(1).map((m) => +m[1]);
+      expect(r1 + r2).toBeCloseTo(1);
+    }
   });
 });
