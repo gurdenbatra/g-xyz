@@ -2,12 +2,12 @@
 import Base from '../../layouts/Base.astro';
 import { projects } from '../../data/garden';
 import { caseStudies } from '../../data/work';
+import Clip from '../../components/Clip.astro';
 
 export const getStaticPaths = () => caseStudies.map((c) => ({ params: { slug: c.slug }, props: { c } }));
 const { c } = Astro.props;
 const project = projects.find((p) => p.name === c.name);
 if (!project) throw new Error(`work.ts: no project called "${c.name}" in garden.ts`);
-const picture = project.story.find((s) => (c.img ? s.img === c.img : s.img));
 const [liveLabel, liveUrl] = c.live ?? ['Live site', project.project];
 const out = { target: '_blank', 'aria-describedby': 'new-tab', rel: 'noopener noreferrer' };
 ---
@@ -23,19 +23,13 @@ const out = { target: '_blank', 'aria-describedby': 'new-tab', rel: 'noopener no
       <dd><a href={liveUrl} {...out}>{liveLabel}<span aria-hidden="true"> ↗︎</span></a> <a href={c.code} {...out}>Code<span aria-hidden="true"> ↗︎</span></a></dd>
     </dl>
 
-    {c.video ? (
-      <video controls preload="none" playsinline poster={c.video.poster} width="1280" height="720" aria-label={c.video.label}>
-        <source src={c.video.src} type="video/mp4" />
-        <track kind="captions" src={c.video.captions} srclang="en" label="English" default />
-      </video>
-    ) : picture && (
-      <img src={`/stories/${picture.img}`} alt={picture.alt ?? ''} width="720" height="450" fetchpriority="high" />
-    )}
+    <Clip clip={c.clip} first />
 
     {c.parts.map((part) => (
       <section>
         <h2>{part.title}</h2>
         {part.body.map((text) => <p>{text}</p>)}
+        {part.clip && <Clip clip={part.clip} />}
         {part.code && (
           <figure>
             <pre tabindex="0"><code>{part.code.text}</code></pre>
@@ -57,8 +51,6 @@ const out = { target: '_blank', 'aria-describedby': 'new-tab', rel: 'noopener no
   dt { font-family: 'NectoMono', monospace; font-size: var(--text-sm); color: var(--ink-muted); padding-top: 0.35em; }
   dd { margin: 0; }
   dd a + a { margin-left: var(--space-4); }
-  /* The picture is wider than the text on a big screen, so a screenshot stays readable. */
-  img, video { display: block; width: min(45rem, 100vw - 2 * var(--space-6)); max-width: none; height: auto; margin-left: 50%; translate: -50%; border: 1px solid var(--ink-faint); }
   figure { margin: var(--space-4) 0 0; }
   pre { font-family: 'NectoMono', monospace; font-size: 0.8125rem; line-height: 1.55; overflow-x: auto; padding: var(--space-3) var(--space-4); border-left: 2px solid var(--c-moss); }
   figcaption { font-size: 0.875rem; color: var(--ink-muted); margin-top: var(--space-2); }

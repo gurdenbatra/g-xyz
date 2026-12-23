@@ -1,11 +1,12 @@
 // The case studies under /work, one per project. Owner-editable, like garden.ts.
-// `name` must match a project in garden.ts: the live link and the picture come from there.
-// `video` is the screen recording; leave it out until the files are in /public/work.
-// `live` replaces the garden's project link, as [label, url]. `img` names which story picture to show.
+// `name` must match a project in garden.ts: the live link comes from there.
+// A clip is a silent screen recording of the live site: /public/work/<file>.mp4, with <file>.webp as its still.
+// `label` says what the clip shows, for the caption and for screen readers. Recorded 23 December 2026.
+// `live` replaces the garden's project link, as [label, url].
 
-export interface Part { title: string; body: string[]; code?: { text: string; caption: string } }
-export interface Video { src: string; poster: string; captions: string; label: string }
-export interface CaseStudy { slug: string; name: string; summary: string; facts: [string, string][]; code: string; live?: [string, string]; img?: string; video?: Video; parts: Part[] }
+export interface Clip { file: string; label: string }
+export interface Part { title: string; body: string[]; clip?: Clip; code?: { text: string; caption: string } }
+export interface CaseStudy { slug: string; name: string; summary: string; facts: [string, string][]; code: string; live?: [string, string]; clip: Clip; parts: Part[] }
 
 export const caseStudies: CaseStudy[] = [
   {
@@ -19,8 +20,9 @@ export const caseStudies: CaseStudy[] = [
       ['Stack', 'Next.js, React, Tailwind CSS, Sanity, Algolia and Vercel, in JavaScript.'],
     ],
     code: 'https://github.com/Dark-Matter-Labs/circulaw',
+    clip: { file: 'circulaw-register', label: 'The timber construction list on circulaw.nl. Two filters cut 38 instruments to 11, then one is opened.' },
     parts: [
-      { title: 'The problem', body: [
+      { title: 'The problem', clip: { file: 'circulaw-diagram', label: 'The same instruments sorted by level of government. A click on a circle or a title filters the list below.' }, body: [
         'Take a policy officer at a Dutch municipality who wants more timber in new buildings. The powers to ask for it may already exist. They are spread over planning law, procurement rules, land policy, subsidies and tax, and nobody has put them in one place.',
         'CircuLaw collects those powers as instruments. Each one records which level of government can use it, the law and article it rests on, and a rating for how feasible it is and how much it can change. The officer picks a theme, filters by their level of government, and reads what they could do on Monday.',
       ] },
@@ -71,13 +73,13 @@ const response = await fetchImpl(url, {
     ],
     live: ['Live tool', 'https://lbs.treesai.org/'],
     code: 'https://github.com/Dark-Matter-Labs/lbs-interface',
-    img: 'trees-2.webp',
+    clip: { file: 'treesai-map', label: 'The live tool. A click on a cell of Stuttgart shows its risk scores, hazard by hazard.' },
     parts: [
       { title: 'The problem', body: [
         'Take someone at the City of Stuttgart who has to decide where new trees go first. Heat, drought, dirty air and flooding do not fall evenly across a city. Neither do the people least able to cope with them.',
         'The tool splits Stuttgart into a grid. Each cell carries a risk score for drought, heat, air pollution and two kinds of flooding, with who lives there and how many trees it already has. The planner clicks a cell and reads the numbers behind its colour. They can narrow the map to the worst fifth of cells, or to cells with many older residents and few trees.',
       ] },
-      { title: 'An interface decision: presets, not sliders', body: [
+      { title: 'An interface decision: presets, not sliders', clip: { file: 'treesai-filters', label: 'Two filters, each set from a short menu: few trees, and many households in poverty. The map keeps the cells that match.' }, body: [
         'The map has six filters, among them tree population, households in poverty and residents over 65. Each one is a short menu: none, low or high. “High” tree population means more than 100 trees in a cell. “Low” means fewer than 20.',
         'A slider for each number would let a planner ask for “more than 50 trees”. The presets cannot do that. What they give is a question answered in one click. The cost is that the thresholds are fixed in the code, and a planner cannot move them.',
       ] },
@@ -125,6 +127,7 @@ useEffect(() => {
     ],
     live: ['Project page', 'https://dark-matter-labs.github.io/ino-learning-system/'],
     code: 'https://github.com/Dark-Matter-Labs/llm-wiki-template',
+    clip: { file: 'dino-page', label: 'The public project page. Its opening drawing shows personal wikis, a team commons, and what is shared between them. The real wikis are private.' },
     parts: [
       { title: 'The problem', body: [
         'Take a strategist at Dark Matter Labs with no technical background. Their reports sit in folders and their decisions sit in chat. An AI could read all of it and keep notes. But they have no way to check what it wrote, and no reason to trust it unchecked.',
@@ -150,6 +153,11 @@ useEffect(() => {
     return node.get("visibility") in admitted
 
 hidden_slugs = {s for s, n in nodes.items() if not _admitted(s, n, admitted)}` } },
+      { title: 'Nest and the phone app', clip: { file: 'dino-nest', label: 'Nest before sign-in. Its three panels are drawn with sample content, not real data.' }, body: [
+        'A wiki in git is hard to glance at. Nest is a web page where a person sees their wikis in one place: what changed, what their teams are working on, and what to ask Claude next.',
+        'The phone app records a conversation, labels the speakers on the phone, and sends the transcript to a wiki as a change to approve. The audio stays on the phone.',
+        'I designed and built both, pairing with Claude Code. Both are with testers.',
+      ] },
       { title: 'What went wrong', body: [
         'I built the first version as a web app with a database. In July 2026 I started again with plain text files in git, which keep every change with who made it and why, and can move to another model or host.',
         'Visibility controls what is published, not who can read. Anyone who can open a wiki’s repository on GitHub can read its private pages. The guide says so in bold, which is a warning and not a fix.',

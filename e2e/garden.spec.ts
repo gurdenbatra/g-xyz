@@ -76,7 +76,7 @@ test.describe('Garden microscope', () => {
     await expect(page.locator('#story-0')).toBeHidden();
     await expect(dino).toBeFocused();
     if (browserName !== 'webkit') { // Safari's Tab skips buttons and links unless the visitor turns that on
-      for (let i = 0; i < 4; i++) await page.keyboard.press('Tab'); // past Dino's three links
+      for (let i = 0; i < 3; i++) await page.keyboard.press('Tab'); // past Dino's two links
       await expect(page.getByRole('button', { name: 'xCO' })).toHaveAttribute('aria-expanded', 'true'); // the next story plays as it gets focus
       await page.mouse.click(5, 300); // a tap elsewhere puts it away
       await expect(page.locator('#story-1')).toBeHidden();
@@ -299,13 +299,11 @@ test('search engines and AI assistants can find and read the garden', async ({ p
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
 });
 
-test('the fast route: Work is on the first screen, and CircuLaw leads with its case study', async ({ page }) => {
+test('the garden does not link to Work or a case study, and Work reads clean at its own address', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto('/');
-  await expect(page.locator('#depth-1 li', { hasText: 'CircuLaw' }).locator('.links a').first()).toHaveAttribute('href', '/work/circulaw');
-  const work = page.getByRole('link', { name: 'Work', exact: true });
-  await expect(work).toBeInViewport();
-  await work.click();
+  await expect(page.locator('a[href^="/work"]')).toHaveCount(0);
+  await page.goto('/work');
   await expect(page).toHaveURL(/\/work\/?$/);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.getByRole('link', { name: 'CircuLaw case study' }).click();
@@ -314,12 +312,28 @@ test('the fast route: Work is on the first screen, and CircuLaw leads with its c
   expect(await page.evaluate(() => document.documentElement.scrollWidth), 'no sideways scroll on a small phone').toBeLessThanOrEqual(375);
 });
 
+test('the minimal page stands alone: the garden does not link to it, search engines skip it, and it reads clean on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto('/');
+  await expect(page.locator('a[href^="/min"]')).toHaveCount(0);
+  await page.goto('/min');
+  await expect(page.getByRole('heading', { level: 1, name: 'Gurden Batra' })).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+  for (const name of ['CircuLaw', 'Trees as Infrastructure', 'Dino']) await expect(page.getByRole('link', { name: `${name} case study` })).toBeVisible();
+  await expect(page.locator('.clip video')).toHaveCount(3);
+  await expect(page.locator('.meadow'), 'the meadow is drawn').toHaveText(/[|/\\]/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth), 'no sideways scroll on a small phone').toBeLessThanOrEqual(375);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
 for (const [slug, name] of [['treesai', 'Trees as Infrastructure'], ['dino', 'Dino']]) {
   test(`the ${name} case study opens from Work, passes axe and fits a small phone`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto('/work');
     await page.getByRole('link', { name: `${name} case study` }).click();
     await expect(page).toHaveURL(new RegExp(`/work/${slug}/?$`));
+    await expect(page.locator('.clip video[controls]').first(), 'a clip that plays with JavaScript off').toBeVisible();
+    await expect(page.locator('.clip img').first(), 'with a still under it, sharp on a sharp screen').toHaveAttribute('srcset', /-720\.webp 720w, .+\.webp 1440w$/);
     await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), 'no sideways scroll on a small phone').toBeLessThanOrEqual(375);

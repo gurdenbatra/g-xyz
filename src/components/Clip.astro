@@ -1,0 +1,36 @@
+---
+import type { Clip } from '../data/work';
+interface Props { clip: Clip; first?: boolean }
+const { clip, first } = Astro.props;
+const still = `/work/${clip.file}`;
+---
+
+<figure class="clip">
+  <div class="frame">
+    <!-- The still sits under the video, which is see-through until it plays: a poster cannot pick a size for the screen, an image can. -->
+    <img src={`${still}-720.webp`} srcset={`${still}-720.webp 720w, ${still}.webp 1440w`} sizes="(min-width: 48rem) 45rem, calc(100vw - 3rem)" alt="" width="1440" height="900" loading={first ? 'eager' : 'lazy'} fetchpriority={first ? 'high' : undefined} decoding="async" />
+    <video controls muted loop playsinline preload="none" width="1440" height="900" aria-label={clip.label}>
+      <source src={`${still}.mp4`} type="video/mp4" />
+    </video>
+  </div>
+  <figcaption>{clip.label}</figcaption>
+</figure>
+
+<style>
+  .clip { margin: var(--space-6) 0; }
+  /* The clip is wider than the text on a big screen, so a recording stays readable. */
+  .frame { display: grid; width: min(45rem, 100vw - 2 * var(--space-6)); margin-left: 50%; translate: -50%; border: 1px solid var(--ink-faint); }
+  .frame > * { grid-area: 1 / 1; display: block; width: 100%; max-width: none; height: auto; }
+  figcaption { font-size: 0.875rem; color: var(--ink-muted); margin-top: var(--space-2); }
+</style>
+
+<script>
+  // A clip plays while it is on screen, like a GIF. With reduced motion it waits for its play button.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      const v = e.target as HTMLVideoElement;
+      if (e.isIntersecting) v.play().catch(() => {}); else v.pause();
+    }), { threshold: 0.6 });
+    document.querySelectorAll('.clip video').forEach((v) => io.observe(v));
+  }
+</script>

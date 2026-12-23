@@ -1,0 +1,154 @@
+---
+// The same work as the garden, set plainly: one page, no canvas. Not linked from anywhere and kept out of search for now.
+import Base from '../layouts/Base.astro';
+import Clip from '../components/Clip.astro';
+import { intro, projects, origin, archive, contact } from '../data/garden';
+import { caseStudies, type CaseStudy } from '../data/work';
+
+const fact = (c: CaseStudy, label: string) => c.facts.find(([k]) => k === label)?.[1];
+const live = (c: CaseStudy) => c.live ?? (['Live site', projects.find((p) => p.name === c.name)?.project ?? c.code] as [string, string]);
+const out = { target: '_blank', 'aria-describedby': 'new-tab', rel: 'noopener noreferrer' };
+---
+
+<Base title="Gurden Batra" description="Gurden Batra designs software and writes the code that ships it. Three case studies, older work and contact." noindex>
+  <main>
+    <header>
+      <h1>Gurden Batra</h1>
+      <pre class="meadow" aria-hidden="true"></pre>
+      <p class="say">I design software and write the code that ships it.</p>
+      <p class="now">{intro.text.replace(/^.*currently/, 'Currently')} <a href={intro.link.url} {...out}>{intro.link.label}</a>, {origin[0].place}.</p>
+    </header>
+
+    <section aria-labelledby="work">
+      <h2 id="work">Work</h2>
+      <div class="studies">
+        {caseStudies.map((c) => (
+          <article>
+            <div>
+              <h3><a href={`/work/${c.slug}`}>{c.name}</a></h3>
+              <p>{c.summary}</p>
+              <dl>
+                <dt>Role</dt><dd>{fact(c, 'Role')}</dd>
+                <dt>Stack</dt><dd>{fact(c, 'Stack')}</dd>
+              </dl>
+              <p class="links">
+                <a href={`/work/${c.slug}`} aria-label={`${c.name} case study`}>Case study</a>
+                <a href={live(c)[1]} {...out} aria-label={`${c.name}: ${live(c)[0]}`}>{live(c)[0]}<span aria-hidden="true"> ↗︎</span></a>
+                <a href={c.code} {...out} aria-label={`${c.name} code`}>Code<span aria-hidden="true"> ↗︎</span></a>
+              </p>
+            </div>
+            <Clip clip={c.clip} />
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="more">
+      <h2 id="more">More work</h2>
+      <ol role="list" class="rows">
+        {archive.map((a) => (
+          <li>
+            <span class="num">{a.year}</span>
+            <span class="name">{a.url ? <a href={a.url} {...out}>{a.name}</a> : a.name}</span>
+            <span>{a.what}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section aria-labelledby="places">
+      <h2 id="places">Places</h2>
+      <ol role="list" class="rows">
+        {origin.map((o) => (
+          <li>
+            <span class="num">{o.years}</span>
+            <span class="name">{o.place}</span>
+            <span>{o.what}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section aria-labelledby="contact">
+      <h2 id="contact">Contact</h2>
+      <div>
+        <p class="mail"><a href={contact[0].url}>{contact[0].label}</a></p>
+        <p class="links">
+          {contact.slice(1).map((c) => <a href={c.url} {...out}>{c.label}<span aria-hidden="true"> ↗︎</span></a>)}
+          <a href="/">The garden</a>
+        </p>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<style is:global>
+  /* This page only: no paper grain, and Helvetica where the garden sets a serif. */
+  body { background-image: none; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; line-height: 1.45; }
+</style>
+
+<style>
+  main { --pad: var(--space-6); padding: var(--pad); }
+  /* The name runs the width of the page: twelve letters of bold Helvetica set this tight are about 5.9 times their size. */
+  h1 { font-size: min((100vw - 2 * var(--pad)) / 5.9, 20rem); font-weight: 700; line-height: 0.82; letter-spacing: -0.055em; white-space: nowrap; margin-left: -0.05em; padding-top: 14vh; }
+  /* The garden, in characters. Its height is fixed so nothing below moves when it fills. */
+  .meadow { font-family: 'NectoMono', ui-monospace, monospace; font-size: var(--text-sm); line-height: 1.15; height: calc(7 * 1.15em); overflow: hidden; color: var(--ink-muted); border-bottom: 1px solid var(--ink); margin-top: var(--space-2); }
+  /* Winter stubble is three rows tall; the script cuts the empty rows above it. */
+  :global([data-season='winter']) .meadow { height: calc(3 * 1.15em); }
+  .say { font-size: clamp(1.5rem, 3.4vw, 3rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.035em; max-width: 18ch; margin-top: var(--space-8); }
+  .now { color: var(--ink-muted); margin: var(--space-4) 0 var(--space-16); max-width: 34ch; }
+
+  section { border-top: 1px solid var(--ink); padding: var(--space-4) 0 var(--space-16); }
+  h2 { font-family: 'NectoMono', ui-monospace, monospace; font-size: var(--text-sm); font-weight: 400; color: var(--ink-muted); margin-bottom: var(--space-6); }
+  h3 { font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1; letter-spacing: -0.04em; margin-bottom: var(--space-4); }
+  h3 a { text-decoration: none; }
+  h3 a:hover { text-decoration: underline; }
+
+  article + article { border-top: 1px solid var(--ink-faint); margin-top: var(--space-12); padding-top: var(--space-8); }
+  article p { max-width: 44ch; }
+  dl { display: grid; grid-template-columns: 4rem 1fr; gap: var(--space-2) var(--space-4); margin: var(--space-6) 0; max-width: 44ch; font-size: 0.9375rem; }
+  dt, .num { font-family: 'NectoMono', ui-monospace, monospace; font-size: var(--text-sm); color: var(--ink-muted); padding-top: 0.2em; }
+  .links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); }
+  /* The clip fills its column here; on a case study it centres itself in the text. */
+  article :global(.clip) { margin: var(--space-6) 0 0; }
+  article :global(.clip .frame) { width: 100%; margin-left: 0; translate: none; }
+
+  .rows li { display: grid; grid-template-columns: 1fr; gap: 0 var(--space-6); padding: var(--space-3) 0; border-top: 1px solid var(--ink-faint); }
+  .rows li:first-child { border-top: 0; padding-top: 0; }
+  .rows { padding: 0; }
+  .name { font-weight: 700; }
+  .mail { font-size: clamp(1.375rem, 5vw, 4.5rem); font-weight: 700; letter-spacing: -0.045em; line-height: 1; margin-bottom: var(--space-6); }
+
+  @media (min-width: 60rem) {
+    main { --pad: var(--space-10); }
+    section { display: grid; grid-template-columns: 8rem 1fr; column-gap: var(--space-6); }
+    /* The clip keeps its full 45rem while the words have 18rem beside it, so the still it loads is the size it shows. */
+    article { display: grid; grid-template-columns: minmax(18rem, 1fr) minmax(0, 45rem); column-gap: var(--space-6); align-items: start; }
+    article :global(.clip) { margin: 0; }
+    .rows li { grid-template-columns: 2fr 3fr 5fr; }
+  }
+</style>
+
+<script>
+  import { meadow, type Season } from '../lib/meadow';
+
+  const pre = document.querySelector<HTMLPreElement>('.meadow');
+  if (pre) {
+    const season = (document.documentElement.dataset.season ?? 'summer') as Season;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let seen = true;
+    const draw = () => {
+      // one character's width, measured in place: the mono face may still be loading
+      const probe = Object.assign(document.createElement('span'), { textContent: '0'.repeat(40) });
+      pre.replaceChildren(probe);
+      const cols = Math.floor(pre.clientWidth / (probe.getBoundingClientRect().width / 40));
+      pre.textContent = meadow(cols, 7, still ? 0 : performance.now() / 1000, season).split('\n').slice(season === 'winter' ? -3 : 0).join('\n');
+    };
+    draw();
+    document.fonts.ready.then(draw);
+    new ResizeObserver(draw).observe(pre);
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(pre);
+    // eight frames a second reads as wind in type; nothing runs while the meadow is off screen or the tab is hidden
+    if (!still) setInterval(() => { if (seen && !document.hidden) draw(); }, 125);
+  }
+</script>
