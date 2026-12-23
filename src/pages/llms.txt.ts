@@ -1,6 +1,7 @@
 // /llms.txt: the garden in plain text for AI assistants (llmstxt.org), built from the same data as the page.
 import type { APIRoute } from 'astro';
 import { intro, projects, knots, origin, alias, art, contact } from '../data/garden';
+import { caseStudies } from '../data/work';
 
 const md = (url: string) => (url.startsWith('mailto:') ? url.slice(7) : url);
 
@@ -12,6 +13,9 @@ export const GET: APIRoute = () => {
     '',
     '## Fresh work',
     ...projects.map((p) => `- [${p.name}](${p.project}): ${p.what}. Role: ${p.role}. ${p.story.map((s) => s.text).join(' ')}${p.writeup ? ` Write-up: ${p.writeup}` : ''}`),
+    '',
+    '## Case studies',
+    ...caseStudies.map((c) => `- [${c.name} case study](https://gurden.garden/work/${c.slug}): ${c.summary}`),
     '',
     '## How I work',
     ...knots.map((k) => `- ${k.name}:${k.note ? ` ${k.note}` : ''} Skills: ${k.grows.join(', ')}.`),

@@ -76,12 +76,12 @@ test.describe('Garden microscope', () => {
     await expect(page.locator('#story-0')).toBeHidden();
     await expect(dino).toBeFocused();
     if (browserName !== 'webkit') { // Safari's Tab skips buttons and links unless the visitor turns that on
-      for (let i = 0; i < 3; i++) await page.keyboard.press('Tab'); // past Dino's two links
+      for (let i = 0; i < 4; i++) await page.keyboard.press('Tab'); // past Dino's three links
       await expect(page.getByRole('button', { name: 'xCO' })).toHaveAttribute('aria-expanded', 'true'); // the next story plays as it gets focus
       await page.mouse.click(5, 300); // a tap elsewhere puts it away
       await expect(page.locator('#story-1')).toBeHidden();
     }
-    await expect(page.locator('#depth-1 .role')).toHaveText(['strategic owner, coder, designer', 'tech and comms lead', 'tech and strategic lead', 'tech lead', 'tech and comms']);
+    await expect(page.locator('#depth-1 .role')).toHaveText(['strategic owner, coder, designer', 'tech and comms lead', 'tech and strategic lead', 'tech lead, now maintainer', 'tech and comms']);
     // relations are drawn on the vine, not written: a shoot with a bud, a twined strand, roots
     for (const part of ['.vine-shoot', '.vine-bud', '.vine-twine', '.vine-root']) expect(await page.locator(part).count(), part).toBeGreaterThan(0);
     await expect(page.getByText(/grows out of|same seasons|ground it all/)).toHaveCount(0);
@@ -108,11 +108,11 @@ test.describe('Garden microscope', () => {
     await page.reload();
     await depth(page, 3);
     await page.getByText('Say hello').click();
-    const email = page.getByRole('link', { name: /gurden@darkmatterlabs\.org/ });
+    const email = page.getByRole('link', { name: /gurden\.batra@gmail\.com/ });
     await expect(email).toHaveAttribute('href', /^mailto:/); // still a real link if the clipboard is refused
     await email.click();
     await expect(page.getByRole('status')).toHaveText('Copied to clipboard');
-    expect(await page.evaluate(() => (window as any).copiedText)).toBe('gurden@darkmatterlabs.org');
+    expect(await page.evaluate(() => (window as any).copiedText)).toBe('gurden.batra@gmail.com');
   });
 
   test('mycelium: tapping a knot shows its note; strata: each city opens a story', async ({ page }) => {
@@ -297,4 +297,44 @@ test('search engines and AI assistants can find and read the garden', async ({ p
   expect(person).toMatchObject({ '@type': 'Person', name: 'Gurden Batra', jobTitle: 'Civic Tech Lead' });
   await page.goto('/archive');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+});
+
+test('the fast route: Work is on the first screen, and CircuLaw leads with its case study', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto('/');
+  await expect(page.locator('#depth-1 li', { hasText: 'CircuLaw' }).locator('.links a').first()).toHaveAttribute('href', '/work/circulaw');
+  const work = page.getByRole('link', { name: 'Work', exact: true });
+  await expect(work).toBeInViewport();
+  await work.click();
+  await expect(page).toHaveURL(/\/work\/?$/);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.getByRole('link', { name: 'CircuLaw case study' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'CircuLaw' })).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth), 'no sideways scroll on a small phone').toBeLessThanOrEqual(375);
+});
+
+for (const [slug, name] of [['treesai', 'Trees as Infrastructure'], ['dino', 'Dino']]) {
+  test(`the ${name} case study opens from Work, passes axe and fits a small phone`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto('/work');
+    await page.getByRole('link', { name: `${name} case study` }).click();
+    await expect(page).toHaveURL(new RegExp(`/work/${slug}/?$`));
+    await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), 'no sideways scroll on a small phone').toBeLessThanOrEqual(375);
+  });
+}
+
+test('between depths the zoom pill is solid, so words zooming past do not show through it', async ({ page }) => {
+  await page.goto('/');
+  const hud = page.locator('.hud');
+  const paint = () => hud.evaluate((el) => getComputedStyle(el).backgroundColor);
+  await expect(hud).not.toHaveClass(/is-racking/);
+  const seeThrough = await paint();
+  await depth(page, 0.5); // halfway from the garden to Fresh work
+  await expect(hud).toHaveClass(/is-racking/);
+  expect(await paint()).not.toBe(seeThrough);
+  await depth(page, 1);
+  await expect(hud).not.toHaveClass(/is-racking/);
 });

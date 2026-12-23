@@ -9,6 +9,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 <!doctype html>
 <html lang="en" data-daytime="day" data-season="summer">
   <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline>
       // Before first paint: the visitor's own time of day and season set the light.
       (function () {
@@ -25,8 +27,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         el.setAttribute('data-season', ['winter', 'spring', 'summer', 'autumn'][Math.floor(((m + 1) % 12) / 3)]);
       })();
     </script>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#E2EADD" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0D0F10" media="(prefers-color-scheme: dark)" />
     <meta name="description" content={description} />

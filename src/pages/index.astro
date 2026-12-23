@@ -1,10 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
+import { caseStudies } from '../data/work';
 import { intro, projects, knots, threads, origin, alias, art, contact, depths } from '../data/garden';
 import { thread, pathD, squiggle, yinD } from '../lib/weave';
 
 // The vine in "what's growing": it weaves down the screen and each project
 // sits in one of its bends. Coordinates are % of the list box.
+const study = (name: string) => { const c = caseStudies.find((s) => s.name === name); return c && `/work/${c.slug}`; };
 const step = 100 / projects.length;
 const bend = (i: number) => ({ x: i % 2 ? 16 : 84, y: (i + 0.5) * step });
 const at = (name?: string) => projects.findIndex((p) => p.name === name);
@@ -86,6 +88,7 @@ const person = {
         <div class="plate plate--hero">
           <h1 id="h-0" tabindex="-1" aria-label="Gurden’s Garden">{['Gurden’s', 'Garden'].map((word, i) => (<>{i > 0 && <br />}{[...word].map((ch, k) => <span class="l" style={`--i:${i * 8 + k}`} aria-hidden="true">{ch}</span>)}</>))}</h1>
           <p class="intro">{intro.text} <a href={intro.link.url} target="_blank" aria-describedby="new-tab" rel="noopener noreferrer">{intro.link.label}</a>.</p>
+          <p class="go"><a href="/work">Work<span aria-hidden="true"> →︎</span></a></p>
           <p class="hint">Scroll to look closer <span aria-hidden="true">↓︎</span></p>
           <p class="weather" data-weather></p>
         </div>
@@ -116,9 +119,12 @@ const person = {
                       ))}
                     </div>
                     <span class="beats" aria-hidden="true">{p.story.map((_, k) => <i class:list={{ 'is-on': k === 0 }}></i>)}</span>
-                    <a class="tale-go" href={p.project} target="_blank" aria-describedby="new-tab" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">project<span> ↗︎</span></a>
+                    {study(p.name)
+                      ? <a class="tale-go" href={study(p.name)} tabindex="-1" aria-hidden="true">case study<span> →︎</span></a>
+                      : <a class="tale-go" href={p.project} target="_blank" aria-describedby="new-tab" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">project<span> ↗︎</span></a>}
                   </div>
                   <span class="links">
+                    {study(p.name) && <a href={study(p.name)} aria-label={`${p.name} case study`}>case study</a>}
                     <a href={p.project} target="_blank" aria-describedby="new-tab" rel="noopener noreferrer" aria-label={`${p.name} project`}>project<span aria-hidden="true"> ↗︎</span></a>
                     {p.writeup && <a href={p.writeup} target="_blank" aria-describedby="new-tab" rel="noopener noreferrer" aria-label={`${p.name} write-up`}>write-up<span aria-hidden="true"> ↗︎</span></a>}
                   </span>
@@ -258,6 +264,8 @@ const person = {
   h2 { font-family: 'MaziusDisplay', serif; font-weight: 700; font-size: clamp(1.9rem, 8.5vw, 3rem); line-height: 1; margin: 0 0 var(--space-3); }
   .intro { font-size: var(--text-md); line-height: 1.45; max-width: 25rem; margin: 0 auto var(--space-3); }
   .intro a { white-space: nowrap; } /* the employer's name stays in one piece */
+  .go { font-size: var(--text-md); font-weight: 700; margin: 0 0 var(--space-3); } /* the fast route: no scrolling needed */
+  .go a { display: inline-block; padding: var(--space-1) var(--space-2); }
   .weather, .hint { font-size: var(--text-sm); color: var(--ink); margin: 0; } /* small text over drawings: full ink, never muted grey */
   /* The title is planted too: each letter bends when brushed, colour slipping off-register. */
   .l { display: inline-block; transition: translate var(--duration-slow) var(--spring), rotate var(--duration-slow) var(--spring), color var(--duration-slow) var(--easing), text-shadow var(--duration-slow) var(--easing); }
@@ -267,6 +275,7 @@ const person = {
   @media (prefers-reduced-motion: no-preference) {
     :global(html.opening) .l { animation: wave 620ms var(--easing) calc(var(--i) * 32ms + 200ms) both; }
     :global(html.opening) .intro { animation: rise var(--duration-slow) var(--easing) 520ms both; }
+    :global(html.opening) .go { animation: rise var(--duration-slow) var(--easing) 600ms both; }
     :global(html.opening) .hint { animation: rise var(--duration-slow) var(--easing) 680ms both; }
     :global(html.opening) :is(.hud, .rail, .hello) { animation: appear var(--duration-slow) var(--easing) 760ms both; }
   }
@@ -551,7 +560,7 @@ const person = {
      viewport (lvh) and everything is laid out in the smallest (svh), so nothing moves when it does: more soil shows. */
   :global(html.zoom) .stage { position: sticky; top: 0; height: 100lvh; overflow: hidden; }
   :global(html.zoom) :is(.lens, .scene) { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
-  :global(html.zoom) .layer { position: absolute; inset: 0 0 auto; height: 100svh; min-height: 0; border: 0; padding: var(--space-12) var(--space-10) var(--space-16) var(--space-6); will-change: transform, opacity; }
+  :global(html.zoom) .layer { position: absolute; inset: 0 0 auto; height: 100svh; min-height: 0; border: 0; padding: var(--space-16) var(--space-10) var(--space-16) var(--space-6); will-change: transform, opacity; } /* the top clears the zoom pill */
   :global(html.zoom) .layer + .layer { opacity: 0; } /* until the first frame runs, only the garden shows */
   /* Words sit on drawn things: a paper halo keeps them readable, like labels on a map. */
   :global(html.zoom) .plate { text-shadow: 0 0 2px var(--ground), 0 0 5px var(--ground), 0 0 9px var(--ground); }
@@ -588,6 +597,7 @@ const person = {
     padding: 0.2rem 0.2rem 0.2rem var(--space-3); border: 1.5px solid var(--ink); border-radius: 1.4em 1.1em 1.5em 1em;
     background: color-mix(in srgb, var(--ground) 55%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   }
+  :global(html.zoom) .hud:global(.is-racking) { background: var(--ground); }
   .read { display: flex; align-items: baseline; gap: 0.4rem; }
   .read .loupe { align-self: center; }
   /* Pause: everything that moves on its own stands still; zooming still works. */
@@ -878,6 +888,7 @@ const person = {
       mood.grow = 1 - (1 - g) ** 3;
       const moved = p !== shownP;
       shownP = p;
+      if (moved) mag.closest('.hud')!.classList.toggle('is-racking', p % 1 !== 0); // between depths the pill goes solid, so words zooming past do not show through it
 
       dark += ((mood.night ? 1 : 0) - dark) * (1 - Math.exp(-dt * 7));
       lens?.(t, p, dark, ...skyAt(w, h, mood));

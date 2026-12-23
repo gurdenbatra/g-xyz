@@ -2,7 +2,10 @@
   "ci": {
     "collect": {
       "url": [
-        "http://localhost:4321/"
+        "http://localhost:4321/",
+        "http://localhost:4321/work/circulaw",
+        "http://localhost:4321/work/treesai",
+        "http://localhost:4321/work/dino"
       ],
       "startServerCommand": "pnpm preview --host 127.0.0.1 --port 4321",
       "startServerReadyPattern": "Local",

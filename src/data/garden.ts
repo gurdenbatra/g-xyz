@@ -32,11 +32,11 @@ export const projects: Project[] = [
       { text: 'Trees as Infrastructure values urban nature like roads and pipes, with maps and impact models that show what a tree is worth.', img: 'trees-2.webp', alt: 'A TreesAI map of Stuttgart scoring each block for heat risk, beside the data behind the score.' },
       { text: 'I lead its tech and strategy: product, service design and the map-based tools.' },
     ], project: 'https://treesasinfrastructure.com/', writeup: 'https://provocations.darkmatterlabs.org/trees-as-infrastructure-1dd94e1cfedf', twin: 'CircuLaw' },
-  { name: 'CircuLaw', what: 'legal registry to unlock circular economy', role: 'tech lead',
+  { name: 'CircuLaw', what: 'legal registry to unlock circular economy', role: 'tech lead, now maintainer',
     story: [
       { text: 'A circular economy needs rules. Most local governments cannot see which laws they could already use.' },
       { text: 'CircuLaw is an open registry of legal instruments for Dutch governments, across five product chains from construction to plastics.', img: 'circulaw-1.webp', alt: 'A CircuLaw page listing 38 legal instruments for building with timber, with filters by level of government.' },
-      { text: 'I helped start it, coded and launched the open-source app, and lead its tech.', img: 'circulaw-2.webp', alt: 'A CircuLaw diagram: the policy cycle drawn as rings, with one phase explained.' },
+      { text: 'I helped start it, coded and launched the open-source app, and led its tech to 2025. I still maintain it.', img: 'circulaw-2.webp', alt: 'A CircuLaw diagram: the policy cycle drawn as rings, with one phase explained.' },
     ], project: 'https://www.circulaw.nl/', writeup: 'https://provocations.darkmatterlabs.org/circulaw-using-existing-laws-and-regulations-to-accelerate-the-transition-to-a-circular-economy-de4a9ef25bc2' },
   { name: 'Medulla', what: 'community and space in Berlin', role: 'tech and comms',
     story: [
@@ -70,8 +70,8 @@ export interface Stratum { place: string; years: string; what: string; story: st
 export const origin: Stratum[] = [
   { place: 'Berlin', years: '2023 to now', what: 'Dark Matter Labs, Medulla, nextLearning', story: 'Leading civic tech for the climate transition: trees, risk and LLMs. Opening up Dark Matter Labs’ work to wider audiences, and keeping the Medulla space thriving with nextLearning.' },
   { place: 'Helsinki', years: '2015 to 2023', what: 'Aalto University, Fjord, Dark Matter Labs', story: 'New Media Design at Aalto and a Nordic sense of design made me the designer I am today. Fjord showed me how big industries work and go through digital transformation. Then I found Dark Matter Labs, and joined as it moved from being a think tank to prototyping, bringing ideas to life.' },
-  { place: 'San Francisco', years: '2013 to 2015', what: 'Redfin, Microsoft', story: 'It started with an internship in the Microsoft PowerPoint team, then my first full-time job, at a startup that let me learn at every stage of the product. San Francisco also opened the door to so many events and people.' },
-  { place: 'Atlanta', years: '2009 to 2013', what: 'Georgia Tech', story: 'A holistic bachelor’s education, and learning deeply how a computer actually works.' },
+  { place: 'San Francisco', years: '2013 to 2015', what: 'Redfin', story: 'My first full-time job, at a startup that let me learn at every stage of the product. San Francisco also opened the door to so many events and people.' },
+  { place: 'Atlanta', years: '2009 to 2013', what: 'Georgia Tech', story: 'A broad bachelor’s education, and learning deeply how a computer actually works. In the summer of 2012 I interned on the Microsoft PowerPoint team in Mountain View.' },
   { place: 'Delhi', years: 'where it starts', what: 'Born and raised', story: 'Where everything began: I broke my first computer, learned to fix it, and wrote my first program in C++.' },
 ];
 
@@ -116,7 +116,7 @@ export const art: { kind: string; items: Spore[] }[] = [
 ];
 
 export const contact = [
-  { label: 'gurden@darkmatterlabs.org', url: 'mailto:gurden@darkmatterlabs.org' },
+  { label: 'gurden.batra@gmail.com', url: 'mailto:gurden.batra@gmail.com' },
   { label: 'LinkedIn', url: 'https://www.linkedin.com/in/gurden-batra/' },
   { label: 'GitHub', url: 'https://github.com/gurdenbatra' },
 ];

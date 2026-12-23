@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+import { projects } from '../../data/garden';
+import { caseStudies } from '../../data/work';
+
+const study = (name: string) => caseStudies.find((c) => c.name === name)?.slug;
+const out = { target: '_blank', 'aria-describedby': 'new-tab', rel: 'noopener noreferrer' };
+---
+
+<Base title="Work · Gurden’s Garden" description="Current projects by Gurden Batra: what each one is, his part in it, and where to read more.">
+  <main>
+    <p><a href="/">Back to the garden</a></p>
+    <h1>Work</h1>
+    <ol role="list">
+      {projects.map((p) => (
+        <li>
+          <h2>{study(p.name) ? <a href={`/work/${study(p.name)}`}>{p.name}</a> : p.name}</h2>
+          <p>{p.what}</p>
+          <p class="role">{p.role}</p>
+          <p class="links">
+            {study(p.name) && <a href={`/work/${study(p.name)}`} aria-label={`${p.name} case study`}>case study</a>}
+            <a href={p.project} {...out} aria-label={`${p.name} project`}>project<span aria-hidden="true"> ↗︎</span></a>
+            {p.writeup && <a href={p.writeup} {...out} aria-label={`${p.name} write-up`}>write-up<span aria-hidden="true"> ↗︎</span></a>}
+          </p>
+        </li>
+      ))}
+    </ol>
+  </main>
+</Base>
+
+<style>
+  main { max-width: 36rem; margin: 0 auto; padding: var(--space-12) var(--space-6) var(--space-24); line-height: 1.5; }
+  h1 { font-family: 'MaziusDisplay', serif; font-weight: 700; font-size: clamp(2.2rem, 9vw, 3.5rem); line-height: 1; margin: var(--space-8) 0 var(--space-6); }
+  ol { list-style: none; margin: 0; padding: 0; }
+  li { padding: var(--space-4) 0; border-top: 1px dashed var(--ink-faint); }
+  h2 { font-family: 'MaziusDisplay', serif; font-weight: 700; font-size: var(--text-lg); line-height: 1.15; margin: 0 0 var(--space-1); }
+  li p { margin: 0; }
+  .role { color: var(--ink-muted); }
+  .links { display: flex; gap: var(--space-4); margin-top: var(--space-1); }
+  .links a { font-size: 0.875rem; padding: var(--space-2) 0; min-height: 24px; }
+</style>
