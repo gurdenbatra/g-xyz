@@ -2,9 +2,12 @@
 // `name` must match a project in garden.ts: the live link comes from there.
 // A clip is a silent screen recording of the live site: /public/work/<file>.mp4, with <file>.webp as its still.
 // `label` says what the clip shows, for the caption and for screen readers. Recorded 23 December 2026.
+// `tall` marks a phone recording: 720 by 1566, with <file>-360.webp as its small still.
 // `live` replaces the garden's project link, as [label, url].
 
-export interface Clip { file: string; label: string }
+import { archive } from './garden';
+
+export interface Clip { file: string; label: string; tall?: boolean }
 export interface Part { title: string; body: string[]; clip?: Clip; code?: { text: string; caption: string } }
 export interface CaseStudy { slug: string; name: string; summary: string; facts: [string, string][]; code: string; live?: [string, string]; clip: Clip; parts: Part[] }
 
@@ -35,18 +38,7 @@ export const caseStudies: CaseStudy[] = [
         'The instrument list on a theme page was built in the browser by Algolia’s search widget. The HTML that left the server held no instruments, so anything that does not run JavaScript, such as some crawlers and AI assistants, saw an empty page.',
         'I could leave it, build every list at deploy time, or run the first search on the server for each request. Editors change instruments in the CMS at any hour and a webhook updates the search index, so a list built at deploy time would go stale. I chose the server.',
         'That moves one search per page view from the browser to the server, and the page can no longer be prerendered. A 60-second cache takes most of that back. On my machine the first request took about 0.3 seconds and repeats about 15 milliseconds.',
-      ], code: {
-        caption: 'From lib/algolia-cached-requester.js. The server’s search client sends its requests through fetch, so Next.js can cache them.',
-        text: `export const ALGOLIA_CACHE_SECONDS = 60;
-
-const response = await fetchImpl(url, {
-  method,
-  headers,
-  body: data,
-  signal: controller.signal,
-  next: { revalidate, tags: [ALGOLIA_CACHE_TAG] },
-});`,
-      } },
+      ] },
       { title: 'What went wrong', body: [
         'That empty HTML was live for more than three years. Several other pages filled in their content in the browser too, and I only fixed them in September 2026. The same pass found a bug in the news archive: it skipped one item and dropped everything after the thirtieth.',
         'The code is still plain JavaScript, about 300 files with no type checking.',
@@ -64,11 +56,11 @@ const response = await fetchImpl(url, {
   {
     slug: 'treesai',
     name: 'Trees as Infrastructure',
-    summary: 'Map tools that show a city where its trees do the most good. I have led the project’s tech since 2021. This page is about one tool: the climate risk map I built for Stuttgart.',
+    summary: 'Map tools that show a city where its trees do the most good. I have led the project’s tech since 2021. This page goes deep on one tool, the climate risk map I built for Stuttgart, and then shows the others.',
     facts: [
-      ['Role', 'Tech and strategy lead since January 2021. I am this tool’s only developer.'],
+      ['Role', 'Tech and strategy lead since January 2021. I am the risk map’s only developer.'],
       ['Team', 'Led by Dark Matter Labs. Funded by the Stuttgart Climate Innovation Fund and The Nature Conservancy.'],
-      ['Dates', 'The project: 2021 to now. This tool: March 2024 to now.'],
+      ['Dates', 'The project: 2021 to now. The risk map: March 2024 to now.'],
       ['Stack', 'React, Vite, Mapbox GL, Tailwind CSS and Nivo charts, in JavaScript.'],
     ],
     live: ['Live tool', 'https://lbs.treesai.org/'],
@@ -87,26 +79,18 @@ const response = await fetchImpl(url, {
         'A planner switches between hazards many times in one sitting. In the first version every switch threw the map away and built a new one. The data layers were added again and the view jumped back to the whole city.',
         'In June 2024 I changed it to create the map once and give each setting its own small effect that changes one property. A hazard switch now repaints the grid and leaves the rest alone. The other route is a React wrapper that hides the map behind components. I used one, react-map-gl, on the Berlin dashboard later that year.',
         'The tradeoff: with one long-lived map, every effect has to wait until the map style has loaded, and switching the background to satellite wipes the layers. The satellite switch was off for four days after this change.',
-      ], code: { caption: 'src/components/Map.jsx today. The pattern dates from June 2024.', text: `useEffect(() => {
-  if (!styleReady) return;
-  mapRef.current.setPaintProperty(RISK_LAYER, "fill-color", fillColor(risk));
-}, [styleReady, risk]);
-
-useEffect(() => {
-  if (!styleReady) return;
-  mapRef.current.setFilter(
-    RISK_LAYER,
-    buildRiskFilter({ risk, onlyCritical, filters }),
-  );
-}, [styleReady, risk, onlyCritical, filters]);` } },
+      ] },
+      { title: 'The other tools', clip: { file: 'treesai-berlin', label: 'The tree valuation dashboard for Mierendorff Island in Berlin. It compares four canopy scenarios in a table, a chart and a map.' }, body: [
+        'The risk map is one of several tools. The Berlin dashboard values the street trees along a planned tram line on Mierendorff Island and compares four canopy scenarios over ten years. I built it from November 2024. Local advocacy groups use it to argue for cutting fewer trees. The valuation behind it is the team’s work, commissioned by The Nature Conservancy in Europe.',
+        'I built the project website too, and most of the code of the registry where cities list their nature projects. A first prototype of a tree benefits calculator, built for the Federation of Canadian Municipalities, is public. Its benefit numbers are simplified, and the prototype says so.',
+      ] },
       { title: 'What went wrong', body: [
         'For the first three months each filter replaced the last one, so two filters never worked together. In October 2024 I rebuilt them as one expression made from all six.',
         'The info panel had grown to 2,295 lines in one component, with each hazard pasted from the last. It is now 161 lines that read from one config file.',
       ] },
       { title: 'What I can show', body: [
         'The tool is live in German and English, and its code is public. The City of Stuttgart used it when setting its planting priorities. I presented it at MozFest House Amsterdam in 2024.',
-        'Two sister tools came from the same work. A dashboard for Mierendorff Island in Berlin compares four canopy scenarios, and local advocacy groups use it to argue for cutting fewer trees. A first prototype of a tree benefits calculator was built for the Federation of Canadian Municipalities.',
-        'What I cannot show is how many people use the map, or a tree that was planted because of it.',
+        'What I cannot show is how many people use either tool, or a tree that was planted or kept because of one.',
       ] },
       { title: 'Credits', body: [
         'Trees as Infrastructure is a Dark Matter Labs project. The risk scores follow the IVAVIA method for vulnerability assessment. The project’s impact modelling uses GUS, an open model by Lucid Minds.',
@@ -153,10 +137,12 @@ useEffect(() => {
     return node.get("visibility") in admitted
 
 hidden_slugs = {s for s, n in nodes.items() if not _admitted(s, n, admitted)}` } },
-      { title: 'Nest and the phone app', clip: { file: 'dino-nest', label: 'Nest before sign-in. Its three panels are drawn with sample content, not real data.' }, body: [
+      { title: 'Nest', clip: { file: 'dino-nest-home', label: 'Nest in its demo mode. The person, the repair café and every page are invented, so no real wiki is shown.' }, body: [
         'A wiki in git is hard to glance at. Nest is a web page where a person sees their wikis in one place: what changed, what their teams are working on, and what to ask Claude next.',
+      ] },
+      { title: 'The phone app', clip: { file: 'dino-phone', tall: true, label: 'The phone app in its demo mode, in the iOS simulator. The conversation and both speakers are invented.' }, body: [
         'The phone app records a conversation, labels the speakers on the phone, and sends the transcript to a wiki as a change to approve. The audio stays on the phone.',
-        'I designed and built both, pairing with Claude Code. Both are with testers.',
+        'I designed and built Nest and the app, pairing with Claude Code. Both are with testers.',
       ] },
       { title: 'What went wrong', body: [
         'I built the first version as a web app with a database. In July 2026 I started again with plain text files in git, which keep every change with who made it and why, and can move to another model or host.',
@@ -175,4 +161,18 @@ hidden_slugs = {s for s, n in nodes.items() if not _admitted(s, n, admitted)}` }
       ] },
     ],
   },
+];
+
+// Work with no case study yet, for /work and /min. `part` is what I did; each line rests on the repository's history or a public page.
+export interface Short { name: string; what: string; part: string; url: string }
+const told = (name: string) => {
+  const a = archive.find((x) => x.name === name);
+  if (!a?.url) throw new Error(`work.ts: "${name}" is not in the archive in garden.ts, or has no link`);
+  return { name, what: a.what, url: a.url };
+};
+export const more: Short[] = [
+  { ...told('Many-to-Many'), part: 'I am its only developer, since May 2025.' },
+  { ...told('RiskSense'), part: 'I wrote most of its code, in TypeScript with D3.' },
+  { ...told('Dark Matter Labs website'), part: 'I built the 3D matrix and its scroll animation by hand in 2024, with CSS transforms and no 3D library.' },
+  { name: 'xCO style guide', url: 'https://xco-style-guide.vercel.app', what: 'A living style guide for xCO: the rules for its decks, diagrams, images and tone of voice, with the instruments that make them.', part: 'I designed and built it. One outside organisation has built its site on it.' },
 ];

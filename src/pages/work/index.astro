@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { projects } from '../../data/garden';
-import { caseStudies } from '../../data/work';
+import { caseStudies, more } from '../../data/work';
 
 const study = (name: string) => caseStudies.find((c) => c.name === name)?.slug;
 const out = { target: '_blank', 'aria-describedby': 'new-tab', rel: 'noopener noreferrer' };
@@ -25,6 +25,16 @@ const out = { target: '_blank', 'aria-describedby': 'new-tab', rel: 'noopener no
         </li>
       ))}
     </ol>
+    <h2 class="more">More work</h2>
+    <ol role="list">
+      {more.map((m) => (
+        <li>
+          <h3><a href={m.url} {...out}>{m.name}<span aria-hidden="true"> ↗︎</span></a></h3>
+          <p>{m.what}</p>
+          <p class="role">{m.part}</p>
+        </li>
+      ))}
+    </ol>
   </main>
 </Base>
 
@@ -33,7 +43,8 @@ const out = { target: '_blank', 'aria-describedby': 'new-tab', rel: 'noopener no
   h1 { font-family: 'MaziusDisplay', serif; font-weight: 700; font-size: clamp(2.2rem, 9vw, 3.5rem); line-height: 1; margin: var(--space-8) 0 var(--space-6); }
   ol { list-style: none; margin: 0; padding: 0; }
   li { padding: var(--space-4) 0; border-top: 1px dashed var(--ink-faint); }
-  h2 { font-family: 'MaziusDisplay', serif; font-weight: 700; font-size: var(--text-lg); line-height: 1.15; margin: 0 0 var(--space-1); }
+  h2, h3 { font-family: 'MaziusDisplay', serif; font-weight: 700; font-size: var(--text-lg); line-height: 1.15; margin: 0 0 var(--space-1); }
+  h2.more { margin: var(--space-12) 0 var(--space-4); }
   li p { margin: 0; }
   .role { color: var(--ink-muted); }
   .links { display: flex; gap: var(--space-4); margin-top: var(--space-1); }

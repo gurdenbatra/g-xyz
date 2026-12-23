@@ -3,13 +3,15 @@ import type { Clip } from '../data/work';
 interface Props { clip: Clip; first?: boolean }
 const { clip, first } = Astro.props;
 const still = `/work/${clip.file}`;
+// A phone recording is shown at a phone's width, so its words stay readable.
+const [w, h, small] = clip.tall ? [720, 1566, 360] : [1440, 900, 720];
 ---
 
 <figure class="clip">
-  <div class="frame">
+  <div class:list={['frame', { tall: clip.tall }]}>
     <!-- The still sits under the video, which is see-through until it plays: a poster cannot pick a size for the screen, an image can. -->
-    <img src={`${still}-720.webp`} srcset={`${still}-720.webp 720w, ${still}.webp 1440w`} sizes="(min-width: 48rem) 45rem, calc(100vw - 3rem)" alt="" width="1440" height="900" loading={first ? 'eager' : 'lazy'} fetchpriority={first ? 'high' : undefined} decoding="async" />
-    <video controls muted loop playsinline preload="none" width="1440" height="900" aria-label={clip.label}>
+    <img src={`${still}-${small}.webp`} srcset={`${still}-${small}.webp ${small}w, ${still}.webp ${w}w`} sizes={clip.tall ? '20rem' : '(min-width: 48rem) 45rem, calc(100vw - 3rem)'} alt="" width={w} height={h} loading={first ? 'eager' : 'lazy'} fetchpriority={first ? 'high' : undefined} decoding="async" />
+    <video controls muted loop playsinline preload="none" width={w} height={h} aria-label={clip.label}>
       <source src={`${still}.mp4`} type="video/mp4" />
     </video>
   </div>
@@ -20,6 +22,7 @@ const still = `/work/${clip.file}`;
   .clip { margin: var(--space-6) 0; }
   /* The clip is wider than the text on a big screen, so a recording stays readable. */
   .frame { display: grid; width: min(45rem, 100vw - 2 * var(--space-6)); margin-left: 50%; translate: -50%; border: 1px solid var(--ink-faint); }
+  .frame.tall { width: min(20rem, 100%); margin-left: 0; translate: none; }
   .frame > * { grid-area: 1 / 1; display: block; width: 100%; max-width: none; height: auto; }
   figcaption { font-size: 0.875rem; color: var(--ink-muted); margin-top: var(--space-2); }
 </style>

@@ -81,7 +81,7 @@ test.describe('Garden microscope', () => {
       await page.mouse.click(5, 300); // a tap elsewhere puts it away
       await expect(page.locator('#story-1')).toBeHidden();
     }
-    await expect(page.locator('#depth-1 .role')).toHaveText(['strategic owner, coder, designer', 'tech and comms lead', 'tech and strategic lead', 'tech lead, now maintainer', 'tech and comms']);
+    await expect(page.locator('#depth-1 .role')).toHaveText(['strategic owner, coder, designer', 'tech, brand and story lead', 'tech and strategic lead', 'tech lead, now maintainer', 'tech and comms']);
     // relations are drawn on the vine, not written: a shoot with a bud, a twined strand, roots
     for (const part of ['.vine-shoot', '.vine-bud', '.vine-twine', '.vine-root']) expect(await page.locator(part).count(), part).toBeGreaterThan(0);
     await expect(page.getByText(/grows out of|same seasons|ground it all/)).toHaveCount(0);
@@ -306,6 +306,7 @@ test('the garden does not link to Work or a case study, and Work reads clean at 
   await page.goto('/work');
   await expect(page).toHaveURL(/\/work\/?$/);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await expect(page.getByRole('heading', { level: 3 }), 'work with no case study yet').toHaveText([/Many-to-Many/, /RiskSense/, /Dark Matter Labs website/, /xCO/]);
   await page.getByRole('link', { name: 'CircuLaw case study' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'CircuLaw' })).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -320,8 +321,9 @@ test('the minimal page stands alone: the garden does not link to it, search engi
   await expect(page.getByRole('heading', { level: 1, name: 'Gurden Batra' })).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
   for (const name of ['CircuLaw', 'Trees as Infrastructure', 'Dino']) await expect(page.getByRole('link', { name: `${name} case study` })).toBeVisible();
-  await expect(page.locator('.clip video')).toHaveCount(3);
-  await expect(page.locator('.meadow'), 'the meadow is drawn').toHaveText(/[|/\\]/);
+  await expect(page.getByRole('link', { name: /Many-to-Many/ }), 'work with no case study opens where it lives').toHaveAttribute('href', 'https://manytomany.systems/');
+  await expect(page.locator('video'), 'no clips here: they are on the case studies').toHaveCount(0);
+  await expect(page.locator('.field pre').last(), 'the meadow is drawn').toHaveText(/[|/\\]/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth), 'no sideways scroll on a small phone').toBeLessThanOrEqual(375);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });

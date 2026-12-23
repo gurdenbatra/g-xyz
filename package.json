@@ -15,6 +15,8 @@
     "lhci": "pnpm build && lhci autorun"
   },
   "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource/departure-mono": "^5.2.2",
     "astro": "^5.0.0"
   },
   "devDependencies": {

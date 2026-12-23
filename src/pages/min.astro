@@ -1,154 +1,175 @@
 ---
-// The same work as the garden, set plainly: one page, no canvas. Not linked from anywhere and kept out of search for now.
+// The garden after dark, in type: one dark page with a meadow drawn in characters. Not linked from anywhere and kept out of search for now.
+import '@fontsource-variable/bricolage-grotesque/opsz.css';
+import '@fontsource/departure-mono/latin-400.css';
 import Base from '../layouts/Base.astro';
-import Clip from '../components/Clip.astro';
-import { intro, projects, origin, archive, contact } from '../data/garden';
-import { caseStudies, type CaseStudy } from '../data/work';
+import { projects, origin, contact } from '../data/garden';
+import { caseStudies, more } from '../data/work';
 
-const fact = (c: CaseStudy, label: string) => c.facts.find(([k]) => k === label)?.[1];
-const live = (c: CaseStudy) => c.live ?? (['Live site', projects.find((p) => p.name === c.name)?.project ?? c.code] as [string, string]);
+const first = (s: string) => s.split('. ')[0].replace(/\.?$/, '.');
+// Newest first. A case study opens on this site; the rest open where they live.
+const rows = [
+  ...[...caseStudies].reverse().map((c) => ({
+    name: c.name, href: `/work/${c.slug}`, what: first(c.summary), part: first(c.facts.find(([k]) => k === 'Role')?.[1] ?? ''),
+    live: c.live?.[1] ?? projects.find((p) => p.name === c.name)?.project,
+  })),
+  ...more.map((m) => ({ name: m.name, href: m.url, what: m.what, part: m.part, live: undefined })),
+];
 const out = { target: '_blank', 'aria-describedby': 'new-tab', rel: 'noopener noreferrer' };
+const [mail, ...elsewhere] = contact;
 ---
 
-<Base title="Gurden Batra" description="Gurden Batra designs software and writes the code that ships it. Three case studies, older work and contact." noindex>
+<Base title="Gurden Batra" description="Gurden Batra designs software and writes the code that ships it. Selected work and contact." noindex>
   <main>
     <header>
-      <h1>Gurden Batra</h1>
-      <pre class="meadow" aria-hidden="true"></pre>
-      <p class="say">I design software and write the code that ships it.</p>
-      <p class="now">{intro.text.replace(/^.*currently/, 'Currently')} <a href={intro.link.url} {...out}>{intro.link.label}</a>, {origin[0].place}.</p>
+      <p class="bar"><span id="here">Berlin</span><span><a href="#work">Work</a><a href="#contact">Contact</a></span></p>
+      <div class="lead">
+        <h1>Gurden Batra</h1>
+        <p class="say">I design software and write the code that ships it.</p>
+        <p class="now">Civic Tech Lead at Dark Matter Labs, Berlin.</p>
+      </div>
+      <div class="field" aria-hidden="true"><pre data-size="11"></pre><pre data-size="22"></pre><pre data-size="33"></pre></div>
     </header>
 
-    <section aria-labelledby="work">
-      <h2 id="work">Work</h2>
-      <div class="studies">
-        {caseStudies.map((c) => (
-          <article>
-            <div>
-              <h3><a href={`/work/${c.slug}`}>{c.name}</a></h3>
-              <p>{c.summary}</p>
-              <dl>
-                <dt>Role</dt><dd>{fact(c, 'Role')}</dd>
-                <dt>Stack</dt><dd>{fact(c, 'Stack')}</dd>
-              </dl>
-              <p class="links">
-                <a href={`/work/${c.slug}`} aria-label={`${c.name} case study`}>Case study</a>
-                <a href={live(c)[1]} {...out} aria-label={`${c.name}: ${live(c)[0]}`}>{live(c)[0]}<span aria-hidden="true"> ↗︎</span></a>
-                <a href={c.code} {...out} aria-label={`${c.name} code`}>Code<span aria-hidden="true"> ↗︎</span></a>
-              </p>
-            </div>
-            <Clip clip={c.clip} />
-          </article>
-        ))}
-      </div>
-    </section>
-
-    <section aria-labelledby="more">
-      <h2 id="more">More work</h2>
-      <ol role="list" class="rows">
-        {archive.map((a) => (
+    <section id="work">
+      <h2>Work</h2>
+      <ol role="list">
+        {rows.map((r) => (
           <li>
-            <span class="num">{a.year}</span>
-            <span class="name">{a.url ? <a href={a.url} {...out}>{a.name}</a> : a.name}</span>
-            <span>{a.what}</span>
+            <h3>{r.href.startsWith('/') ? <a href={r.href} aria-label={`${r.name} case study`}>{r.name}</a> : <a href={r.href} {...out}>{r.name}<span aria-hidden="true"> ↗︎</span></a>}</h3>
+            <div><p class="what">{r.what}</p><p class="part">{r.part}</p></div>
+            <p class="meta">{r.live && <a href={r.live} {...out} aria-label={`${r.name}, live`}>live<span aria-hidden="true"> ↗︎</span></a>}</p>
           </li>
         ))}
       </ol>
     </section>
 
-    <section aria-labelledby="places">
-      <h2 id="places">Places</h2>
-      <ol role="list" class="rows">
+    <section id="places">
+      <h2>Places</h2>
+      <ol role="list">
         {origin.map((o) => (
-          <li>
-            <span class="num">{o.years}</span>
-            <span class="name">{o.place}</span>
-            <span>{o.what}</span>
-          </li>
+          <li><h3>{o.place}</h3><p class="what">{o.what}</p><p class="meta">{o.years}</p></li>
         ))}
       </ol>
     </section>
 
-    <section aria-labelledby="contact">
-      <h2 id="contact">Contact</h2>
+    <footer id="contact">
+      <h2>Contact</h2>
       <div>
-        <p class="mail"><a href={contact[0].url}>{contact[0].label}</a></p>
-        <p class="links">
-          {contact.slice(1).map((c) => <a href={c.url} {...out}>{c.label}<span aria-hidden="true"> ↗︎</span></a>)}
-          <a href="/">The garden</a>
-        </p>
+        <p class="mail"><a href={mail.url}>{mail.label}</a></p>
+        <p class="bar"><span>{elsewhere.map((c) => <a href={c.url} {...out}>{c.label}<span aria-hidden="true"> ↗︎</span></a>)}</span><a href="/">The garden, in daylight</a></p>
       </div>
-    </section>
+    </footer>
+    <span id="new-tab" hidden>opens in a new tab</span>
   </main>
 </Base>
 
 <style is:global>
-  /* This page only: no paper grain, and Helvetica where the garden sets a serif. */
-  body { background-image: none; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; line-height: 1.45; }
+  /* This page only: night ground, no paper grain. The moss and ochre are the garden's own night colours. */
+  body {
+    --ground: #0B120E; --ink: #EDF1E6; --ink-muted: #96A394; --ink-faint: #1F2B24; --head: #E6BE73;
+    background: var(--ground); color: var(--ink); line-height: 1.4;
+    font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif; font-optical-sizing: auto;
+  }
 </style>
 
 <style>
-  main { --pad: var(--space-6); padding: var(--pad); }
-  /* The name runs the width of the page: twelve letters of bold Helvetica set this tight are about 5.9 times their size. */
-  h1 { font-size: min((100vw - 2 * var(--pad)) / 5.9, 20rem); font-weight: 700; line-height: 0.82; letter-spacing: -0.055em; white-space: nowrap; margin-left: -0.05em; padding-top: 14vh; }
-  /* The garden, in characters. Its height is fixed so nothing below moves when it fills. */
-  .meadow { font-family: 'NectoMono', ui-monospace, monospace; font-size: var(--text-sm); line-height: 1.15; height: calc(7 * 1.15em); overflow: hidden; color: var(--ink-muted); border-bottom: 1px solid var(--ink); margin-top: var(--space-2); }
-  /* Winter stubble is three rows tall; the script cuts the empty rows above it. */
-  :global([data-season='winter']) .meadow { height: calc(3 * 1.15em); }
-  .say { font-size: clamp(1.5rem, 3.4vw, 3rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.035em; max-width: 18ch; margin-top: var(--space-8); }
-  .now { color: var(--ink-muted); margin: var(--space-4) 0 var(--space-16); max-width: 34ch; }
+  main { --pad: var(--space-6); --mono: 'Departure Mono', 'NectoMono', ui-monospace, monospace; }
+  a { color: inherit; text-decoration-color: var(--ink-faint); }
+  a:hover { text-decoration-color: var(--head); }
+  :focus-visible { outline-color: var(--head); }
+  p, h1, h2, h3, ol { margin: 0; padding: 0; }
 
-  section { border-top: 1px solid var(--ink); padding: var(--space-4) 0 var(--space-16); }
-  h2 { font-family: 'NectoMono', ui-monospace, monospace; font-size: var(--text-sm); font-weight: 400; color: var(--ink-muted); margin-bottom: var(--space-6); }
-  h3 { font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1; letter-spacing: -0.04em; margin-bottom: var(--space-4); }
+  /* The first screen: a line of bearings, the words, and the meadow along the bottom edge. */
+  header { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; }
+  .bar { display: flex; justify-content: space-between; gap: var(--space-6); padding: var(--pad); font: 0.6875rem/1.6 var(--mono); color: var(--ink-muted); }
+  .bar a { display: inline-block; padding: var(--space-2) 0; color: var(--ink); }
+  .bar span a + a { margin-left: var(--space-6); }
+  .lead { padding: clamp(var(--space-8), 9svh, var(--space-24)) var(--pad) var(--space-8); }
+  h1, .say { font-size: clamp(2.5rem, 7.4vw, 6.75rem); font-weight: 420; line-height: 0.98; letter-spacing: -0.045em; }
+  .say { color: var(--ink-muted); max-width: 15ch; text-wrap: balance; }
+  .now { margin-top: var(--space-6); font-size: 1.125rem; }
+
+  /* Three bands of the same meadow, far to near: smaller and dimmer behind, each a step lower than the last. */
+  .field { position: relative; height: clamp(11rem, 28svh, 15rem); overflow: hidden; }
+  .field pre { position: absolute; inset: auto 0 0; margin: 0; font-family: var(--mono); line-height: 1; white-space: pre; overflow: hidden; user-select: none; }
+  .field pre:nth-child(1) { font-size: 11px; color: #34483A; bottom: 8rem; }
+  .field pre:nth-child(2) { font-size: 22px; color: #55735C; bottom: 4.25rem; }
+  .field pre:nth-child(3) { font-size: 33px; color: #86A586; }
+  .field :global(i) { font-style: normal; color: var(--head); }
+
+  section, footer { padding: var(--space-6) var(--pad) var(--space-16); border-top: 1px solid var(--ink-faint); }
+  h2 { font: 0.6875rem/1.6 var(--mono); color: var(--ink-muted); margin-bottom: var(--space-8); }
+  li { display: grid; gap: var(--space-1) var(--space-6); padding: var(--space-4) 0; border-top: 1px solid var(--ink-faint); }
+  li:first-child { border-top: 0; padding-top: 0; }
+  h3 { font-size: clamp(1.5rem, 2.4vw, 2rem); font-weight: 480; line-height: 1.05; letter-spacing: -0.03em; }
   h3 a { text-decoration: none; }
-  h3 a:hover { text-decoration: underline; }
+  h3 a:hover { color: var(--head); }
+  .what { color: var(--ink-muted); max-width: 52ch; }
+  .part { max-width: 52ch; margin-top: var(--space-1); }
+  .meta { font: 0.6875rem/1.6 var(--mono); color: var(--ink-muted); }
+  .meta a { display: inline-block; padding: var(--space-1) 0; color: var(--ink); }
+  /* Places are background, so they sit a size below the work. */
+  #places li { padding: var(--space-2) 0; }
+  #places h3 { font-size: 1.125rem; font-weight: 420; letter-spacing: -0.01em; line-height: 1.4; }
 
-  article + article { border-top: 1px solid var(--ink-faint); margin-top: var(--space-12); padding-top: var(--space-8); }
-  article p { max-width: 44ch; }
-  dl { display: grid; grid-template-columns: 4rem 1fr; gap: var(--space-2) var(--space-4); margin: var(--space-6) 0; max-width: 44ch; font-size: 0.9375rem; }
-  dt, .num { font-family: 'NectoMono', ui-monospace, monospace; font-size: var(--text-sm); color: var(--ink-muted); padding-top: 0.2em; }
-  .links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); }
-  /* The clip fills its column here; on a case study it centres itself in the text. */
-  article :global(.clip) { margin: var(--space-6) 0 0; }
-  article :global(.clip .frame) { width: 100%; margin-left: 0; translate: none; }
-
-  .rows li { display: grid; grid-template-columns: 1fr; gap: 0 var(--space-6); padding: var(--space-3) 0; border-top: 1px solid var(--ink-faint); }
-  .rows li:first-child { border-top: 0; padding-top: 0; }
-  .rows { padding: 0; }
-  .name { font-weight: 700; }
-  .mail { font-size: clamp(1.375rem, 5vw, 4.5rem); font-weight: 700; letter-spacing: -0.045em; line-height: 1; margin-bottom: var(--space-6); }
+  .mail { font-size: clamp(1.5rem, 6.2vw, 5.5rem); font-weight: 420; letter-spacing: -0.045em; line-height: 1; margin-bottom: var(--space-12); overflow-wrap: anywhere; }
+  .mail a { text-decoration: none; }
+  .mail a:hover { color: var(--head); }
+  footer .bar { padding: 0; }
 
   @media (min-width: 60rem) {
     main { --pad: var(--space-10); }
-    section { display: grid; grid-template-columns: 8rem 1fr; column-gap: var(--space-6); }
-    /* The clip keeps its full 45rem while the words have 18rem beside it, so the still it loads is the size it shows. */
-    article { display: grid; grid-template-columns: minmax(18rem, 1fr) minmax(0, 45rem); column-gap: var(--space-6); align-items: start; }
-    article :global(.clip) { margin: 0; }
-    .rows li { grid-template-columns: 2fr 3fr 5fr; }
+    section, footer { display: grid; grid-template-columns: 9rem 1fr; }
+    li { grid-template-columns: minmax(12rem, 3fr) 7fr 5rem; align-items: baseline; }
+    .meta { text-align: right; }
   }
 </style>
 
 <script>
   import { meadow, type Season } from '../lib/meadow';
 
-  const pre = document.querySelector<HTMLPreElement>('.meadow');
-  if (pre) {
-    const season = (document.documentElement.dataset.season ?? 'summer') as Season;
+  // ?season=summer shows another time of year; anything else falls back to today's
+  const asked = new URLSearchParams(location.search).get('season') ?? '';
+  const season = (['winter', 'spring', 'summer', 'autumn'].includes(asked) ? asked : document.documentElement.dataset.season ?? 'summer') as Season;
+  const here = document.getElementById('here');
+  const clock = () => {
+    if (here) here.textContent = `Berlin ${new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' }).format(new Date())}, ${season}`;
+  };
+  clock();
+  setInterval(clock, 30_000);
+
+  const field = document.querySelector<HTMLElement>('.field');
+  if (field) {
+    const layers = [...field.querySelectorAll<HTMLPreElement>('pre')];
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let seen = true;
+    let pointer = -1; // the pointer's x on the page, or -1 when it is away from the meadow
     const draw = () => {
-      // one character's width, measured in place: the mono face may still be loading
-      const probe = Object.assign(document.createElement('span'), { textContent: '0'.repeat(40) });
-      pre.replaceChildren(probe);
-      const cols = Math.floor(pre.clientWidth / (probe.getBoundingClientRect().width / 40));
-      pre.textContent = meadow(cols, 7, still ? 0 : performance.now() / 1000, season).split('\n').slice(season === 'winter' ? -3 : 0).join('\n');
+      layers.forEach((pre, i) => {
+        const size = Number(pre.dataset.size);
+        // one character's width, measured in place: the mono face may still be loading
+        const probe = Object.assign(document.createElement('span'), { textContent: '0'.repeat(40) });
+        pre.replaceChildren(probe);
+        const wide = probe.getBoundingClientRect().width / 40;
+        const cols = Math.ceil(field.clientWidth / wide);
+        const rows = Math.max(3, Math.floor((field.clientHeight - parseFloat(getComputedStyle(pre).bottom)) / size));
+        const skip = i * 131; // each band starts further along the same meadow, so no two repeat
+        const at = i === 2 && pointer >= 0 ? skip + Math.floor(pointer / wide) : -99; // only the near band parts
+        const text = meadow(skip + cols, rows, still ? 0 : (performance.now() / 1000) * (0.5 + i * 0.25), season, at);
+        // the characters come from meadow() alone, so this is safe to set as HTML: flower and seed heads get their own colour
+        pre.innerHTML = text.split('\n').map((l) => l.slice(skip)).join('\n').replace(/[*o°"':]+/g, '<i>$&</i>');
+      });
     };
     draw();
     document.fonts.ready.then(draw);
-    new ResizeObserver(draw).observe(pre);
-    new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(pre);
-    // eight frames a second reads as wind in type; nothing runs while the meadow is off screen or the tab is hidden
-    if (!still) setInterval(() => { if (seen && !document.hidden) draw(); }, 125);
+    new ResizeObserver(draw).observe(field);
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(field);
+    if (!still) {
+      field.addEventListener('pointermove', (e) => { pointer = e.clientX; });
+      field.addEventListener('pointerleave', () => { pointer = -1; });
+      // eight frames a second reads as wind in type; nothing runs while the meadow is off screen or the tab is hidden
+      setInterval(() => { if (seen && !document.hidden) draw(); }, 125);
+    }
   }
 </script>

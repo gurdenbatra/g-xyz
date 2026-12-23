@@ -20,11 +20,11 @@ export const projects: Project[] = [
       { text: 'Dino gives each person and each team a wiki that an AI keeps in order. You talk to it. It does the filing.', img: 'dino-1.webp', alt: 'A network diagram of personal and team wikis, with arrows showing pages shared between them.' },
       { text: 'I own its strategy, and I design and code it. It is in daily use at Dark Matter Labs.' },
     ], project: 'https://dark-matter-labs.github.io/ino-learning-system/', writeup: 'https://civilizationaloptionality.substack.com/p/how-our-shape-of-collaboration-is', from: 'xCO' },
-  { name: 'xCO', what: 'civilisational cascaded risk analysis', role: 'tech and comms lead',
+  { name: 'xCO', what: 'civilisational cascaded risk analysis', role: 'tech, brand and story lead',
     story: [
       { text: 'Shocks now cascade from one system into the next. The range of futures we can still reach is narrowing.', img: 'xco-1.webp', alt: 'The xCO site opening on the words: Our futures are collapsing.' },
       { text: 'xCO reads those cascading risks and builds options to meet them, with capital, local partners and shared learning.' },
-      { text: 'I lead its tech and its communications.', img: 'xco-2.webp', alt: 'An xCO design instrument that grows a branching line pattern from a seed.' },
+      { text: 'I do the CTO’s job here, and I hold its brand and the story its site tells.', img: 'xco-2.webp', alt: 'An xCO design instrument that grows a branching line pattern from a seed.' },
     ], project: 'https://optionality.darkmatterlabs.org/' },
   { name: 'Trees as Infrastructure', what: 'revaluing nature as urban infrastructure', role: 'tech and strategic lead',
     story: [
@@ -54,7 +54,7 @@ export const projects: Project[] = [
 export interface Knot { id: string; name: string; x: number; y: number; note?: string; grows: string[] }
 export const knots: Knot[] = [
   { id: 'code', name: 'Code', x: 15, y: 9, note: 'Naming comes before code. A clear ontology lets people, data and AI agents mean the same thing.', grows: ['full stack development', 'modern web frameworks', 'data analysis and viz', 'ontologies and data models', 'mobile apps', 'maintaining live tools'] },
-  { id: 'design', name: 'Design', x: 80, y: 5, note: 'I design for more than humans: trees, soil and rivers, and people who are not in the room.', grows: ['service design', 'interviews and research', 'facilitating workshops', 'speculative and critical design', 'more-than-human design', 'visuals, sound, narrative'] },
+  { id: 'design', name: 'Design', x: 80, y: 5, note: 'I design for more than humans: trees, soil and rivers, and people who are not in the room.', grows: ['service design', 'interviews and research', 'running workshops', 'speculative and critical design', 'more-than-human design', 'visuals, sound, narrative'] },
   { id: 'meet', name: 'Where they meet', x: 48, y: 47, grows: ['rapid prototyping', 'testing and validating', 'art and creative tech', 'interaction design', 'design systems', 'project lead'] },
   { id: 'strategy', name: 'Strategy', x: 22, y: 92, note: 'Startup, consultancy or not-for-profit lab: I look for the model that keeps a good idea alive.', grows: ['tech and product strategy', 'systems thinking', 'data justice', 'business models and finance', 'startups and innovation', 'partnerships and talks'] },
   { id: 'ai', name: 'AI in the loop', x: 84, y: 83, grows: ['LLM systems', 'agentic workflows', 'agent harness', 'prompt craft'] },
@@ -85,7 +85,7 @@ export const archive: Archived[] = [
   { name: 'TreesAI Location Based Scoring', year: 2023, what: 'A geospatial tool to assess climate risk and plant the right tree in the right place.', url: 'https://lbs.treesai.org/' },
   { name: 'Life Pact', year: 2023, what: 'Tools and templates for replicating civic sustainability frameworks.', url: 'https://www.lifepactreplication.org/' },
   { name: 'Planetary Civics Inquiry', year: 2023, what: 'A web space for a global inquiry into planetary-scale civic systems.' },
-  { name: 'Dark Matter Labs website', year: 2021, what: 'The studio’s site, with a 3D interactive matrix of its ecosystem, work and team.', url: 'https://darkmatterlabs.org/' },
+  { name: 'Dark Matter Labs website', year: 2021, what: 'The studio’s site. Its home page is a 3D matrix of the studio’s labs and studios that unfolds as you scroll.', url: 'https://darkmatterlabs.org/' },
   { name: 'Flux Island', year: 2020, what: 'Website for a month-long student-run art installation and workshop series in Vuosaari, Helsinki.', url: 'https://www.fluxisland.com/2020/' },
 ];
 
