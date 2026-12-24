@@ -1,8 +1,8 @@
 ---
 import '../styles/global.css';
-interface Props { title: string; description: string; noindex?: boolean }
-const { title, description, noindex = false } = Astro.props;
-const ogImage = new URL('og.jpg', Astro.site);
+interface Props { title: string; description: string; noindex?: boolean; image?: string }
+const { title, description, noindex = false, image = 'og.jpg' } = Astro.props;
+const ogImage = new URL(image, Astro.site);
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 

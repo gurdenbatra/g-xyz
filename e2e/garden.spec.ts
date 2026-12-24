@@ -320,6 +320,7 @@ test('the minimal page stands alone: the garden does not link to it, search engi
   await page.goto('/min');
   await expect(page.getByRole('heading', { level: 1, name: 'Gurden Batra' })).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+  await expect(page.locator('meta[property="og:image"]'), 'its own preview picture').toHaveAttribute('content', /\/og-min\.jpg$/);
   for (const name of ['CircuLaw', 'Trees as Infrastructure', 'Dino']) await expect(page.getByRole('link', { name: `${name} case study` })).toBeVisible();
   await expect(page.getByRole('link', { name: /Many-to-Many/ }), 'work with no case study opens where it lives').toHaveAttribute('href', 'https://manytomany.systems/');
   await expect(page.locator('video'), 'no clips here: they are on the case studies').toHaveCount(0);
